@@ -117,9 +117,40 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 #dial:disabled{opacity:.5}
 #dial:hover{border-color:#60f4e3}
 @media(max-width:600px){#dial svg{width:46px;height:46px}#dial{top:48px;padding:3px}}
+#compass{position:absolute;top:52px;left:3%;background:#102743ed;border:1px solid #47788d;border-radius:12px;padding:5px;color:#60f4e3}
+#compass #dial{display:block;position:static;background:none;border:0;padding:0;width:100%}
+#compass label{margin:0;gap:2px;color:inherit;font-size:13px}
+#bearing{font:500 15px system-ui;color:white;background:#19395c;border:1px solid #6392b9;border-radius:5px;text-align:center;width:61px;height:32px;padding:0}
+#compass:focus-within{border-color:#60f4e3}
+#legend{position:absolute;right:3%;top:60px;display:grid;grid-template-columns:auto;gap:4px;padding:10px;background:#0b2039ee;border:1px solid #416080;border-radius:9px;font:13px/1.45 system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
+#legend span{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#legend i{font-style:normal;color:#ffd174;font-weight:650}
+#legend span:nth-child(n+6) i{color:#60f4e3}
+#legend small{font-size:inherit}
+.keys{display:grid;grid-template-columns:max-content auto;gap:5px 10px;font-size:13px;color:#415976;margin:12px 0}
+.keys dt{font-weight:650;color:#123e80}
+.keys dd{margin:0}
+#calculation h3{margin:0 0 8px;font-size:15px;color:#123e80}
+#windCalc b{font:20px Georgia,serif;text-align:center}
+@media(max-width:1090px),(max-height:690px){
+ article{--strip:94px;min-height:570px}
+ #legend{bottom:176px;top:auto;left:0;right:0;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--strip);padding:6px 3%;gap:2px 3%;font-size:12px;border-radius:0}
+ #legend span{gap:3px}
+ canvas{height:calc(100% - 176px - var(--strip))}
+ footer{bottom:calc(185px + var(--strip))}
+ #back{bottom:calc(183px + var(--strip))}
+}
+@media(max-width:800px){article{min-height:600px}}
+@media(max-width:520px),(min-width:801px) and (max-width:910px){
+ article{--strip:125px;min-height:628px}
+ #legend{grid-template-columns:repeat(3,minmax(0,1fr));font-size:11px}
+ #legend small{overflow-wrap:anywhere;line-height:1.05;text-align:right}
+ #compass{top:48px;padding:3px}
+ #bearing{width:53px;font-size:14px}
+}
 </style>
 <header><h1>Архитектурный конструктор</h1><div id="fileBar"><button id="savePDF">Сохранить PDF</button><button id="openPDF">Загрузить PDF</button><input id="pdfFile" hidden type="file" accept=".pdf,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header><p id="pdfNote" role="status"></p>
-<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку" title="Куда дует ветер · вид сверху. Вправо — по уклону. Перетащи стрелку или нажми для поворота.">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="#548198"/><path d="M32 3v6m0 46v6M3 32h6" stroke="#a3c6ec"/><path stroke="#ffd174" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg><span id="bearing"></span></button><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
+<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку" title="Куда дует ветер · вид сверху. Вправо — по уклону. Перетащи стрелку или нажми для поворота.">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="#548198"/><path d="M32 3v6m0 46v6M3 32h6" stroke="#a3c6ec"/><path stroke="#ffd174" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div><div id="legend" aria-label="Обозначения на схеме"></div><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 <button id="draft" aria-pressed="false" title="Показать или скрыть размеры и угол наклона площадки"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V2m18 7V2M3 5h18M6 3 3 5l3 2m12-4 3 2-3 2M3 12h18v9H3zM8 12v5m4-5v3m4-3v5"/></svg>Чертёж</button>
 </div></article>
@@ -137,7 +168,7 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 <details id="wind">
 <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h8a3 3 0 1 1-3 3"/></svg>Ветер и масса<span id="windSummary"></span></summary>
 <div class="measure"><label id="name-speed" for="value-speed">Скорость ветра</label><span><input id="value-speed" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-speed unit-speed"><span id="unit-speed">м/с</span></span></div><input id="speed" type="range" min="0" max="60" step="0.1" value="0" aria-labelledby="name-speed unit-speed">
-<div class="measure"><label id="name-direction" for="value-direction">Направление ветра</label><span><input id="value-direction" type="text" inputmode="numeric" autocomplete="off" aria-labelledby="name-direction unit-direction"><span id="unit-direction">°</span></span></div><input id="direction" type="range" min="0" max="360" step="1" value="0" aria-labelledby="name-direction unit-direction">
+<div class="measure"><label id="name-direction" for="value-direction">Направление ветра</label><span><input id="value-direction" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-direction unit-direction"><span id="unit-direction">°</span></span></div><input id="direction" type="range" min="0" max="360" step="0.01" value="0" aria-labelledby="name-direction unit-direction">
 <p>Куда дует ветер, вид сверху. 0° — по уклону, 90° и 270° — поперёк, 180° — против уклона. Стрелку на схеме можно поворачивать.</p>
 <div class="measure"><label id="name-mass" for="value-mass">Масса макета</label><span><input id="value-mass" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-mass unit-mass"><span id="unit-mass">г</span></span></div><input id="mass" type="range" min="10" max="5000" step="1" value="500" aria-labelledby="name-mass unit-mass">
 <div id="windStats"><div>Сила ветра<b id="force"></b></div><div>Порог скорости<b id="threshold"></b></div><div>Порог силы<b id="maxForce"></b></div><div>Порог наклона<b id="maxAngle"></b></div></div>
@@ -145,20 +176,37 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 <p>Ветер действует параллельно площадке. Масса при смене формы сохраняется. Скольжение, грунт, деформации и порывы не учитываются. Пороги силы и скорости зависят от наклона, порог наклона — от ветра.</p>
 </details>
 <section>Критический угол <strong></strong></section>
-<div id="windCalc" hidden></div><div id="calculation">
+<div id="windCalc">
+<b>F = ρ · Cd · A · v² / 2</b>
+<dl class="keys">
+<dt>F</dt><dd>Сила ветра в ньютонах. 1 кН = 1 000 Н.</dd>
+<dt>ρ</dt><dd>Плотность воздуха, принята равной 1,225 кг/м³.</dd>
+<dt>Cd</dt><dd>Коэффициент сопротивления. Для сравнения всех форм принят равным 1.</dd>
+<dt>A</dt><dd>Площадь силуэта поперёк ветра в м².</dd>
+<dt>v</dt><dd>Скорость ветра в м/с. v² означает v × v, а деление на 2 даёт половину произведения.</dd>
+<dt>β</dt><dd>Направление ветра от линии уклона. Определяет, какая сторона обращена к потоку.</dd>
+<dt>hв</dt><dd>Высота приложения силы ветра над площадкой.</dd>
+</dl><p id="effect"></p></div><div id="calculation"><h3>Предел без ветра</h3>
  <div id="equation" role="math">
-  <span><i>α<sub>кр</sub></i> = arctg<span class="fraction"><span><i>d</i></span><span><i>h</i><sub>ц</sub></span></span></span>
+  <span><i>α<sub>0</sub></i> = arctg<span class="fraction"><span><i>d</i></span><span><i>h</i><sub>ц</sub></span></span></span>
   <span><span id="relation">=</span> arctg<span class="fraction"><span id="arm"></span><span id="massHeight"></span></span></span>
   <span id="angleResult"></span>
  </div>
- <p><i>d</i> — расстояние от проекции центра масс до края опоры в сторону наклона при 0°. <i>h</i><sub>ц</sub> — высота центра масс над основанием. Обе величины в <span id="formulaUnit">см</span>.</p>
+<dl class="keys">
+<dt>α</dt><dd>Текущий наклон площадки к горизонту.</dd>
+<dt>αкр</dt><dd>Критический наклон при заданном ветре.</dd>
+<dt>α₀</dt><dd>Критический наклон без ветра.</dd>
+<dt>d</dt><dd>Расстояние от проекции центра масс до края основания по уклону при α = 0°.</dd>
+<dt>hц</dt><dd>Высота центра масс над основанием. d и hц измеряются в <span id="formulaUnit">см</span>.</dd>
+<dt>arctg</dt><dd>Арктангенс возвращает угол, тангенс которого равен d / hц. Знак ≈ означает округление.</dd>
+</dl>
 </div>
 <div id="state" role="status"></div><p id="info"></p>
 <nav><button id="go">Найти предел</button><button id="reset">Сбросить</button></nav></aside></main>
 <details><summary>Как ветер влияет на устойчивость?</summary>
 <p>Попробуй удвоить скорость ветра с 5 до 10 м/с. Сила вырастет в четыре раза. Затем поменяй длину и ширину призмы местами. Чем шире грань поперёк ветра, тем сильнее поток давит на неё.</p>
-<p>Сила ветра F = ρCᴅAv²/2. Для сравнения всех форм принимаем одинаковый условный коэффициент сопротивления Cᴅ = 1 и плотность воздуха ρ = 1,225 кг/м³. Площадь силуэта A = H(B + D)/2, где B и D — ширина нижнего и верхнего оснований поперёк потока, для круглых тел — диаметры.</p>
-<p>При равномерном давлении сила приложена на высоте hᵥ = H(B + 2D)/(3(B + D)). Для прямоугольника ширина поперёк потока равна b|cos β| + a|sin β|, где β — направление ветра. Опрокидывание начинается, когда точка приложения реакции опоры достигает края основания. При ветре по уклону момент ветра Fhᵥ достигает удерживающего момента mg(d cos α − hц sin α). Здесь d — расстояние от проекции центра масс до края при нулевом наклоне, hц — высота центра масс, α — наклон площадки. Все расчёты выполняются в метрах и килограммах.</p>
+<p>Сила ветра F = ρCdAv²/2. Для сравнения всех форм принимаем одинаковый условный коэффициент сопротивления Cd = 1 и плотность воздуха ρ = 1,225 кг/м³. Площадь силуэта A = H(B + D)/2, где H — высота башни, B и D — ширина нижнего и верхнего оснований поперёк потока, для круглых тел — диаметры.</p>
+<p>При равномерном давлении сила приложена на высоте hв = H(B + 2D)/(3(B + D)). Для прямоугольника ширина поперёк потока равна b|cos β| + a|sin β|, где β — направление ветра. Опрокидывание начинается, когда точка приложения реакции опоры достигает края основания. При ветре по уклону момент ветра Fhв достигает удерживающего момента mg(d cos α − hц sin α). Здесь m — масса в килограммах, g — ускорение свободного падения (9,81 м/с²), sin и cos — синус и косинус угла, d — расстояние от проекции центра масс до края при нулевом наклоне, hц — высота центра масс, α — наклон площадки. Все расчёты выполняются в метрах и килограммах.</p>
 <p>Модель показывает начало опрокидывания. Порывы, деформация, фундамент и изменение потока с высотой не учитываются. <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">Формула сопротивления воздуха · NASA</a></p></details>
 <details><summary>Почему башня опрокидывается?</summary><p>Без ветра, пока вертикаль из центра масс проходит внутри основания, башня устойчива. Попробуй менять форму при одном и том же наклоне.</p><p>Кнопки фигур задают начальные пропорции верха. У призмы основания равны, у усечённой пирамиды они подобны. Задай обеим верхним сторонам 0, чтобы получить вершину. Если нулевой будет только одна сторона, наверху останется ребро.</p>
 <p>У круглых тел задай диаметры оснований. При равных диаметрах получится цилиндр, при нулевом верхнем диаметре — конус. Сдвиг верха позволяет сделать фигуру наклонной.</p>
@@ -235,15 +283,15 @@ function syncFields(){
   field.title='От '+String(range.min).replace('.',',')+' до '+String(range.max).replace('.',',')
  })
 }
-fields.forEach((field,j)=>{
- const range=inputs[j]
+function bindMeasure(field,range){
  field.onfocus=()=>{note.textContent='';field.select()}
  field.onkeydown=e=>{
   if(e.key==='Escape'){field.value=displayValue(range);field.blur()}
   if(e.key==='Enter'){e.preventDefault();field.blur()}
  }
  field.onblur=()=>{
-  const text=field.value.trim().replace(',','.').replace('−','-')
+  let text=field.value.trim().replace(',','.').replace('−','-')
+  if(range.id==='direction')text=text.replace(/°$/,'').trim()
   const value=Number(text)
   if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)||value<+range.min||value>+range.max){
    field.value=displayValue(range)
@@ -256,9 +304,11 @@ fields.forEach((field,j)=>{
   field.value=displayValue(range)
   if(range.value!==before)range.oninput()
  }
-})
+}
+fields.forEach((field,j)=>bindMeasure(field,inputs[j]))
+bindMeasure($('#bearing'),$('#direction'))
 function lock(locked){
- for(const el of [...inputs,...fields,...buttons,$('#real'),$('#small'),$('#swap'),go])el.disabled=locked
+ for(const el of [...inputs,...fields,$('#bearing'),...buttons,$('#real'),$('#small'),$('#swap'),go])el.disabled=locked
 }
 function finishReturn(){
  cancelAnimationFrame(frame)
@@ -365,7 +415,7 @@ axes.forEach((a,i)=>a.oninput=()=>{stopCamera();angles[i]=target[i]=+a.value;dra
 $('#swap').onclick=()=>{for(let [a,b] of [[inputs[1],inputs[2]],[inputs[3],inputs[4]]]){[a.value,b.value]=[b.value,a.value]}update()}
 const fmt=n=>n.toFixed(1).replace('.',',')
 const cmNumber=new Intl.NumberFormat('ru-RU',{maximumSignificantDigits:5})
-let lastArm,lastHeight
+let lastArm,lastHeight,lastLegend
 function showCalculation(arm,height,limit){
  if(arm===lastArm&&height===lastHeight)return
  lastArm=arm;lastHeight=height
@@ -374,7 +424,7 @@ function showCalculation(arm,height,limit){
  $('#massHeight').textContent=h
  $('#relation').textContent=Math.abs(+a.replace(',','.')-arm)+Math.abs(+h.replace(',','.')-height)<1e-10?'=':'≈'
  $('#angleResult').textContent='≈ '+fmt(limit)+'°'
- $('#equation').setAttribute('aria-label','Критический угол равен арктангенсу отношения '+a+' к '+h+', примерно '+fmt(limit)+' градуса')
+ $('#equation').setAttribute('aria-label','Критический угол без ветра равен арктангенсу отношения '+a+' к '+h+', примерно '+fmt(limit)+' градуса')
 }
 let renderReport
 function fraction(a,b,c,d){return (a*b+a*d+b*c+3*c*d)/(4*a*b+2*a*d+2*b*c+4*c*d)}
@@ -438,9 +488,9 @@ else{
  }
 }
 $('#windNeedle').style.transform='rotate('+direction+'deg)'
-$('#bearing').textContent=direction+'°'
+if(document.activeElement!==$('#bearing'))$('#bearing').value=displayValue($('#direction'))
 $('#dial').disabled=phase!=='ready'
-$('#windSummary').textContent=speed?displayValue($('#speed'))+' м/с · '+direction+'°':'Штиль'
+$('#windSummary').textContent=speed?displayValue($('#speed'))+' м/с · '+displayValue($('#direction'))+'°':'Штиль'
 const forceText=n=>{
  const value=building?n/1000:n
  return (value>0&&value<.005?'< 0,005':value.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}))+(building?' кН':' Н')
@@ -450,10 +500,18 @@ $('#maxForce').textContent=forceText(maxForce)
 $('#maxAngle').textContent=fmt(limit)+'°'
 $('#threshold').textContent=fmt(criticalSpeed)+' м/с'
 $('#windEffect').textContent='Порог рассчитан для наклона '+fmt(T)+'° и массы '+mass.toLocaleString('ru-RU')+(building?' т':' г')+'. Без ветра предельный угол — '+fmt(calm)+'°.'
-$('#calculation').hidden=!!speed
-$('#windCalc').hidden=!speed
-if(speed)$('#windCalc').innerHTML='<b>F = ρCᴅAv² / 2 · β = '+direction+'°</b>Сила ветра действует на высоте '+fmt(pressureHeight)+' '+unit+'. Без ветра предел — '+fmt(calm)+'°. '+(limit===0?'При нулевом наклоне опора уже на пределе или за ним.':Math.abs(limit-calm)<.05?'Порог почти не изменился.':'Ветер '+(limit<calm?'уменьшил':'увеличил')+' предельный угол на '+fmt(Math.abs(limit-calm))+'°.')
-
+const lengthText=n=>cmNumber.format(n)+' '+unit
+const symbols=[
+ ['α',fmt(T)+'°'],['αкр',fmt(limit)+'°'],['α₀',fmt(calm)+'°'],['d',lengthText(arm)],['hц',lengthText(z)],
+ ['β',displayValue($('#direction'))+'°'],['v',displayValue($('#speed'))+' м/с'],['F',forceText(force)],
+ ['ρ','1,225 кг/м³'],['Cd','1'],['A',cmNumber.format(area)+' м²'],['hв',lengthText(pressureHeight)]
+]
+const legendKey=symbols.map(pair=>pair[1]).join('|')
+if(legendKey!==lastLegend){
+ lastLegend=legendKey
+ $('#legend').innerHTML=symbols.map(([symbol,value])=>'<span><i>'+symbol+'</i><small>'+value.replace('<','&lt;')+'</small></span>').join('')
+ $('#effect').textContent=speed?'Сила '+forceText(force)+' действует на высоте '+lengthText(pressureHeight)+'. При этом ветре αкр ≈ '+fmt(limit)+'°.':'При штиле сила ветра равна нулю, поэтому αкр = α₀.'
+}
 showCalculation(arm,z,calm)
 shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
 if(round)shape=A===C?3:C===0?5:4
@@ -505,6 +563,10 @@ renderReport=()=>{
  ctx.save();ctx.translate(30,0);ctx.scale(1.3,1.3)
  scene(ctx,646,400,0,true,false,1)
  ctx.restore()
+ symbols.forEach(([key,value],i)=>{
+  text(key,700,86+i*33,16,i<5?'#ffd174':'#60f4e3',700)
+  text(value,873,86+i*33,16,'#e1f3ff',500,true,132)
+ })
  text('●  Центр масс',24,35,16,'#ffd174')
  text('Вид до опрокидывания',875,35,16,'#d7eaff',500,true)
  ctx.restore()
@@ -535,7 +597,7 @@ renderReport=()=>{
   text(value,72+290*i,1200,31,navy,700,false,264)
  })
  text(unstable?'Предел достигнут или превышен':'Модель сохраняет равновесие',50,1273,22,unstable?'#ac410e':teal,700)
- text('Учебная модель без фундамента и скольжения. Направление ветра β = '+direction+'° от уклона.',50,1310,18,muted)
+ text('Учебная модель без фундамента и скольжения. Направление ветра β = '+displayValue($('#direction'))+'° от уклона.',50,1310,18,muted)
  text('Пороги не определяют безопасность реального здания.',50,1336,18,muted)
  rect(50,1356,900,1,'#cedde7')
  text('Чтобы продолжить работу, выбери «Загрузить PDF» в конструкторе и открой этот файл.',50,1387,17,navy)
@@ -657,6 +719,13 @@ if(drafting&&!tipped){
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]
  const size=n=>String(+n.toFixed(3)).replace('.',',')+' '+unit
  const labels=[]
+ const normalFoot=[S*f,0,0]
+ g.setLineDash([3,4])
+ line([center,normalFoot,[r,0,0]],gold,null,1.8)
+ g.setLineDash([])
+ for(const [name,p] of [['hц',[S*f,z/2,0]],['d',[(S*f+r)/2,0,0]]]){
+  labels.push({anchor:xy(p),n:name==='d'?[0,1]:[1,0],v:name==='d'?[1,0]:[0,1],name})
+ }
  function dimension(p,q,name){
   const a=xy(p), b=xy(q), dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)
   const v=len<.01?[1,0]:[dx/len,dy/len]
