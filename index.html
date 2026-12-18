@@ -46,11 +46,16 @@ figure{grid-row:3}figure svg{height:clamp(240px,38svh,440px)}
 footer>span,nav span{display:none}nav{width:100%;justify-content:space-between;font-size:13px;gap:5px}
 #theory figure svg{height:245px}figcaption{font-size:16px}input{margin:0}header svg{width:23px}
 }
+body:not(:has(#theory:target)) header{visibility:hidden}
+#intro .cta{margin-top:clamp(28px,4vw,56px)}
+@media(max-width:760px){
+ #intro figure{grid-row:2}
+ #intro .cta{margin-top:0}
+}
 </style>
 <header><a href="./"><svg width="32" height="36" viewBox="0 0 32 36" stroke="#ffbf58" fill="none" stroke-width="1.6"><path d="M2 28 9 5 19 2 26 6 30 28 15 34Z M9 5 16 9 26 6M16 9 15 34 M5 18 15 23 28 18"/></svg>Стереометрия</a><a href="lab/">К генератору ↗</a></header>
 <main id="intro">
 <section><h1>Архитектурный<br>конструктор</h1>
-<p>Почему одна башня падает при небольшом наклоне, а другая той же высоты продолжает стоять?</p>
 <a class="cta" href="#theory">Продолжить <span>⟶</span></a></section>
 <figure><svg id="tower" viewBox="0 0 560 600" role="img" aria-label="Архитектурный чертёж сужающейся спиральной башни"></svg></figure>
 </main>
