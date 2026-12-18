@@ -47,19 +47,28 @@ canvas.following~footer #hint{color:#ffd174}
 aside>nav:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 aside>nav:first-child button{font-size:clamp(12px,1vw,15px);line-height:1.2;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-wrap:anywhere}
 aside>nav:first-child svg{width:36px;height:36px}
-aside.round :is(#depth,#upperB,[for=depth],[for=upperB],#swap){display:none}
+aside.round :is(#depth,#upperB,.measure:has(#value-depth),.measure:has(#value-upperB),#swap){display:none}
 @media(max-width:370px){aside>nav:first-child button{font-size:11px}}
+.measure,.measure>span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.measure{margin-top:11px;flex-wrap:wrap}
+.measure>span{font-size:13px;color:#425875}
+aside .measure label,#prism .measure label{margin:0;cursor:text}
+.measure input{font:500 16px system-ui;font-variant-numeric:tabular-nums;width:76px;height:34px;padding:3px 6px;margin:0;text-align:right;color:#123e80;background:#f4f8ff;border:1px solid #b5c8de;border-radius:6px;cursor:text}
+.measure input:focus{outline:2px solid #1755bb;outline-offset:1px;background:white}
+#entryNote{font-size:13px;color:#a03112;margin:8px 0 0}
+#entryNote:empty{display:none}
+@media(max-width:390px){.measure input{width:67px;padding-inline:3px}.measure>span{font-size:12px}}
 </style>
 <header><h1>Геометрия башни</h1><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header>
 <main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><label>Y<output></output><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" value="20"></label><label>X<output></output><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" value="26"></label><label>Z<output></output><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" value="0"></label><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 </div></article>
 <aside><nav aria-label="Шаблоны формы"><button>Призма</button><button>Усечённая пирамида</button><button>Пирамида</button><button>Цилиндр</button><button>Усечённый конус</button><button>Конус</button></nav>
-<label for="h">Высота <b></b></label><input id="h" type="range" min="4" max="60" step=".5" value="30">
-<div class="bases"><fieldset><legend>Нижнее основание</legend><label for="a">Длина <b></b></label><input id="a" type="range" min="4" max="40" step=".5" value="12"><label for="depth">Ширина <b></b></label><input id="depth" type="range" min="4" max="40" step=".5" value="8"></fieldset><fieldset><legend>Верхнее основание</legend><label for="upperA">Длина <b></b></label><input id="upperA" type="range" min="0" max="40" step=".25" value="12"><label for="upperB">Ширина <b></b></label><input id="upperB" type="range" min="0" max="40" step=".25" value="8"></fieldset></div><div id="prism"><label for="shift">Сдвиг верха по длине <b></b></label><input id="shift" type="range" min="-11" max="11" step=".5" value="0">
+<div class="measure"><label id="name-h" for="value-h">Высота</label><span><input id="value-h" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-h unit-h"><span id="unit-h">см</span></span></div><input id="h" aria-labelledby="name-h unit-h" type="range" min="4" max="60" step=".01" value="30">
+<div class="bases"><fieldset><legend>Нижнее основание</legend><div class="measure"><label id="name-a" for="value-a">Длина</label><span><input id="value-a" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-a unit-a"><span id="unit-a">см</span></span></div><input id="a" aria-labelledby="name-a unit-a" type="range" min="4" max="40" step=".01" value="12"><div class="measure"><label id="name-depth" for="value-depth">Ширина</label><span><input id="value-depth" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-depth unit-depth"><span id="unit-depth">см</span></span></div><input id="depth" aria-labelledby="name-depth unit-depth" type="range" min="4" max="40" step=".01" value="8"></fieldset><fieldset><legend>Верхнее основание</legend><div class="measure"><label id="name-upperA" for="value-upperA">Длина</label><span><input id="value-upperA" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperA unit-upperA"><span id="unit-upperA">см</span></span></div><input id="upperA" aria-labelledby="name-upperA unit-upperA" type="range" min="0" max="40" step=".005" value="12"><div class="measure"><label id="name-upperB" for="value-upperB">Ширина</label><span><input id="value-upperB" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperB unit-upperB"><span id="unit-upperB">см</span></span></div><input id="upperB" aria-labelledby="name-upperB unit-upperB" type="range" min="0" max="40" step=".005" value="8"></fieldset></div><div id="prism"><div class="measure"><label id="name-shift" for="value-shift">Сдвиг верха по длине</label><span><input id="value-shift" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-shift unit-shift"><span id="unit-shift">см</span></span></div><input id="shift" aria-labelledby="name-shift unit-shift" type="range" min="-11" max="11" step=".01" value="0">
 <button id="swap">Поменять длину и ширину местами</button></div>
-<label for="t">Наклон площадки <b></b></label><input id="t" type="range" min="0" max="89" step=".1" value="12">
-<div id="scale" aria-hidden="true"><i></i><em></em></div><section>Критический угол <strong></strong></section>
+<div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
+<p role="status" id="entryNote"></p><div id="scale" aria-hidden="true"><i></i><em></em></div><section>Критический угол <strong></strong></section>
 <div id="state" role="status"></div><p id="info"></p>
 <nav><button id="go">Найти предел</button><button id="reset">Сбросить</button></nav></aside></main>
 <details><summary>Почему башня опрокидывается?</summary><p>Пока вертикаль из центра масс проходит внутри основания, башня устойчива. Попробуй менять форму при одном и том же наклоне.</p><p>Кнопки фигур задают начальные пропорции верха. У призмы основания равны, у усечённой пирамиды они подобны. Задай обеим верхним сторонам 0 см, чтобы получить вершину. Если нулевой будет только одна сторона, наверху останется ребро.</p>
@@ -70,7 +79,7 @@ aside.round :is(#depth,#upperB,[for=depth],[for=upperB],#swap){display:none}
 <p>Площадка наклоняется вдоль стороны a. Вертикаль достигает края при угле arctg((a/2 − sf) / (Hf)). Чтобы проверить наклон вдоль другой стороны, поменяй длину и ширину обоих оснований местами. Сдвиг всегда задаётся вдоль новой длины.</p>
 <p>Модель предполагает сплошное однородное тело, медленный наклон площадки, и отсутствие скольжения. Падение показано в замедленном виде. В момент потери устойчивости площадка останавливается, а фигура поворачивается вокруг нижнего ребра или касательной к окружности основания до касания площадки боковой поверхностью. Дальнейшее движение не моделируется.</p></details>
 <script>
-const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=[...document.querySelectorAll('aside input')],buttons=[...document.querySelectorAll('aside>nav:first-child button')],{sin,cos,atan,PI}=Math
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=[...document.querySelectorAll('aside input[type=range]')],buttons=[...document.querySelectorAll('aside>nav:first-child button')],{sin,cos,atan,PI}=Math
 buttons.forEach((b,i)=>{
 if(i>=3){
  const a=[15,8,0][i-3]
@@ -84,14 +93,46 @@ let round=false
 function setRound(value){
  round=value
  $('aside').classList.toggle('round',round)
- for(const id of ['a','upperA'])$('label[for='+id+']').firstChild.nodeValue=round?'Диаметр ':'Длина '
- $('label[for=shift]').firstChild.nodeValue=round?'Сдвиг верха ':'Сдвиг верха по длине '
+ for(const id of ['a','upperA'])$('#name-'+id).textContent=round?'Диаметр ':'Длина '
+ $('#name-shift').textContent=round?'Сдвиг верха ':'Сдвиг верха по длине '
 }
 let shape=0,limit,frame,phase='ready',progress=0
 const back=$('#back'), tilt=$('#t'), go=$('#go')
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
+const fields=inputs.map(i=>$('#value-'+i.id))
+const displayValue=i=>String(i.value).replace('.',',')
+const note=$('#entryNote')
+function syncFields(){
+ fields.forEach((field,j)=>{
+  const range=inputs[j]
+  if(document.activeElement!==field)field.value=displayValue(range)
+  field.title='От '+String(range.min).replace('.',',')+' до '+String(range.max).replace('.',',')
+ })
+}
+fields.forEach((field,j)=>{
+ const range=inputs[j]
+ field.onfocus=()=>{note.textContent='';field.select()}
+ field.onkeydown=e=>{
+  if(e.key==='Escape'){field.value=displayValue(range);field.blur()}
+  if(e.key==='Enter'){e.preventDefault();field.blur()}
+ }
+ field.onblur=()=>{
+  const text=field.value.trim().replace(',','.').replace('−','-')
+  const value=Number(text)
+  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)||value<+range.min||value>+range.max){
+   field.value=displayValue(range)
+   note.textContent='Значение не изменено. '+$('#name-'+range.id).textContent.trim()+' — '+field.title.toLowerCase()+' '+$('#unit-'+range.id).textContent+'.'
+   return
+  }
+  note.textContent=''
+  const before=range.value
+  range.value=String(value)
+  field.value=displayValue(range)
+  if(range.value!==before)range.oninput()
+ }
+})
 function lock(locked){
- for(const el of [...inputs,...buttons,$('#swap'),go])el.disabled=locked
+ for(const el of [...inputs,...fields,...buttons,$('#swap'),go])el.disabled=locked
 }
 function finishReturn(){
  cancelAnimationFrame(frame)
@@ -189,10 +230,10 @@ inputs[5].min=-max;inputs[5].max=max
 S=Math.max(-max,Math.min(max,S));inputs[5].value=S
 let q=B/2,r=A/2,z=H*f,u=T*rad,d=S*f+z*Math.tan(u)
 limit=atan((r-S*f)/z)/rad
-shape=A===C&&B===D?0:!C&&!D?2:A*D===B*C?1:-1
+shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
 if(round)shape=A===C?3:C===0?5:4
 $('#model').textContent=round?((S?'Наклонный ':'')+(shape===3?'цилиндр':shape===5?'конус':C>A?'расширяющийся усечённый конус':'усечённый конус')).replace(/^./,ch=>ch.toUpperCase()):shape===0?(S?'Наклонная призма':'Прямая призма'):shape===2?'Пирамида':shape===1?(C>A?'Расширяющаяся усечённая пирамида':'Усечённая пирамида'):(!C||!D?'Клин':'Призматоид')
-inputs.forEach((i,j)=>i.previousElementSibling.lastChild.textContent=j===6?fmt(T)+'°':String(i.value).replace('.',',')+' см')
+syncFields()
 buttons.forEach((b,j)=>(b.setAttribute("aria-pressed",shape===j),b.classList.toggle("active",shape===j)))
 $('strong').textContent=fmt(limit)+'°'
 $('#angle').textContent='Наклон '+fmt(T)+'°'
@@ -280,6 +321,7 @@ line([[0,0,0],foot],'#ffbc44',null,3)
 for(let p of (tipped&&foot[0]>pad[1][0]?[center]:[center,foot])){g.beginPath();g.arc(...xy(p),p===center?8:5,0,PI*2);g.fillStyle='#ffa51b';g.fill();g.strokeStyle='white';g.lineWidth=2;g.stroke()}
 }
 function update(){
+ note.textContent=''
  cancelAnimationFrame(frame);draw()
  if(phase==='ready' && +tilt.value>=limit){
   tilt.value=Math.ceil(limit*10)/10
@@ -288,13 +330,13 @@ function update(){
 }
 buttons.forEach((b,i)=>b.onclick=()=>{setRound(i>=3)
 let ratio=[1,.5,0][i%3]
-for(let j of (round?[1]:[1,2]))inputs[j+2].value=Math.round(+inputs[j].value*ratio*4)/4
+for(let j of (round?[1]:[1,2]))inputs[j+2].value=(+inputs[j].value*ratio).toFixed(3)
 inputs[5].value=0;update()})
 inputs.forEach(i=>i.oninput=()=>{
  if(round&&shape===3&&i===inputs[1])inputs[3].value=i.value
  update()
 })
-$('#reset').onclick=()=>{setRound(false);finishReturn();inputs.forEach(i=>i.value=i.defaultValue);home()}
+$('#reset').onclick=()=>{note.textContent='';setRound(false);finishReturn();inputs.forEach(i=>i.value=i.defaultValue);home()}
 go.onclick=()=>{
  if(phase==='down'){restore();return}
  cancelAnimationFrame(frame)
@@ -381,4 +423,3 @@ c.onpointercancel=e=>{if(drag?.id===e.pointerId)stopCamera()}
 c.onlostpointercapture=e=>{if(!drag?.follow&&drag?.id===e.pointerId)stopCamera()}
 new ResizeObserver(draw).observe(c);window.onresize=draw;draw()
 </script></html>
-
