@@ -1,7 +1,7 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Геометрия башни</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Архитектурный конструктор</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#142942;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums;scrollbar-color:#466185 #edf2f7}::selection{background:#ffcf74;color:#162636}
-header,section,label,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:18px 4vw}h1{font-size:clamp(22px,3vw,36px);letter-spacing:-.035em;margin:0}header span,footer{font:13px monospace;letter-spacing:.04em}
+header,section,label,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:18px 4vw}h1{font-size:clamp(17px,5.9vw,22px);line-height:1.13;letter-spacing:-.035em;margin:0}@media(min-width:600px){header h1{font-size:clamp(22px,3vw,36px)}}header span,footer{font:13px monospace;letter-spacing:.04em}
 main{display:grid;grid-template-columns:1fr minmax(390px,35%);border-block:1px solid #ccd5de}
 article{position:relative;background-color:#102743;background-image:linear-gradient(#609bc01a 1px,transparent 1px),linear-gradient(90deg,#609bc01a 1px,transparent 1px);background-size:32px 32px;color:#d9ecff}
 canvas{width:100%;height:100%;position:absolute;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
@@ -97,7 +97,7 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 #wind summary svg{margin:0;height:22px}
 #value-mass{width:96px}
 </style>
-<header><h1>Геометрия башни</h1><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header>
+<header><h1>Архитектурный конструктор</h1><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header>
 <main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 </div></article>
