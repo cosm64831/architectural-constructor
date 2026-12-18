@@ -1,4 +1,13 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Архитектурный конструктор</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<meta name="theme-color" content="#091d34">
+<meta name="apple-mobile-web-app-title" content="Архитектурный конструктор">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(console.error)
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#142942;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums;scrollbar-color:#466185 #edf2f7}::selection{background:#ffcf74;color:#162636}
 header,section,label,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:18px 4vw}h1{font-size:clamp(17px,5.9vw,22px);line-height:1.13;letter-spacing:-.035em;margin:0}@media(min-width:600px){header h1{font-size:clamp(22px,3vw,36px)}}header span,footer{font:13px monospace;letter-spacing:.04em}
