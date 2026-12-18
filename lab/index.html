@@ -58,6 +58,15 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 #entryNote{font-size:13px;color:#a03112;margin:8px 0 0}
 #entryNote:empty{display:none}
 @media(max-width:390px){.measure input{width:67px;padding-inline:3px}.measure>span{font-size:12px}}
+#calculation{margin:4px 0 14px;padding:10px 0 12px;border-bottom:1px solid #ccd5de}
+#equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 8px;font:18px/1.2 Georgia,serif;color:#124480}
+#equation>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#equation sub{font-size:.68em}
+.fraction{display:inline-grid;text-align:center;line-height:1.15}
+.fraction>span{padding:2px 4px}
+.fraction>span:first-child{border-bottom:1px solid currentColor}
+#calculation p{margin:8px 0 0;color:#415976;font-size:13px}
+@media(max-width:375px){#equation{font-size:16px;column-gap:5px}}
 </style>
 <header><h1>Геометрия башни</h1><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header>
 <main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><label>Y<output></output><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" value="20"></label><label>X<output></output><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" value="26"></label><label>Z<output></output><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" value="0"></label><button id="home">Сброс<br>вида</button></div><div id="motion">
@@ -69,6 +78,14 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 <button id="swap">Поменять длину и ширину местами</button></div>
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
 <p role="status" id="entryNote"></p><div id="scale" aria-hidden="true"><i></i><em></em></div><section>Критический угол <strong></strong></section>
+<div id="calculation">
+ <div id="equation" role="math">
+  <span><i>α<sub>кр</sub></i> = arctg<span class="fraction"><span><i>d</i></span><span><i>h</i><sub>ц</sub></span></span></span>
+  <span><span id="relation">=</span> arctg<span class="fraction"><span id="arm"></span><span id="massHeight"></span></span></span>
+  <span id="angleResult"></span>
+ </div>
+ <p><i>d</i> — расстояние от проекции центра масс до края опоры в сторону наклона при 0°. <i>h</i><sub>ц</sub> — высота центра масс над основанием. Обе величины в см.</p>
+</div>
 <div id="state" role="status"></div><p id="info"></p>
 <nav><button id="go">Найти предел</button><button id="reset">Сбросить</button></nav></aside></main>
 <details><summary>Почему башня опрокидывается?</summary><p>Пока вертикаль из центра масс проходит внутри основания, башня устойчива. Попробуй менять форму при одном и том же наклоне.</p><p>Кнопки фигур задают начальные пропорции верха. У призмы основания равны, у усечённой пирамиды они подобны. Задай обеим верхним сторонам 0 см, чтобы получить вершину. Если нулевой будет только одна сторона, наверху останется ребро.</p>
@@ -212,6 +229,18 @@ $('#home').onclick=home
 axes.forEach((a,i)=>a.oninput=()=>{stopCamera();angles[i]=target[i]=+a.value;draw()})
 $('#swap').onclick=()=>{for(let [a,b] of [[inputs[1],inputs[2]],[inputs[3],inputs[4]]]){[a.value,b.value]=[b.value,a.value]}update()}
 const fmt=n=>n.toFixed(1).replace('.',',')
+const cmNumber=new Intl.NumberFormat('ru-RU',{maximumSignificantDigits:5})
+let lastArm,lastHeight
+function showCalculation(arm,height){
+ if(arm===lastArm&&height===lastHeight)return
+ lastArm=arm;lastHeight=height
+ const a=cmNumber.format(arm),h=cmNumber.format(height)
+ $('#arm').textContent=a
+ $('#massHeight').textContent=h
+ $('#relation').textContent=Math.abs(+a.replace(',','.')-arm)+Math.abs(+h.replace(',','.')-height)<1e-10?'=':'≈'
+ $('#angleResult').textContent='≈ '+fmt(limit)+'°'
+ $('#equation').setAttribute('aria-label','Критический угол равен арктангенсу отношения '+a+' к '+h+', примерно '+fmt(limit)+' градуса')
+}
 function draw(){
 let [pitch,yaw,roll]=angles.map((v,i)=>{
  const rounded=Math.round(wrap(v)),a=axes[i]
@@ -229,7 +258,9 @@ let max=Math.min(40,(Math.ceil(A/f)-1)/2)
 inputs[5].min=-max;inputs[5].max=max
 S=Math.max(-max,Math.min(max,S));inputs[5].value=S
 let q=B/2,r=A/2,z=H*f,u=T*rad,d=S*f+z*Math.tan(u)
-limit=atan((r-S*f)/z)/rad
+const arm=r-S*f
+limit=atan(arm/z)/rad
+showCalculation(arm,z)
 shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
 if(round)shape=A===C?3:C===0?5:4
 $('#model').textContent=round?((S?'Наклонный ':'')+(shape===3?'цилиндр':shape===5?'конус':C>A?'расширяющийся усечённый конус':'усечённый конус')).replace(/^./,ch=>ch.toUpperCase()):shape===0?(S?'Наклонная призма':'Прямая призма'):shape===2?'Пирамида':shape===1?(C>A?'Расширяющаяся усечённая пирамида':'Усечённая пирамида'):(!C||!D?'Клин':'Призматоид')
