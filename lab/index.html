@@ -89,12 +89,21 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 #wind p,#windCalc{font-size:13px;color:#415976;line-height:1.45;margin:8px 0}
 #wind summary svg{width:21px;color:#137781}
 #windCalc b{display:block;font-size:16px;color:#123e80}
+#modes{display:flex;gap:4px;padding:4px;background:#edf2f8;border-radius:9px;margin-top:12px}
+#modes button{flex:1;min-height:36px;padding:6px 3px}
+#modes [aria-pressed=true]{background:#1755bb;color:white}
+#scope{font-size:13px;line-height:1.45;color:#415976;margin:9px 0}
+#windStats b{font-size:clamp(15px,1.3vw,19px);overflow-wrap:anywhere}
+#wind summary svg{margin:0;height:22px}
+#value-mass{width:96px}
 </style>
 <header><h1>Геометрия башни</h1><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header>
 <main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 </div></article>
 <aside><nav aria-label="Шаблоны формы"><button>Призма</button><button>Усечённая пирамида</button><button>Пирамида</button><button>Цилиндр</button><button>Усечённый конус</button><button>Конус</button></nav>
+<div id="modes" role="group" aria-label="Масштаб объекта"><button id="real">Здание · м, т</button><button id="small">Макет · см, г</button></div>
+<p id="scope">Учебная модель без крепления к фундаменту. Порог показывает опрокидывание жёсткого тела. По нему нельзя судить о безопасности здания.</p>
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
 <p role="status" id="entryNote"></p><div id="scale" aria-hidden="true"><i></i><em></em></div>
 <details id="dimensions">
@@ -104,12 +113,12 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 <div class="measure"><label id="name-h" for="value-h">Высота</label><span><input id="value-h" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-h unit-h"><span id="unit-h">см</span></span></div><input id="h" aria-labelledby="name-h unit-h" type="range" min="4" max="60" step=".01" value="30">
 </details>
 <details id="wind">
-<summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h8a3 3 0 1 1-3 3"/></svg>Ветер<span id="windSummary"></span></summary>
+<summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h8a3 3 0 1 1-3 3"/></svg>Ветер и масса<span id="windSummary"></span></summary>
 <div class="measure"><label id="name-speed" for="value-speed">Скорость ветра</label><span><input id="value-speed" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-speed unit-speed"><span id="unit-speed">м/с</span></span></div><input id="speed" type="range" min="0" max="60" step="0.1" value="0" aria-labelledby="name-speed unit-speed">
 <div class="measure"><label id="name-mass" for="value-mass">Масса макета</label><span><input id="value-mass" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-mass unit-mass"><span id="unit-mass">г</span></span></div><input id="mass" type="range" min="10" max="5000" step="1" value="500" aria-labelledby="name-mass unit-mass">
-<div id="windStats"><div>Сила ветра<b id="force"></b></div><div>Порог падения<b id="threshold"></b></div></div>
+<div id="windStats"><div>Сила ветра<b id="force"></b></div><div>Порог скорости<b id="threshold"></b></div><div>Порог силы<b id="maxForce"></b></div><div>Порог наклона<b id="maxAngle"></b></div></div>
 <p id="windEffect"></p>
-<p>Поток направлен вдоль площадки по уклону. Масса при смене формы сохраняется. Это учебная модель без креплений и скольжения. Для расчёта зданий она не подходит.</p>
+<p>Поток направлен вдоль площадки по уклону. Масса при смене формы сохраняется. Скольжение, грунт, деформации и порывы не учитываются. Пороги силы и скорости зависят от наклона, порог наклона — от ветра.</p>
 </details>
 <section>Критический угол <strong></strong></section>
 <div id="windCalc" hidden></div><div id="calculation">
@@ -118,7 +127,7 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
   <span><span id="relation">=</span> arctg<span class="fraction"><span id="arm"></span><span id="massHeight"></span></span></span>
   <span id="angleResult"></span>
  </div>
- <p><i>d</i> — расстояние от проекции центра масс до края опоры в сторону наклона при 0°. <i>h</i><sub>ц</sub> — высота центра масс над основанием. Обе величины в см.</p>
+ <p><i>d</i> — расстояние от проекции центра масс до края опоры в сторону наклона при 0°. <i>h</i><sub>ц</sub> — высота центра масс над основанием. Обе величины в <span id="formulaUnit">см</span>.</p>
 </div>
 <div id="state" role="status"></div><p id="info"></p>
 <nav><button id="go">Найти предел</button><button id="reset">Сбросить</button></nav></aside></main>
@@ -127,7 +136,7 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 <p>Сила ветра F = ρCᴅAv²/2. Для сравнения всех форм принимаем одинаковый условный коэффициент сопротивления Cᴅ = 1 и плотность воздуха ρ = 1,225 кг/м³. Площадь силуэта A = H(B + D)/2, где B и D — ширина нижнего и верхнего оснований поперёк потока, для круглых тел — диаметры.</p>
 <p>При равномерном давлении сила приложена на высоте hᵥ = H(B + 2D)/(3(B + D)). Башня начинает падать, когда момент ветра Fhᵥ достигает удерживающего момента mg(d cos α − hц sin α). Здесь d — расстояние от проекции центра масс до края при нулевом наклоне, hц — высота центра масс, α — наклон площадки. Все расчёты выполняются в метрах и килограммах.</p>
 <p>Модель показывает начало опрокидывания. Порывы, деформация, фундамент и изменение потока с высотой не учитываются. <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">Формула сопротивления воздуха · NASA</a></p></details>
-<details><summary>Почему башня опрокидывается?</summary><p>Без ветра, пока вертикаль из центра масс проходит внутри основания, башня устойчива. Попробуй менять форму при одном и том же наклоне.</p><p>Кнопки фигур задают начальные пропорции верха. У призмы основания равны, у усечённой пирамиды они подобны. Задай обеим верхним сторонам 0 см, чтобы получить вершину. Если нулевой будет только одна сторона, наверху останется ребро.</p>
+<details><summary>Почему башня опрокидывается?</summary><p>Без ветра, пока вертикаль из центра масс проходит внутри основания, башня устойчива. Попробуй менять форму при одном и том же наклоне.</p><p>Кнопки фигур задают начальные пропорции верха. У призмы основания равны, у усечённой пирамиды они подобны. Задай обеим верхним сторонам 0, чтобы получить вершину. Если нулевой будет только одна сторона, наверху останется ребро.</p>
 <p>У круглых тел задай диаметры оснований. При равных диаметрах получится цилиндр, при нулевом верхнем диаметре — конус. Сдвиг верха позволяет сделать фигуру наклонной.</p>
 <p>Если радиусы нижнего и верхнего оснований равны R и r, то f = (R² + 2Rr + 3r²) / (4(R² + Rr + r²)). Центр масс цилиндра находится на половине высоты, конуса — на четверти от основания. Критический угол равен arctg((R − sf) / (Hf)), где s — сдвиг верха в сторону наклона площадки.</p>
 <p>Пусть нижнее основание имеет размеры a × b, верхнее — c × d. На доле высоты t от основания стороны сечения равны a + (c − a)t и b + (d − b)t. Чем больше площадь сечения, тем больше его вклад в положение центра масс.</p>
@@ -146,6 +155,39 @@ let x=[4,12,20][i]
 b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 40 40"><path d="M4 31 L20 38 36 31 20 25Z M4 31 L'+x+' 7 20 2 '+(40-x)+' 7 36 31 M'+x+' 7 20 13 '+(40-x)+' 7 M20 13V38"/></svg>')})
 const axisFields=[...document.querySelectorAll('#view input[type=text]')]
 const axes=[...document.querySelectorAll('#view input[type=range]')],rad=PI/180
+let building=true, unit='м'
+const presets=[
+ {values:inputs.map(i=>i.defaultValue),max:[60,40,40,40,40,40,89,60,5000]},
+ {values:[100,20,24,20,24,0,0,25,10000],max:[1000,300,300,300,300,300,89,200,1000000]}
+]
+const savedModes=[]
+function selectMode(real,reset=false){
+ if(!reset&&real===building)return
+ if(!reset)savedModes[+building]={values:inputs.map(i=>i.value),round}
+ building=real
+ const preset=presets[+real], state=reset?preset:savedModes[+real]||preset
+ unit=real?'м':'см'
+ cancelAnimationFrame(frame);phase='ready';progress=0;lock(false)
+ note.textContent=''
+ $('#real').setAttribute('aria-pressed',real)
+ $('#small').setAttribute('aria-pressed',!real)
+ $('#scope').hidden=!real
+ $('#name-mass').textContent=real?'Масса здания':'Масса макета'
+ $('#unit-mass').textContent=real?'т':'г'
+ $('#formulaUnit').textContent=unit
+ inputs.forEach((i,j)=>{
+  if(j<6)$('#unit-'+i.id).textContent=unit
+  if(j===5)i.min=-preset.max[j]
+  i.max=preset.max[j]
+  i.value=state.values[j]
+ })
+ setRound(!!state.round)
+ if(!reset||real)$('#wind').open=real
+ home()
+ if(+tilt.value>=limit)fall()
+}
+$('#real').onclick=()=>selectMode(true)
+$('#small').onclick=()=>selectMode(false)
 let round=false
 function setRound(value){
  round=value
@@ -189,7 +231,7 @@ fields.forEach((field,j)=>{
  }
 })
 function lock(locked){
- for(const el of [...inputs,...fields,...buttons,$('#swap'),go])el.disabled=locked
+ for(const el of [...inputs,...fields,...buttons,$('#real'),$('#small'),$('#swap'),go])el.disabled=locked
 }
 function finishReturn(){
  cancelAnimationFrame(frame)
@@ -290,7 +332,7 @@ $('#swap').onclick=()=>{for(let [a,b] of [[inputs[1],inputs[2]],[inputs[3],input
 const fmt=n=>n.toFixed(1).replace('.',',')
 const cmNumber=new Intl.NumberFormat('ru-RU',{maximumSignificantDigits:5})
 let lastArm,lastHeight
-function showCalculation(arm,height){
+function showCalculation(arm,height,limit){
  if(arm===lastArm&&height===lastHeight)return
  lastArm=arm;lastHeight=height
  const a=cmNumber.format(arm),h=cmNumber.format(height)
@@ -313,31 +355,39 @@ let [H,A,B,C,D,S,T,speed,mass]=inputs.map(i=>+i.value)
 // This constant cancels in the centroid ratio, so use equal spans.
 if(round){B=A;D=C}
 let f=(A*B+A*D+B*C+3*C*D)/(4*A*B+2*A*D+2*B*C+4*C*D)
-let max=Math.min(40,(Math.ceil(A/f)-1)/2)
+let max=Math.min(presets[+building].max[5],(Math.ceil(50*A/f)-1)/100)
 inputs[5].min=-max;inputs[5].max=max
 S=Math.max(-max,Math.min(max,S));inputs[5].value=S
 let q=B/2,r=A/2,z=H*f,u=T*rad,d=S*f+z*Math.tan(u)
 const arm=r-S*f
 const calm=atan(arm/z)/rad
-const area=H*(B+D)/20000, pressureHeight=H*(B+2*D)/(3*(B+D))
-const weight=mass*.00981, dragFactor=.5*1.225*area, force=dragFactor*speed**2
-const criticalSpeed=Math.sqrt(Math.max(0,weight*(arm*cos(u)-z*sin(u))/(pressureHeight*dragFactor)))
+const metres=building?1:.01, kg=mass*(building?1000:.001)
+const area=H*(B+D)*metres**2/2, pressureHeight=H*(B+2*D)/(3*(B+D))
+const weight=kg*9.81, dragFactor=.5*1.225*area, force=dragFactor*speed**2
+const maxForce=Math.max(0,weight*(arm*cos(u)-z*sin(u))/pressureHeight)
+const criticalSpeed=Math.sqrt(maxForce/dragFactor)
 const ratio=force*pressureHeight/(weight*Math.hypot(arm,z))
 limit=Math.max(0,calm-Math.asin(Math.min(1,ratio))/rad)
 $('#windSummary').textContent=speed?displayValue($('#speed'))+' м/с':'Штиль'
-$('#force').textContent=force>0&&force<.005?'< 0,005 Н':force.toFixed(2).replace('.',',')+' Н'
+const forceText=n=>{
+ const value=building?n/1000:n
+ return (value>0&&value<.005?'< 0,005':value.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}))+(building?' кН':' Н')
+}
+$('#force').textContent=forceText(force)
+$('#maxForce').textContent=forceText(maxForce)
+$('#maxAngle').textContent=fmt(limit)+'°'
 $('#threshold').textContent=fmt(criticalSpeed)+' м/с'
-$('#windEffect').textContent='Порог рассчитан для наклона '+fmt(T)+'° и массы '+mass+' г. Без ветра предельный угол — '+fmt(calm)+'°.'
+$('#windEffect').textContent='Порог рассчитан для наклона '+fmt(T)+'° и массы '+mass.toLocaleString('ru-RU')+(building?' т':' г')+'. Без ветра предельный угол — '+fmt(calm)+'°.'
 $('#calculation').hidden=!!speed
 $('#windCalc').hidden=!speed
-if(speed)$('#windCalc').innerHTML='<b>mg(d cos α − hц sin α) = Fhᵥ</b>Сила ветра действует на высоте '+fmt(pressureHeight)+' см. '+(limit===0?'Башня падает даже на ровной площадке.':'Без ветра предел — '+fmt(calm)+'°. Ветер уменьшил его на '+fmt(calm-limit)+'°.')
+if(speed)$('#windCalc').innerHTML='<b>mg(d cos α − hц sin α) = Fhᵥ</b>Сила ветра действует на высоте '+fmt(pressureHeight)+' '+unit+'. '+(limit===0?'Башня падает даже на ровной площадке.':'Без ветра предел — '+fmt(calm)+'°. Ветер уменьшил его на '+fmt(calm-limit)+'°.')
 
-showCalculation(arm,z)
+showCalculation(arm,z,calm)
 shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
 if(round)shape=A===C?3:C===0?5:4
 $('#model').textContent=round?((S?'Наклонный ':'')+(shape===3?'цилиндр':shape===5?'конус':C>A?'расширяющийся усечённый конус':'усечённый конус')).replace(/^./,ch=>ch.toUpperCase()):shape===0?(S?'Наклонная призма':'Прямая призма'):shape===2?'Пирамида':shape===1?(C>A?'Расширяющаяся усечённая пирамида':'Усечённая пирамида'):(!C||!D?'Клин':'Призматоид')
 syncFields()
-const heightLabel='Высота '+displayValue(inputs[0])+' см'
+const heightLabel='Высота '+displayValue(inputs[0])+' '+unit
 if($('#heightSummary').textContent!==heightLabel)$('#heightSummary').textContent=heightLabel
 buttons.forEach((b,j)=>(b.setAttribute("aria-pressed",shape===j),b.classList.toggle("active",shape===j)))
 $('strong').textContent=fmt(limit)+'°'
@@ -350,9 +400,9 @@ back.textContent='Вернуть '+(round?(shape===3?'цилиндр':'кону�
 go.textContent=returning?'Возврат…':down?back.textContent:falling?'Падение…':'Найти предел'
 go.disabled=falling||returning
 let near=Math.abs(T-limit)<.05
-$('#state').textContent=returning?'Фигура поднимается':down?'Фигура упала':falling?'Потеря устойчивости':near?'На границе устойчивости':d>r?'Потеря устойчивости':'Башня устойчива'
+$('#state').textContent=returning?'Фигура поднимается':down?'Фигура упала':falling?'Потеря устойчивости':near?'На границе устойчивости':d>r?'Потеря устойчивости':building?'Модель сохраняет равновесие':'Башня устойчива'
 $('#state').style.color=tipped?'#ad390e':'#126957'
-$('#info').textContent=returning?'Площадка плавно выравнивается.':tipped?(down?'Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.':'Фигура поворачивается вокруг края основания.'):speed?'До опрокидывания при этом наклоне — ещё '+fmt(Math.max(0,criticalSpeed-speed))+' м/с.':'Высота центра масс — '+fmt(z)+' см. '+(near?'Вертикаль у края опоры.':'До края опоры — '+fmt(r-d)+' см.')
+$('#info').textContent=returning?'Площадка плавно выравнивается.':tipped?(down?'Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.':'Фигура поворачивается вокруг края основания.'):speed?'До опрокидывания при этом наклоне — ещё '+fmt(Math.max(0,criticalSpeed-speed))+' м/с.':'Высота центра масс — '+fmt(z)+' '+unit+'. '+(near?'Вертикаль у края опоры.':'До края опоры — '+fmt(r-d)+' '+unit+'.')
 let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2;g.setTransform(2,0,0,2,0,0)}
 g.clearRect(0,0,w,h)
 function project([x,y,b]){
@@ -453,7 +503,7 @@ inputs.forEach(i=>i.oninput=()=>{
  if(round&&shape===3&&i===inputs[1])inputs[3].value=i.value
  update()
 })
-$('#reset').onclick=()=>{note.textContent='';setRound(false);finishReturn();inputs.forEach(i=>i.value=i.defaultValue);home()}
+$('#reset').onclick=()=>selectMode(building,true)
 go.onclick=()=>{
  if(phase==='down'){restore();return}
  cancelAnimationFrame(frame)
@@ -538,5 +588,5 @@ c.onpointerup=e=>{
 }
 c.onpointercancel=e=>{if(drag?.id===e.pointerId)stopCamera()}
 c.onlostpointercapture=e=>{if(!drag?.follow&&drag?.id===e.pointerId)stopCamera()}
-new ResizeObserver(draw).observe(c);window.onresize=draw;draw()
+new ResizeObserver(draw).observe(c);window.onresize=draw;selectMode(true,true)
 </script></html>
