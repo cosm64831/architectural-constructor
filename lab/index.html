@@ -17,8 +17,12 @@ details{padding:20px 4vw}summary{cursor:pointer;font-weight:600}details p{max-wi
 
 canvas{height:calc(100% - 93px);touch-action:none}footer{bottom:102px}
 #view{position:absolute;bottom:0;width:100%;padding:10px 4%;background:#102743;display:flex;align-items:center;gap:4%}
-#view label{flex:1;min-width:0;margin:0;display:block;font:14px monospace}
-#view output{float:right;color:#aedaff}#view input{display:block;accent-color:#83c7ff}
+#view .axis{flex:1;min-width:0}
+#view label{margin:0;gap:4px;justify-content:flex-start;font:600 14px system-ui}
+#view .axis input[type=text]{min-width:0;width:80px;height:32px;margin:0 0 0 auto;padding:2px 5px;text-align:right;font:16px system-ui;font-variant-numeric:tabular-nums;color:#e5f4ff;background:#19395c;border:1px solid #587b9e;border-radius:6px;cursor:text}
+#view input[type=text]:focus{outline:2px solid #ffcc72;outline-offset:1px}
+@media(max-width:480px){#view label{gap:2px}#view .axis input[type=text]{padding-inline:2px}article #view{gap:2%;padding-inline:3%}}
+#view input{display:block;accent-color:#83c7ff}
 #view button{background:#25456a;color:white;padding:8px}#view button:hover{background:#356292}
 #prism button{width:100%;font-size:14px}#prism label{margin-top:8px}
 @media(max-width:800px){article{height:clamp(355px,51svh,510px)}#view{gap:3%}#view label{font-size:12px}#view button{font-size:12px}aside{padding-top:10px}}
@@ -80,7 +84,7 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 @media(max-width:370px){#dimensions summary{font-size:14px;padding:10px 8px}#heightSummary{font-size:12px}}
 </style>
 <header><h1>Геометрия башни</h1><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header>
-<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><label>Y<output></output><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" value="20"></label><label>X<output></output><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" value="26"></label><label>Z<output></output><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" value="0"></label><button id="home">Сброс<br>вида</button></div><div id="motion">
+<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 </div></article>
 <aside><nav aria-label="Шаблоны формы"><button>Призма</button><button>Усечённая пирамида</button><button>Пирамида</button><button>Цилиндр</button><button>Усечённый конус</button><button>Конус</button></nav>
@@ -120,7 +124,8 @@ if(i>=3){
 }
 let x=[4,12,20][i]
 b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 40 40"><path d="M4 31 L20 38 36 31 20 25Z M4 31 L'+x+' 7 20 2 '+(40-x)+' 7 36 31 M'+x+' 7 20 13 '+(40-x)+' 7 M20 13V38"/></svg>')})
-const axes=[...document.querySelectorAll('#view input')],rad=PI/180
+const axisFields=[...document.querySelectorAll('#view input[type=text]')]
+const axes=[...document.querySelectorAll('#view input[type=range]')],rad=PI/180
 let round=false
 function setRound(value){
  round=value
@@ -210,7 +215,7 @@ try{
 }catch{}
 const angles=axes.map(a=>+a.value),target=angles.slice(),velocity=[0,0,0]
 let cameraFrame=0,previousTime=0,drag=null
-const wrap=x=>((x+180)%360+360)%360-180
+const wrap=x=>Math.abs(x)<=180?x:((x+180)%360+360)%360-180
 function cameraHint(active){
  c.classList.toggle('following',active)
  $('#hint').textContent=active?'Esc — стоп · Колесо — масштаб':matchMedia('(pointer: coarse)').matches?'Веди пальцем для поворота':'Клик — вращать · Shift — ось Z'
@@ -241,6 +246,25 @@ c.addEventListener('wheel',e=>{
 },{passive:false})
 function home(){stopCamera();setZoom(100);axes.forEach((a,i)=>angles[i]=target[i]=+a.defaultValue);draw()}
 $('#home').onclick=home
+axisFields.forEach((field,i)=>{
+ const axis=axes[i]
+ field.onfocus=()=>{stopCamera();cameraHint(false);field.select()}
+ field.onkeydown=e=>{
+  if(e.key==='Escape'){field.value=displayValue(axis);field.blur()}
+  if(e.key==='Enter'){e.preventDefault();field.blur()}
+ }
+ field.onblur=()=>{
+  const text=field.value.trim().replace('−','-').replace(',','.').replace(/°$/,'').trim()
+  const value=Number(text)
+  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)||Math.abs(value)>180){
+   $('#hint').textContent='Допустимый угол от −180° до 180°'
+  }else if(value!==+axis.value){
+   axis.value=String(value)
+   axis.oninput()
+  }
+  field.value=displayValue(axis)
+ }
+})
 axes.forEach((a,i)=>a.oninput=()=>{stopCamera();angles[i]=target[i]=+a.value;draw()})
 $('#swap').onclick=()=>{for(let [a,b] of [[inputs[1],inputs[2]],[inputs[3],inputs[4]]]){[a.value,b.value]=[b.value,a.value]}update()}
 const fmt=n=>n.toFixed(1).replace('.',',')
@@ -258,10 +282,10 @@ function showCalculation(arm,height){
 }
 function draw(){
 let [pitch,yaw,roll]=angles.map((v,i)=>{
- const rounded=Math.round(wrap(v)),a=axes[i]
+ const rounded=Math.round(wrap(v)*100)/100,a=axes[i]
  if(+a.value!==rounded)a.value=rounded
- const label=rounded+'°'
- if(a.previousElementSibling.textContent!==label)a.previousElementSibling.textContent=label
+ const field=axisFields[i]
+ if(document.activeElement!==field&&field.value!==displayValue(a))field.value=displayValue(a)
  return v*rad
 })
 let [H,A,B,C,D,S,T]=inputs.map(i=>+i.value)
