@@ -111,9 +111,15 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 #pdfNote{margin:0 4vw;font-size:14px;color:#234877}
 #pdfNote:not(:empty){padding-bottom:10px}
 @media(max-width:980px){header{flex-wrap:wrap}#fileBar{order:3;flex:1 0 100%}#fileBar button{flex:1}}
+#dial{position:absolute;top:58px;left:4%;color:#60f4e3;background:#102743dc;border:1px solid #47788d;padding:6px;border-radius:12px;touch-action:none;user-select:none;cursor:crosshair;font-size:12px}
+#dial svg{width:64px;height:64px;margin:2px auto}
+#windNeedle{transform-origin:center}
+#dial:disabled{opacity:.5}
+#dial:hover{border-color:#60f4e3}
+@media(max-width:600px){#dial svg{width:46px;height:46px}#dial{top:48px;padding:3px}}
 </style>
 <header><h1>Архитектурный конструктор</h1><div id="fileBar"><button id="savePDF">Сохранить PDF</button><button id="openPDF">Загрузить PDF</button><input id="pdfFile" hidden type="file" accept=".pdf,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header><p id="pdfNote" role="status"></p>
-<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
+<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку" title="Куда дует ветер · вид сверху. Вправо — по уклону. Перетащи стрелку или нажми для поворота.">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="#548198"/><path d="M32 3v6m0 46v6M3 32h6" stroke="#a3c6ec"/><path stroke="#ffd174" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg><span id="bearing"></span></button><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 <button id="draft" aria-pressed="false" title="Показать или скрыть размеры и угол наклона площадки"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V2m18 7V2M3 5h18M6 3 3 5l3 2m12-4 3 2-3 2M3 12h18v9H3zM8 12v5m4-5v3m4-3v5"/></svg>Чертёж</button>
 </div></article>
@@ -131,10 +137,12 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 <details id="wind">
 <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h8a3 3 0 1 1-3 3"/></svg>Ветер и масса<span id="windSummary"></span></summary>
 <div class="measure"><label id="name-speed" for="value-speed">Скорость ветра</label><span><input id="value-speed" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-speed unit-speed"><span id="unit-speed">м/с</span></span></div><input id="speed" type="range" min="0" max="60" step="0.1" value="0" aria-labelledby="name-speed unit-speed">
+<div class="measure"><label id="name-direction" for="value-direction">Направление ветра</label><span><input id="value-direction" type="text" inputmode="numeric" autocomplete="off" aria-labelledby="name-direction unit-direction"><span id="unit-direction">°</span></span></div><input id="direction" type="range" min="0" max="360" step="1" value="0" aria-labelledby="name-direction unit-direction">
+<p>Куда дует ветер, вид сверху. 0° — по уклону, 90° и 270° — поперёк, 180° — против уклона. Стрелку на схеме можно поворачивать.</p>
 <div class="measure"><label id="name-mass" for="value-mass">Масса макета</label><span><input id="value-mass" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-mass unit-mass"><span id="unit-mass">г</span></span></div><input id="mass" type="range" min="10" max="5000" step="1" value="500" aria-labelledby="name-mass unit-mass">
 <div id="windStats"><div>Сила ветра<b id="force"></b></div><div>Порог скорости<b id="threshold"></b></div><div>Порог силы<b id="maxForce"></b></div><div>Порог наклона<b id="maxAngle"></b></div></div>
 <p id="windEffect"></p>
-<p>Поток направлен вдоль площадки по уклону. Масса при смене формы сохраняется. Скольжение, грунт, деформации и порывы не учитываются. Пороги силы и скорости зависят от наклона, порог наклона — от ветра.</p>
+<p>Ветер действует параллельно площадке. Масса при смене формы сохраняется. Скольжение, грунт, деформации и порывы не учитываются. Пороги силы и скорости зависят от наклона, порог наклона — от ветра.</p>
 </details>
 <section>Критический угол <strong></strong></section>
 <div id="windCalc" hidden></div><div id="calculation">
@@ -150,7 +158,7 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 <details><summary>Как ветер влияет на устойчивость?</summary>
 <p>Попробуй удвоить скорость ветра с 5 до 10 м/с. Сила вырастет в четыре раза. Затем поменяй длину и ширину призмы местами. Чем шире грань поперёк ветра, тем сильнее поток давит на неё.</p>
 <p>Сила ветра F = ρCᴅAv²/2. Для сравнения всех форм принимаем одинаковый условный коэффициент сопротивления Cᴅ = 1 и плотность воздуха ρ = 1,225 кг/м³. Площадь силуэта A = H(B + D)/2, где B и D — ширина нижнего и верхнего оснований поперёк потока, для круглых тел — диаметры.</p>
-<p>При равномерном давлении сила приложена на высоте hᵥ = H(B + 2D)/(3(B + D)). Башня начинает падать, когда момент ветра Fhᵥ достигает удерживающего момента mg(d cos α − hц sin α). Здесь d — расстояние от проекции центра масс до края при нулевом наклоне, hц — высота центра масс, α — наклон площадки. Все расчёты выполняются в метрах и килограммах.</p>
+<p>При равномерном давлении сила приложена на высоте hᵥ = H(B + 2D)/(3(B + D)). Для прямоугольника ширина поперёк потока равна b|cos β| + a|sin β|, где β — направление ветра. Опрокидывание начинается, когда точка приложения реакции опоры достигает края основания. При ветре по уклону момент ветра Fhᵥ достигает удерживающего момента mg(d cos α − hц sin α). Здесь d — расстояние от проекции центра масс до края при нулевом наклоне, hц — высота центра масс, α — наклон площадки. Все расчёты выполняются в метрах и килограммах.</p>
 <p>Модель показывает начало опрокидывания. Порывы, деформация, фундамент и изменение потока с высотой не учитываются. <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">Формула сопротивления воздуха · NASA</a></p></details>
 <details><summary>Почему башня опрокидывается?</summary><p>Без ветра, пока вертикаль из центра масс проходит внутри основания, башня устойчива. Попробуй менять форму при одном и том же наклоне.</p><p>Кнопки фигур задают начальные пропорции верха. У призмы основания равны, у усечённой пирамиды они подобны. Задай обеим верхним сторонам 0, чтобы получить вершину. Если нулевой будет только одна сторона, наверху останется ребро.</p>
 <p>У круглых тел задай диаметры оснований. При равных диаметрах получится цилиндр, при нулевом верхнем диаметре — конус. Сдвиг верха позволяет сделать фигуру наклонной.</p>
@@ -160,7 +168,7 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 <p>Площадка наклоняется вдоль стороны a. Вертикаль достигает края при угле arctg((a/2 − sf) / (Hf)). Чтобы проверить наклон вдоль другой стороны, поменяй длину и ширину обоих оснований местами. Сдвиг всегда задаётся вдоль новой длины.</p>
 <p>Модель предполагает сплошное однородное тело, медленный наклон площадки, и отсутствие скольжения. Падение показано в замедленном виде. В момент потери устойчивости площадка останавливается, а фигура поворачивается вокруг нижнего ребра или касательной к окружности основания до касания площадки боковой поверхностью. Дальнейшее движение не моделируется.</p></details>
 <script>
-const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass'].map(id=>$('#'+id)),buttons=[...document.querySelectorAll('aside>nav:first-child button')],{sin,cos,atan,PI}=Math
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),buttons=[...document.querySelectorAll('aside>nav:first-child button')],{sin,cos,atan,PI}=Math
 buttons.forEach((b,i)=>{
 if(i>=3){
  const a=[15,8,0][i-3]
@@ -173,8 +181,8 @@ const axisFields=[...document.querySelectorAll('#view input[type=text]')]
 const axes=[...document.querySelectorAll('#view input[type=range]')],rad=PI/180
 let building=true, unit='м'
 const presets=[
- {values:inputs.map(i=>i.defaultValue),max:[60,40,40,40,40,40,89,60,5000]},
- {values:[100,20,24,20,24,0,0,25,10000],max:[1000,300,300,300,300,300,89,200,1000000]}
+ {values:inputs.map(i=>i.defaultValue),max:[60,40,40,40,40,40,89,60,5000,360]},
+ {values:[100,20,24,20,24,0,0,25,10000,0],max:[1000,300,300,300,300,300,89,200,1000000,360]}
 ]
 const savedModes=[]
 function selectMode(real,reset=false,importing=false){
@@ -202,7 +210,7 @@ function selectMode(real,reset=false,importing=false){
  setRound(!!state.round)
  if(!reset||real)$('#wind').open=real
  home()
- if(+tilt.value>=limit)fall()
+ if(unstable)fall()
 }
 $('#real').onclick=()=>selectMode(true)
 $('#small').onclick=()=>selectMode(false)
@@ -213,6 +221,7 @@ function setRound(value){
  for(const id of ['a','upperA'])$('#name-'+id).textContent=round?'Диаметр ':'Длина '
  $('#name-shift').textContent=round?'Сдвиг верха ':'Сдвиг верха по длине '
 }
+let unstable=false,edge=[1,0]
 let shape=0,limit,frame,phase='ready',progress=0
 const back=$('#back'), tilt=$('#t'), go=$('#go')
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
@@ -378,7 +387,7 @@ let [pitch,yaw,roll]=angles.map((v,i)=>{
  if(document.activeElement!==field&&field.value!==displayValue(a))field.value=displayValue(a)
  return v*rad
 })
-let [H,A,B,C,D,S,T,speed,mass]=inputs.map(i=>+i.value)
+let [H,A,B,C,D,S,T,speed,mass,direction]=inputs.map(i=>+i.value)
 // Circular sections have area π/4 times the square of the diameter.
 // This constant cancels in the centroid ratio, so use equal spans.
 if(round){B=A;D=C}
@@ -390,13 +399,48 @@ let q=B/2,r=A/2,z=H*f,u=T*rad,d=S*f+z*Math.tan(u)
 const arm=r-S*f
 const calm=atan(arm/z)/rad
 const metres=building?1:.01, kg=mass*(building?1000:.001)
-const area=H*(B+D)*metres**2/2, pressureHeight=H*(B+2*D)/(3*(B+D))
-const weight=kg*9.81, dragFactor=.5*1.225*area, force=dragFactor*speed**2
-const maxForce=Math.max(0,weight*(arm*cos(u)-z*sin(u))/pressureHeight)
+const theta=direction*rad
+const clean=v=>Math.abs(v)<1e-10?0:v
+const wx=clean(cos(theta)),wy=clean(sin(theta))
+const width=(a,b)=>round?a:Math.abs(wx)*b+Math.abs(wy)*a
+const lower=width(A,B),upper=width(C,D)
+const area=H*(lower+upper)*metres**2/2,pressureHeight=H*(lower+2*upper)/(3*(lower+upper))
+const weight=kg*9.81,dragFactor=.5*1.225*area,force=dragFactor*speed**2
+// Moments divided by weight. Compare with the footprint scaled by cos(tilt).
+const load=force*pressureHeight/weight
+function support(t){
+ const normal=cos(t),x=S*f*normal+z*sin(t)+load*wx,y=load*wy
+ return {x,y,usage:(round?Math.hypot(x,y)/r:Math.max(Math.abs(x)/r,Math.abs(y)/q))/normal}
+}
+const current=support(u)
+unstable=current.usage>=1-1e-12
+if(phase==='ready'){
+ const {x,y}=current
+ edge=round?[x/Math.hypot(x,y)||1,y/Math.hypot(x,y)||0]:
+  Math.abs(x)/r>=Math.abs(y)/q?[Math.sign(x)||1,0]:[0,Math.sign(y)]
+}
+const X0=S*f*cos(u)+z*sin(u), R=r*cos(u)
+const travel=round?Math.sqrt(Math.max(0,R*R-(X0*wy)**2))-X0*wx:
+ Math.min(wx?(R-Math.sign(wx)*X0)/Math.abs(wx):Infinity,wy?q*cos(u)/Math.abs(wy):Infinity)
+const maxForce=Math.max(0,travel)*weight/pressureHeight
 const criticalSpeed=Math.sqrt(maxForce/dragFactor)
-const ratio=force*pressureHeight/(weight*Math.hypot(arm,z))
-limit=Math.max(0,calm-Math.asin(Math.min(1,ratio))/rad)
-$('#windSummary').textContent=speed?displayValue($('#speed'))+' м/с':'Штиль'
+if(!force)limit=calm
+else{
+ let lo=unstable?0:u,hi=PI/2
+ if(support(lo).usage>=1)limit=0
+ else{
+  for(let i=0;i<42;i++){
+   const mid=(lo+hi)/2
+   if(support(mid).usage>=1)hi=mid
+   else lo=mid
+  }
+  limit=hi/rad
+ }
+}
+$('#windNeedle').style.transform='rotate('+direction+'deg)'
+$('#bearing').textContent=direction+'°'
+$('#dial').disabled=phase!=='ready'
+$('#windSummary').textContent=speed?displayValue($('#speed'))+' м/с · '+direction+'°':'Штиль'
 const forceText=n=>{
  const value=building?n/1000:n
  return (value>0&&value<.005?'< 0,005':value.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}))+(building?' кН':' Н')
@@ -408,7 +452,7 @@ $('#threshold').textContent=fmt(criticalSpeed)+' м/с'
 $('#windEffect').textContent='Порог рассчитан для наклона '+fmt(T)+'° и массы '+mass.toLocaleString('ru-RU')+(building?' т':' г')+'. Без ветра предельный угол — '+fmt(calm)+'°.'
 $('#calculation').hidden=!!speed
 $('#windCalc').hidden=!speed
-if(speed)$('#windCalc').innerHTML='<b>mg(d cos α − hц sin α) = Fhᵥ</b>Сила ветра действует на высоте '+fmt(pressureHeight)+' '+unit+'. '+(limit===0?'Башня падает даже на ровной площадке.':'Без ветра предел — '+fmt(calm)+'°. Ветер уменьшил его на '+fmt(calm-limit)+'°.')
+if(speed)$('#windCalc').innerHTML='<b>F = ρCᴅAv² / 2 · β = '+direction+'°</b>Сила ветра действует на высоте '+fmt(pressureHeight)+' '+unit+'. Без ветра предел — '+fmt(calm)+'°. '+(limit===0?'При нулевом наклоне опора уже на пределе или за ним.':Math.abs(limit-calm)<.05?'Порог почти не изменился.':'Ветер '+(limit<calm?'уменьшил':'увеличил')+' предельный угол на '+fmt(Math.abs(limit-calm))+'°.')
 
 showCalculation(arm,z,calm)
 shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
@@ -426,9 +470,10 @@ const down=phase==='down', falling=phase==='falling', returning=phase==='returni
 back.hidden=!down
 back.textContent='Вернуть '+(round?(shape===3?'цилиндр':'конус'):shape===0?'призму':shape>0?'пирамиду':'фигуру')
 go.textContent=returning?'Возврат…':down?back.textContent:falling?'Падение…':'Найти предел'
-go.disabled=falling||returning
+go.disabled=falling||returning||(!down&&limit>89)
+if(!tipped&&limit>89)go.textContent='Предел выше 89°'
 let near=Math.abs(T-limit)<.05
-$('#state').textContent=returning?'Фигура поднимается':down?'Фигура упала':falling?'Потеря устойчивости':near?'На границе устойчивости':d>r?'Потеря устойчивости':building?'Модель сохраняет равновесие':'Башня устойчива'
+$('#state').textContent=returning?'Фигура поднимается':down?'Фигура упала':falling?'Потеря устойчивости':near?'На границе устойчивости':unstable?'Потеря устойчивости':building?'Модель сохраняет равновесие':'Башня устойчива'
 $('#state').style.color=tipped?'#ad390e':'#126957'
 $('#info').textContent=returning?'Площадка плавно выравнивается.':tipped?(down?'Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.':'Фигура поворачивается вокруг края основания.'):speed?'До опрокидывания при этом наклоне — ещё '+fmt(Math.max(0,criticalSpeed-speed))+' м/с.':'Высота центра масс — '+fmt(z)+' '+unit+'. '+(near?'Вертикаль у края опоры.':'До края опоры — '+fmt(r-d)+' '+unit+'.')
 let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2;g.setTransform(2,0,0,2,0,0)}
@@ -489,8 +534,8 @@ renderReport=()=>{
   text(label,72+290*i,1150,18,teal)
   text(value,72+290*i,1200,31,navy,700,false,264)
  })
- text(T>=limit?'Предел достигнут или превышен':'Модель сохраняет равновесие',50,1273,22,T>=limit?'#ac410e':teal,700)
- text('Учебная модель без фундамента и скольжения. Ветер направлен по уклону.',50,1310,18,muted)
+ text(unstable?'Предел достигнут или превышен':'Модель сохраняет равновесие',50,1273,22,unstable?'#ac410e':teal,700)
+ text('Учебная модель без фундамента и скольжения. Направление ветра β = '+direction+'° от уклона.',50,1310,18,muted)
  text('Пороги не определяют безопасность реального здания.',50,1336,18,muted)
  rect(50,1356,900,1,'#cedde7')
  text('Чтобы продолжить работу, выбери «Загрузить PDF» в конструкторе и открой этот файл.',50,1387,17,navy)
@@ -504,9 +549,14 @@ let U=X*cos(yaw)-b*sin(yaw),V=-cos(pitch)*Y+sin(pitch)*(X*sin(yaw)+b*cos(yaw))
 return [U*cos(roll)-V*sin(roll),U*sin(roll)+V*cos(roll)]}
 let ring=(a,b,y,x=0)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*a,y,j*b])
 // Local coordinates: the downhill edge x=r stays fixed throughout the fall.
-const reach=S+C/2-r,angle=progress*Math.atan2(H,reach)
+const [nx,ny]=edge
+const supportRadius=round?r:r*Math.abs(nx)+q*Math.abs(ny)
+const reach=S*nx+(round?C/2:(C*Math.abs(nx)+D*Math.abs(ny))/2)-supportRadius
+const angle=progress*Math.atan2(H,reach)
 function pivot([x,y,b]){
- return [r+(x-r)*cos(angle)+y*sin(angle),y*cos(angle)-(x-r)*sin(angle),b]
+ const dist=x*nx+b*ny-supportRadius
+ const move=dist*(cos(angle)-1)+y*sin(angle)
+ return [x+nx*move,y*cos(angle)-dist*sin(angle),b+ny*move]
 }
 function rim(a,b,y,x=0){
  if(!round)return ring(a,b,y,x).map(pivot)
@@ -516,7 +566,9 @@ const base=rim(r,q,0),top=rim(C/2,D/2,H,S)
 let pad=ring(r*1.35,q*1.35,0)
 let extension=progress*Math.hypot(H,reach)
 for(let point of pad){
- if(point[0]>0)point[0]+=extension
+ if(point[0]*nx>0)point[0]+=extension*nx
+ if(point[2]*ny>0)point[2]+=extension*ny
+ point[0]+=Math.sign(point[0])*progress*Math.max(0,C/2-r)*1.35
  point[2]+=Math.sign(point[2])*progress*Math.max(0,D/2-q)*1.35
 }
 // Fit a sphere once per geometry, independent of all camera rotations.
@@ -527,7 +579,7 @@ const scale=Math.max(1,Math.min(h-(drafting?154:100),w-(drafting?128:36)))/(2*ra
 function xy(p){return project(p).map((v,i)=>(i?h:w)/2+scale*(v-origin[i]))}
 function line(ps,color,fill,width=1.3){g.beginPath();ps.forEach(p=>g.lineTo(...xy(p)));if(fill){g.closePath();g.fillStyle=fill;g.fill()}g.strokeStyle=color;g.lineWidth=width;g.stroke()}
 line(pad,'#a3c6ec','#25456a')
-for(let i=-4;i<=4;i++)for(let j of [-1,1])line([-1,1].map(m=>j>0?[m>0?pad[1][0]:pad[0][0],0,i*q*.3]:[i*r*.3,0,m*pad[2][2]]),'#577696',null,.65)
+for(let i=-4;i<=4;i++)for(let j of [-1,1])line([-1,1].map(m=>j>0?[m>0?pad[1][0]:pad[0][0],0,i*q*.3]:[i*r*.3,0,m>0?pad[2][2]:pad[0][2]]),'#577696',null,.65)
 line(base,'#d3eaff','#346dad')
 if(round){
  // Project the curved surface as the hull of the two circular rims.
@@ -562,18 +614,29 @@ for(let f=.1;f<.99;f+=.1)line([i,j].map(n=>base[n].map((v,l)=>v*(1-f)+top[n][l]*
 if(!round||C)line(top,'#cceaff','#99d8ff99')
 if(speed&&!tipped){
  const t=pressureHeight/H
- const [x,y]=xy([S*t-(r*(1-t)+C*t/2),pressureHeight,0])
- const [dx,dy]=project([1,0,0])
+ const a=r*(1-t)+C*t/2,b=q*(1-t)+D*t/2
+ const distance=round?a:Math.min(wx?a/Math.abs(wx):Infinity,wy?b/Math.abs(wy):Infinity)
+ const [x,y]=xy([S*t-distance*wx,pressureHeight,-distance*wy])
+ const [dx,dy]=project([wx,0,wy])
  g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx))
  g.strokeStyle=g.fillStyle='#60f4e3';g.lineWidth=2.5;g.lineCap='round'
  const length=30+Math.min(60,speed*2)
+ if(Math.hypot(dx,dy)<.08){
+  g.beginPath();g.arc(0,0,10,0,2*PI);g.stroke()
+  if(wx*cos(u)*sin(yaw)+wy*cos(yaw)>0){g.beginPath();g.arc(0,0,3,0,2*PI);g.fill()}
+  else{g.beginPath();g.moveTo(-5,-5);g.lineTo(5,5);g.moveTo(5,-5);g.lineTo(-5,5);g.stroke()}
+ }else{
  for(const j of [-1,0,1]){
   g.beginPath();g.moveTo(-length+10*Math.abs(j),j*8);g.lineTo(-15,j*8);g.stroke()
  }
- g.beginPath();g.moveTo(-2,0);g.lineTo(-16,-11);g.lineTo(-16,11);g.fill();g.restore()
+ g.beginPath();g.moveTo(-2,0);g.lineTo(-16,-11);g.lineTo(-16,11);g.fill()}
+ g.restore()
 }
 const foot=[center[0]+center[1]*Math.tan(u),0,0]
-if(tipped)line(round?[[r,0,-q*.4],[r,0,q*.4]]:[base[1],base[2]],'#ffd174',null,3)
+if(tipped){
+ const half=round?r*.4:nx?q:r
+ line([-half,half].map(v=>[nx*supportRadius-ny*v,0,ny*supportRadius+nx*v]),'#ffd174',null,3)
+}
 if(!tipped||foot[0]<=pad[1][0]){
 g.setLineDash([6,5]);line([center,foot],'#ffd174',null,2.5);g.setLineDash([])
 line([[0,0,0],foot],'#ffbc44',null,3)
@@ -648,7 +711,7 @@ if(drafting&&!tipped){
 function update(){
  note.textContent=''
  cancelAnimationFrame(frame);draw()
- if(phase==='ready' && +tilt.value>=limit){
+ if(phase==='ready' && unstable){
   if(!+$('#speed').value)tilt.value=Math.ceil(limit*10)/10
   fall()
  }
@@ -669,8 +732,9 @@ go.onclick=()=>{
  function step(now){
   const t=reduced()?1:Math.min(1,Math.max(0,(now-start)/1250))
   tilt.value=from+(target-from)*t
-  if(t===1||+tilt.value>=limit){fall();return}
-  draw();frame=requestAnimationFrame(step)
+  draw();if(unstable){fall();return}
+  if(t===1)return
+  frame=requestAnimationFrame(step)
  }
  step(start)
 }
@@ -747,6 +811,25 @@ c.onpointerup=e=>{
 c.onpointercancel=e=>{if(drag?.id===e.pointerId)stopCamera()}
 c.onlostpointercapture=e=>{if(!drag?.follow&&drag?.id===e.pointerId)stopCamera()}
 
+const dial=$('#dial')
+function setDirection(v){
+ if(phase!=='ready')return
+ $('#direction').value=(Math.round(v)+360)%360
+ update()
+}
+function steer(e){
+ const rect=dial.querySelector('svg').getBoundingClientRect()
+ const x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2
+ if(Math.hypot(x,y)>6)setDirection(Math.atan2(y,x)/rad)
+ else if(e.type==='pointerdown')setDirection(+$('#direction').value+45)
+}
+dial.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ dial.setPointerCapture(e.pointerId)
+ steer(e)
+}
+dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))steer(e)}
+dial.onclick=e=>{if(!e.detail)setDirection(+$('#direction').value+45)}
 const pdfNote=$('#pdfNote'),upload=$('#pdfFile')
 const encoder=new TextEncoder()
 async function checksum(data){
@@ -754,7 +837,7 @@ async function checksum(data){
  return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
 }
 function snapshot(){
- return {version:1,building,round,values:inputs.map(i=>+i.value),angles:angles.map(wrap),zoom:+zoom.value,drafting}
+ return {version:2,building,round,values:inputs.map(i=>+i.value),angles:angles.map(wrap),zoom:+zoom.value,drafting}
 }
 // One A4 sheet plus an embedded project. Only numeric settings and flags are read on import.
 async function makePDF(sheet,state){
@@ -795,7 +878,8 @@ async function readPDF(file){
  if(!found||!tail.trimEnd().endsWith('%%EOF')||found[3].length!==+found[2]||await checksum(found[3])!==found[1])throw Error()
  const state=JSON.parse(found[3])
  const {values,angles,building,round,drafting,zoom}=state
- if(state.version!==1||![building,round,drafting].every(v=>typeof v==='boolean')||
+ if(state.version===1&&Array.isArray(values)&&values.length===9)values.push(0)
+ if(![1,2].includes(state.version)||![building,round,drafting].every(v=>typeof v==='boolean')||
  !Number.isInteger(zoom)||zoom<25||zoom>300||!Array.isArray(angles)||angles.length!==3||
  !angles.every(v=>Number.isFinite(v)&&Math.abs(v)<=180)||!Array.isArray(values)||values.length!==inputs.length)throw Error()
  const limits=presets[+building].max
