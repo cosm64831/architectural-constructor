@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Геометрия башни</title>
+<title>Архитектурный конструктор</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#091d34;color:#f5f9ff;font:16px/1.5 system-ui;--gold:#ffbf58;--line:#b6dafe38}
@@ -14,7 +14,7 @@ a:hover,nav a[aria-current]{color:var(--gold)}
 header a:last-child{font-size:15px}
 main{min-height:calc(100svh - 2 * clamp(72px,11svh,100px));display:grid;grid-template-columns:49% 51%;align-items:center;padding:24px 0}
 h1,h2{font-weight:560;letter-spacing:-.035em;line-height:.98;margin:0}
-h1{font-size:clamp(64px,8.1vw,138px)}
+h1{font-size:min(5.15vw,86px)}
 h2{font-size:clamp(46px,5.3vw,92px);line-height:1.04}
 p{font-size:clamp(18px,1.58vw,26px);color:#c6d9eb;max-width:31ch;margin:28px 0 38px;line-height:1.46}
 .cta{width:fit-content;background:var(--gold);color:#0a1e35;font-weight:650;padding:16px 26px;border-radius:8px;gap:32px;font-size:17px}
@@ -39,7 +39,7 @@ figcaption{min-height:86px;gap:12px;display:grid;align-content:start;place-items
 @media(max-width:760px){
 header,footer{height:64px;font-size:13px}header a:last-child{font-size:13px}a{gap:7px}
 main{grid-template-columns:1fr;min-height:calc(100svh - 128px);gap:10px;padding:26px 0}
-section{display:contents}h1{font-size:clamp(48px,14vw,76px)}h2{font-size:40px}
+section{display:contents}h1{font-size:min(10.65vw,76px)}h2{font-size:40px}
 p,#theory p{font-size:16px;margin:6px 0;max-width:40ch}
 figure{grid-row:3}figure svg{height:clamp(240px,38svh,440px)}
 .cta{width:100%;justify-content:space-between;padding:13px 20px}
@@ -49,7 +49,7 @@ footer>span,nav span{display:none}nav{width:100%;justify-content:space-between;f
 </style>
 <header><a href="./"><svg width="32" height="36" viewBox="0 0 32 36" stroke="#ffbf58" fill="none" stroke-width="1.6"><path d="M2 28 9 5 19 2 26 6 30 28 15 34Z M9 5 16 9 26 6M16 9 15 34 M5 18 15 23 28 18"/></svg>Стереометрия</a><a href="lab/">К генератору ↗</a></header>
 <main id="intro">
-<section><h1>Геометрия<br>башни</h1>
+<section><h1>Архитектурный<br>конструктор</h1>
 <p>Почему одна башня падает при небольшом наклоне, а другая той же высоты продолжает стоять?</p>
 <a class="cta" href="#theory">Продолжить <span>⟶</span></a></section>
 <figure><svg id="tower" viewBox="0 0 560 600" role="img" aria-label="Архитектурный чертёж сужающейся спиральной башни"></svg></figure>
