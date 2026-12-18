@@ -105,8 +105,14 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 article:has(#draft[aria-pressed=true]) #angle{display:none}
 article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;text-align:right}
 @media(max-width:800px){article:has(#draft[aria-pressed=true]){height:clamp(530px,70svh,650px)}}
+#fileBar{display:flex;gap:8px;align-items:center}
+#savePDF{background:#1755bb;color:white}
+#savePDF:hover{background:#12438f}
+#pdfNote{margin:0 4vw;font-size:14px;color:#234877}
+#pdfNote:not(:empty){padding-bottom:10px}
+@media(max-width:980px){header{flex-wrap:wrap}#fileBar{order:3;flex:1 0 100%}#fileBar button{flex:1}}
 </style>
-<header><h1>Архитектурный конструктор</h1><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header>
+<header><h1>Архитектурный конструктор</h1><div id="fileBar"><button id="savePDF">Сохранить PDF</button><button id="openPDF">Загрузить PDF</button><input id="pdfFile" hidden type="file" accept=".pdf,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header><p id="pdfNote" role="status"></p>
 <main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 <button id="draft" aria-pressed="false" title="Показать или скрыть размеры и угол наклона площадки"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V2m18 7V2M3 5h18M6 3 3 5l3 2m12-4 3 2-3 2M3 12h18v9H3zM8 12v5m4-5v3m4-3v5"/></svg>Чертёж</button>
@@ -171,9 +177,11 @@ const presets=[
  {values:[100,20,24,20,24,0,0,25,10000],max:[1000,300,300,300,300,300,89,200,1000000]}
 ]
 const savedModes=[]
-function selectMode(real,reset=false){
+function selectMode(real,reset=false,importing=false){
+ if(!importing){
  if(!reset&&real===building)return
  if(!reset)savedModes[+building]={values:inputs.map(i=>i.value),round}
+ }
  building=real
  const preset=presets[+real], state=reset?preset:savedModes[+real]||preset
  unit=real?'м':'см'
@@ -359,6 +367,9 @@ function showCalculation(arm,height,limit){
  $('#angleResult').textContent='≈ '+fmt(limit)+'°'
  $('#equation').setAttribute('aria-label','Критический угол равен арктангенсу отношения '+a+' к '+h+', примерно '+fmt(limit)+' градуса')
 }
+let renderReport
+function fraction(a,b,c,d){return (a*b+a*d+b*c+3*c*d)/(4*a*b+2*a*d+2*b*c+4*c*d)}
+function shiftLimit(a,b,c,d,real){return Math.min(presets[+real].max[5],(Math.ceil(50*a/fraction(a,b,c,d))-1)/100)}
 function draw(){
 let [pitch,yaw,roll]=angles.map((v,i)=>{
  const rounded=Math.round(wrap(v)*100)/100,a=axes[i]
@@ -371,8 +382,8 @@ let [H,A,B,C,D,S,T,speed,mass]=inputs.map(i=>+i.value)
 // Circular sections have area π/4 times the square of the diameter.
 // This constant cancels in the centroid ratio, so use equal spans.
 if(round){B=A;D=C}
-let f=(A*B+A*D+B*C+3*C*D)/(4*A*B+2*A*D+2*B*C+4*C*D)
-let max=Math.min(presets[+building].max[5],(Math.ceil(50*A/f)-1)/100)
+let f=fraction(A,B,C,D)
+let max=shiftLimit(A,B,C,D,building)
 inputs[5].min=-max;inputs[5].max=max
 S=Math.max(-max,Math.min(max,S));inputs[5].value=S
 let q=B/2,r=A/2,z=H*f,u=T*rad,d=S*f+z*Math.tan(u)
@@ -422,6 +433,71 @@ $('#state').style.color=tipped?'#ad390e':'#126957'
 $('#info').textContent=returning?'Площадка плавно выравнивается.':tipped?(down?'Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.':'Фигура поворачивается вокруг края основания.'):speed?'До опрокидывания при этом наклоне — ещё '+fmt(Math.max(0,criticalSpeed-speed))+' м/с.':'Высота центра масс — '+fmt(z)+' '+unit+'. '+(near?'Вертикаль у края опоры.':'До края опоры — '+fmt(r-d)+' '+unit+'.')
 let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2;g.setTransform(2,0,0,2,0,0)}
 g.clearRect(0,0,w,h)
+scene(g,w,h,progress,drafting,tipped,zoom.value/100)
+renderReport=()=>{
+ const page=document.createElement('canvas')
+ page.width=2000;page.height=2828
+ const ctx=page.getContext('2d')
+ ctx.scale(2,2)
+ const navy='#102743',muted='#49617b',teal='#086964'
+ function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+ function text(str,x,y,size=20,color=navy,bold=500,right=false,max=890){
+  ctx.fillStyle=color;ctx.textAlign=right?'right':'left';ctx.textBaseline='alphabetic'
+  ctx.font=bold+' '+size+'px system-ui, sans-serif';ctx.fillText(str,x,y,max)
+ }
+ const num=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:3})
+ const size=n=>num(n)+' '+unit
+ const base=(a,b)=>round?'Ø '+size(a):num(a)+' × '+size(b)
+ rect(0,0,1000,1414,'white')
+ text('АРХИТЕКТУРНЫЙ КОНСТРУКТОР',50,50,17,teal,700)
+ text(new Date().toLocaleDateString('ru-RU'),950,50,17,muted,500,true)
+ text($('#model').textContent,50,104,38,navy,700,false,690)
+ text(building?'Здание  /  м, т':'Макет  /  см, г',950,102,21,muted,600,true)
+ ctx.save();ctx.translate(50,130)
+ rect(0,0,900,520,navy)
+ for(let i=0;i<900;i+=32)rect(i,0,1,520,'#1b3855')
+ for(let i=0;i<520;i+=32)rect(0,i,900,1,'#1b3855')
+ ctx.save();ctx.translate(30,0);ctx.scale(1.3,1.3)
+ scene(ctx,646,400,0,true,false,1)
+ ctx.restore()
+ text('●  Центр масс',24,35,16,'#ffd174')
+ text('Вид до опрокидывания',875,35,16,'#d7eaff',500,true)
+ ctx.restore()
+ text('Ракурс     Y '+num(+axes[0].value)+'°      X '+num(+axes[1].value)+'°      Z '+num(+axes[2].value)+'°',50,683,18,muted)
+ text('Масштаб на экране   '+zoom.value+' %',950,683,18,muted,500,true)
+ function column(x,title,rows){
+  text(title,x,748,26,navy,700)
+  rows.forEach(([label,value],i)=>{
+   const y=796+i*47
+   rect(x,y-31,425,1,'#d8e3ee')
+   text(label,x,y,18,muted,500,false,218)
+   text(value,x+425,y,19,navy,600,true,202)
+  })
+ }
+ column(50,'Геометрия',[
+  ['Высота',size(H)],['Низ'+(round?' · диаметр':' · длина × ширина'),base(A,B)],
+  ['Верх'+(round?' · диаметр':' · длина × ширина'),C||D?base(C,D):'Вершина'],
+  ['Сдвиг верха',size(S)],['Центр масс · высота',size(z)],['Масса',num(mass)+(building?' т':' г')]
+ ])
+ column(525,'Наклон и ветер',[
+  ['Наклон площадки',fmt(T)+'°'],['Скорость ветра',fmt(speed)+' м/с'],['Сила ветра',forceText(force)],
+  ['Площадь силуэта',num(area/(metres**2))+' '+unit+'²'],['Высота приложения',size(pressureHeight)],['Предел без ветра',fmt(calm)+'°']
+ ])
+ rect(50,1070,900,161,'#e6f4f3')
+ text('Пороги опрокидывания',72,1108,24,teal,700)
+ ;[['Угол при '+fmt(speed)+' м/с',fmt(limit)+'°'],['Скорость при '+fmt(T)+'°',fmt(criticalSpeed)+' м/с'],['Сила при '+fmt(T)+'°',forceText(maxForce)]].forEach(([label,value],i)=>{
+  text(label,72+290*i,1150,18,teal)
+  text(value,72+290*i,1200,31,navy,700,false,264)
+ })
+ text(T>=limit?'Предел достигнут или превышен':'Модель сохраняет равновесие',50,1273,22,T>=limit?'#ac410e':teal,700)
+ text('Учебная модель без фундамента и скольжения. Ветер направлен по уклону.',50,1310,18,muted)
+ text('Пороги не определяют безопасность реального здания.',50,1336,18,muted)
+ rect(50,1356,900,1,'#cedde7')
+ text('Чтобы продолжить работу, выбери «Загрузить PDF» в конструкторе и открой этот файл.',50,1387,17,navy)
+ return page
+}
+
+function scene(g,w,h,progress,drafting,tipped,zoomFactor){
 function project([x,y,b]){
 let X=x*cos(u)+y*sin(u),Y=y*cos(u)-x*sin(u)
 let U=X*cos(yaw)-b*sin(yaw),V=-cos(pitch)*Y+sin(pitch)*(X*sin(yaw)+b*cos(yaw))
@@ -447,7 +523,7 @@ for(let point of pad){
 const center=pivot([S*f,z,0]),origin=project(center)
 const radius=Math.max(Math.hypot(1.35*r+Math.abs(S*f),1.35*q,z),
  Math.hypot(C/2+Math.abs(S*(1-f)),D/2,H-z))
-const scale=Math.max(1,Math.min(h-(drafting?154:100),w-(drafting?128:36)))/(2*radius)*zoom.value/100
+const scale=Math.max(1,Math.min(h-(drafting?154:100),w-(drafting?128:36)))/(2*radius)*zoomFactor
 function xy(p){return project(p).map((v,i)=>(i?h:w)/2+scale*(v-origin[i]))}
 function line(ps,color,fill,width=1.3){g.beginPath();ps.forEach(p=>g.lineTo(...xy(p)));if(fill){g.closePath();g.fillStyle=fill;g.fill()}g.strokeStyle=color;g.lineWidth=width;g.stroke()}
 line(pad,'#a3c6ec','#25456a')
@@ -568,6 +644,7 @@ if(drafting&&!tipped){
  g.restore()
 }
 }
+}
 function update(){
  note.textContent=''
  cancelAnimationFrame(frame);draw()
@@ -669,5 +746,102 @@ c.onpointerup=e=>{
 }
 c.onpointercancel=e=>{if(drag?.id===e.pointerId)stopCamera()}
 c.onlostpointercapture=e=>{if(!drag?.follow&&drag?.id===e.pointerId)stopCamera()}
+
+const pdfNote=$('#pdfNote'),upload=$('#pdfFile')
+const encoder=new TextEncoder()
+async function checksum(data){
+ const bytes=await crypto.subtle.digest('SHA-256',encoder.encode(data))
+ return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
+}
+function snapshot(){
+ return {version:1,building,round,values:inputs.map(i=>+i.value),angles:angles.map(wrap),zoom:+zoom.value,drafting}
+}
+// One A4 sheet plus an embedded project. Only numeric settings and flags are read on import.
+async function makePDF(sheet,state){
+ const json=JSON.stringify(state),hash=await checksum(json)
+ const image=await new Promise(resolve=>sheet.toBlob(resolve,'image/jpeg',.96))
+ if(!image)throw Error()
+ const parts=[],offsets=[0]
+ let bytes=0
+ function write(data){
+  if(typeof data==='string')data=encoder.encode(data)
+  parts.push(data);bytes+=data.size??data.length
+ }
+ function object(id,body,stream){
+  offsets[id]=bytes
+  write(id+' 0 obj\n<< '+body+' >>\n')
+  if(stream!==undefined){write('stream\n');write(stream);write('\nendstream\n')}
+  write('endobj\n')
+ }
+ write('%PDF-1.7\n%âãÏÓ\n')
+ object(1,'/Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(tower.json) 6 0 R] >> >>')
+ object(2,'/Type /Pages /Kids [3 0 R] /Count 1')
+ object(3,'/Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Sheet 5 0 R >> >> /Contents 4 0 R')
+ const paint='q 595.28 0 0 841.89 0 0 cm /Sheet Do Q'
+ object(4,'/Length '+paint.length,paint)
+ object(5,'/Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width '+sheet.width+' /Height '+sheet.height+' /Filter /DCTDecode /Length '+image.size,image)
+ object(6,'/Type /Filespec /F (tower.json) /EF << /F 7 0 R >>')
+ object(7,'/Type /EmbeddedFile /Subtype /application#2Fjson /TowerSHA256 ('+hash+') /Length '+json.length,json)
+ const start=bytes
+ write('xref\n0 8\n0000000000 65535 f \n')
+ for(const n of offsets.slice(1))write(String(n).padStart(10,'0')+' 00000 n \n')
+ write('trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n')
+ return new Blob(parts,{type:'application/pdf'})
+}
+async function readPDF(file){
+ if(file.size>15*1024*1024||await file.slice(0,5).text()!=='%PDF-')throw Error()
+ const tail=await file.slice(-8192).text()
+ const found=tail.match(/\/TowerSHA256 \(([a-f0-9]{64})\) \/Length (\d+) >>\r?\nstream\r?\n([^\r\n]{1,2048})\r?\nendstream/)
+ if(!found||!tail.trimEnd().endsWith('%%EOF')||found[3].length!==+found[2]||await checksum(found[3])!==found[1])throw Error()
+ const state=JSON.parse(found[3])
+ const {values,angles,building,round,drafting,zoom}=state
+ if(state.version!==1||![building,round,drafting].every(v=>typeof v==='boolean')||
+ !Number.isInteger(zoom)||zoom<25||zoom>300||!Array.isArray(angles)||angles.length!==3||
+ !angles.every(v=>Number.isFinite(v)&&Math.abs(v)<=180)||!Array.isArray(values)||values.length!==inputs.length)throw Error()
+ const limits=presets[+building].max
+ values.forEach((v,j)=>{
+  const step=+inputs[j].step,min=j===5?-limits[j]:+inputs[j].min
+  if(!Number.isFinite(v)||v<min||v>limits[j]||Math.abs(v/step-Math.round(v/step))>1e-6)throw Error()
+ })
+ const [,a,b,c,d,s]=values
+ if(Math.abs(s)>shiftLimit(a,round?a:b,c,round?c:d,building))throw Error()
+ return state
+}
+function applyProject(state){
+ stopCamera()
+ if(building!==state.building)savedModes[+building]={values:inputs.map(i=>i.value),round}
+ savedModes[+state.building]=state
+ drafting=state.drafting
+ $('#draft').setAttribute('aria-pressed',drafting)
+ selectMode(state.building,false,true)
+ state.angles.forEach((v,i)=>angles[i]=target[i]=v)
+ setZoom(state.zoom)
+ draw()
+}
+$('#openPDF').onclick=()=>upload.click()
+upload.onchange=async()=>{
+ const file=upload.files[0]
+ if(!file)return
+ upload.value=''
+ try{
+  const state=await readPDF(file)
+  applyProject(state)
+  pdfNote.textContent='Проект загружен из PDF.'
+ }catch{pdfNote.textContent='Выбери исходный PDF, сохранённый в конструкторе. Данные проекта не найдены или повреждены.'}
+}
+$('#savePDF').onclick=async()=>{
+ try{
+  stopCamera();draw()
+  const state=snapshot(), page=renderReport(), name=$('#model').textContent+' — '+displayValue(inputs[0])+' '+unit+'.pdf'
+  const pdf=await makePDF(page,state)
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(pdf)
+  a.download='Конструктор — '+name
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+  pdfNote.textContent='Для восстановления модели загрузи этот PDF без перепечатки.'
+ }catch{pdfNote.textContent='Не удалось создать PDF. Попробуй сохранить ещё раз.'}
+}
+
 new ResizeObserver(draw).observe(c);window.onresize=draw;selectMode(true,true)
 </script></html>
