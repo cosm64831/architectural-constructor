@@ -1,9 +1,9 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '1'
+const version = prefix + '2'
 const root = self.registration.scope
 const assets = ['./','lab/','tower.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 self.addEventListener('install', event => event.waitUntil(
-  caches.open(version).then(cache => cache.addAll(assets)).then(() => self.skipWaiting())
+  caches.open(version).then(cache => cache.addAll(assets.map(asset => new Request(new URL(asset, root), {cache: 'reload'})))).then(() => self.skipWaiting())
 ))
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(version)
     try {
-      const response = await fetch(request)
+      const response = await fetch(request, {cache: 'no-cache'})
       if (response.ok && !response.redirected) await cache.put(key, response.clone()).catch(() => {})
       return response
     } catch {
