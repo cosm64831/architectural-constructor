@@ -129,6 +129,7 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 #compass #dial{display:block;position:static;background:none;border:0;padding:0;width:100%}
 #compass label{margin:0;gap:2px;color:inherit;font-size:13px}
 #bearing{font:500 15px system-ui;color:white;background:#19395c;border:1px solid #6392b9;border-radius:5px;text-align:center;width:61px;height:32px;padding:0}
+#compass[hidden]{display:none}
 #compass:focus-within{border-color:#60f4e3}
 #legend{display:grid;grid-template-columns:auto;gap:4px;padding:10px;background:#0b2039ee;border:1px solid #416080;border-radius:9px;font:13px/1.45 system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
 #legend span{display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -143,6 +144,9 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 @media(max-width:1090px),(max-height:690px){
  article{--strip:162px;min-height:638px}
  #diagramPanel{bottom:176px;top:auto;left:0;right:0;height:var(--strip);grid-template-rows:1fr 60px;gap:4px;padding-bottom:4px}
+ article:has(#compass[hidden]){--strip:56px}
+ #diagramPanel:has(#compass[hidden]){grid-template-rows:1fr;padding-bottom:0}
+ #diagramPanel:has(#compass[hidden]) #legend{grid-template-columns:repeat(2,minmax(0,1fr))}
  #compass{display:flex;align-items:center;justify-self:center;gap:14px;padding:4px 12px}
  #compass #dial{display:flex;align-items:center;gap:10px;width:auto}
  #dial svg{width:50px;height:50px;margin:0}
@@ -505,10 +509,12 @@ const symbols=[
  ['β',displayValue($('#direction'))+'°'],['v',displayValue($('#speed'))+' м/с'],['F',forceText(force)],
  ['ρ','1,225 кг/м³'],['Cd','1'],['A',cmNumber.format(area)+' м²'],['hв',lengthText(pressureHeight)]
 ]
-const legendKey=symbols.map(pair=>pair[1]).join('|')
+const visibleSymbols=symbols.filter(([symbol])=>speed>0 ? symbol!=='Cd' : ['α','αкр','d','hц'].includes(symbol))
+const legendKey=visibleSymbols.map(pair=>pair[1]).join('|')
 if(legendKey!==lastLegend){
  lastLegend=legendKey
- $('#legend').innerHTML=symbols.filter(([symbol])=>symbol!=='Cd').map(([symbol,value])=>'<span><i>'+symbol+'</i><small>'+value.replace('<','&lt;')+'</small></span>').join('')
+ $('#compass').hidden=speed===0
+ $('#legend').innerHTML=visibleSymbols.map(([symbol,value])=>'<span><i>'+symbol+'</i><small>'+value.replace('<','&lt;')+'</small></span>').join('')
  $('#effect').textContent=speed?'Сила '+forceText(force)+' действует на высоте '+lengthText(pressureHeight)+'. При этом ветре αкр ≈ '+fmt(limit)+'°.':'При штиле сила ветра равна нулю, поэтому αкр = α₀.'
 }
 showCalculation(arm,z,calm)
