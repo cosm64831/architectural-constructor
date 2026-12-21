@@ -100,7 +100,6 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 #modes{display:flex;gap:4px;padding:4px;background:#edf2f8;border-radius:9px;margin-top:12px}
 #modes button{flex:1;min-height:36px;padding:6px 3px}
 #modes [aria-pressed=true]{background:#1755bb;color:white}
-#scope{font-size:13px;line-height:1.45;color:#415976;margin:9px 0}
 #windStats b{font-size:clamp(15px,1.3vw,19px);overflow-wrap:anywhere}
 #wind summary svg{margin:0;height:22px}
 #value-mass{width:96px}
@@ -164,7 +163,6 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 </div></article>
 <aside><nav aria-label="Шаблоны формы"><button>Призма</button><button>Усечённая пирамида</button><button>Пирамида</button><button>Цилиндр</button><button>Усечённый конус</button><button>Конус</button></nav>
 <div id="modes" role="group" aria-label="Масштаб объекта"><button id="real">Здание · м, т</button><button id="small">Макет · см, г</button></div>
-<p id="scope">Учебная модель без крепления к фундаменту. Порог показывает опрокидывание жёсткого тела. По нему нельзя судить о безопасности здания.</p>
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
 <p role="status" id="entryNote"></p><div id="scale" aria-hidden="true"><i></i><em></em></div>
 <div id="state" role="status"></div><p id="info"></p>
@@ -179,7 +177,6 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h8a3 3 0 1 1-3 3"/></svg>Ветер и масса<span id="windSummary"></span></summary>
 <div class="measure"><label id="name-speed" for="value-speed">Скорость ветра</label><span><input id="value-speed" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-speed unit-speed"><span id="unit-speed">м/с</span></span></div><input id="speed" type="range" min="0" max="60" step="0.1" value="0" aria-labelledby="name-speed unit-speed">
 <div class="measure"><label id="name-direction" for="value-direction">Направление ветра</label><span><input id="value-direction" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-direction unit-direction"><span id="unit-direction">°</span></span></div><input id="direction" type="range" min="0" max="360" step="0.01" value="0" aria-labelledby="name-direction unit-direction">
-<p>Куда дует ветер, вид сверху. 0° — по уклону, 90° и 270° — поперёк, 180° — против уклона. Стрелку на схеме можно поворачивать.</p>
 <div class="measure"><label id="name-mass" for="value-mass">Масса макета</label><span><input id="value-mass" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="name-mass unit-mass"><span id="unit-mass">г</span></span></div><input id="mass" type="range" min="10" max="5000" step="1" value="500" aria-labelledby="name-mass unit-mass">
 <div id="windStats"><div>Сила ветра<b id="force"></b></div><div>Порог скорости<b id="threshold"></b></div><div>Порог силы<b id="maxForce"></b></div><div>Порог наклона<b id="maxAngle"></b></div></div>
 <p id="windEffect"></p>
@@ -241,7 +238,6 @@ function selectMode(real,reset=false,importing=false){
  note.textContent=''
  $('#real').setAttribute('aria-pressed',real)
  $('#small').setAttribute('aria-pressed',!real)
- $('#scope').hidden=!real
  $('#name-mass').textContent=real?'Масса здания':'Масса макета'
  $('#unit-mass').textContent=real?'т':'г'
  $('#formulaUnit').textContent=unit
