@@ -18,6 +18,7 @@ footer,article b{position:absolute;left:5%;right:5%;pointer-events:none}footer{b
 aside{padding:28px 3vw}button{font:inherit;font-weight:500;font-size:14px;cursor:pointer;background:#edf2f8;border:none;color:inherit;padding:12px;border-radius:5px;min-height:44px}button:hover{background:#dae6f3}button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #ed9221;outline-offset:2px}
 nav button{flex:1;padding:9px 3px}nav:first-child button{background:white;border-radius:0;border-bottom:2px solid #d6dee7;align-self:stretch}nav:first-child button:is(.active,:hover){border-color:#1755bb;color:#124ba8;background:#eff5ff}
 svg{display:block;margin:0 auto 6px;width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#tiltActions{margin-bottom:18px}
 #go{background:#144fa8;color:white;flex:2}#go:hover{background:#103c7f}
 label{margin-top:16px}input{width:100%;height:26px;accent-color:#1755bb;margin:3px 0;cursor:pointer}
 section{margin-top:15px;border-top:1px solid #ccd5de;padding-top:10px}strong{font-size:36px;letter-spacing:-.03em}#state{font-weight:650}#info{margin:5px 0 18px;font-size:14px;min-height:42px}
@@ -168,6 +169,8 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 <p id="scope">Учебная модель без крепления к фундаменту. Порог показывает опрокидывание жёсткого тела. По нему нельзя судить о безопасности здания.</p>
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
 <p role="status" id="entryNote"></p><div id="scale" aria-hidden="true"><i></i><em></em></div>
+<div id="state" role="status"></div><p id="info"></p>
+<nav id="tiltActions" aria-label="Управление наклоном"><button id="go">Найти предел</button><button id="reset">Сбросить</button></nav>
 <details id="dimensions">
 <summary>Размеры башни<span id="heightSummary"></span></summary>
 <div class="bases"><fieldset><legend>Нижнее основание</legend><div class="measure"><label id="name-a" for="value-a">Длина</label><span><input id="value-a" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-a unit-a"><span id="unit-a">см</span></span></div><input id="a" aria-labelledby="name-a unit-a" type="range" min="4" max="40" step=".01" value="12"><div class="measure"><label id="name-depth" for="value-depth">Ширина</label><span><input id="value-depth" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-depth unit-depth"><span id="unit-depth">см</span></span></div><input id="depth" aria-labelledby="name-depth unit-depth" type="range" min="4" max="40" step=".01" value="8"></fieldset><fieldset><legend>Верхнее основание</legend><div class="measure"><label id="name-upperA" for="value-upperA">Длина</label><span><input id="value-upperA" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperA unit-upperA"><span id="unit-upperA">см</span></span></div><input id="upperA" aria-labelledby="name-upperA unit-upperA" type="range" min="0" max="40" step=".005" value="12"><div class="measure"><label id="name-upperB" for="value-upperB">Ширина</label><span><input id="value-upperB" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperB unit-upperB"><span id="unit-upperB">см</span></span></div><input id="upperB" aria-labelledby="name-upperB unit-upperB" type="range" min="0" max="40" step=".005" value="8"></fieldset></div><div id="prism"><div class="measure"><label id="name-shift" for="value-shift">Сдвиг верха по длине</label><span><input id="value-shift" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-shift unit-shift"><span id="unit-shift">см</span></span></div><input id="shift" aria-labelledby="name-shift unit-shift" type="range" min="-11" max="11" step=".01" value="0">
@@ -210,8 +213,7 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 <dt>arctg</dt><dd>Арктангенс возвращает угол, тангенс которого равен d / hц. Знак ≈ означает округление.</dd>
 </dl>
 </div>
-<div id="state" role="status"></div><p id="info"></p>
-<nav><button id="go">Найти предел</button><button id="reset">Сбросить</button></nav></aside></main>
+</aside></main>
 <details><summary>Как ветер влияет на устойчивость?</summary>
 <p>Попробуй удвоить скорость ветра с 5 до 10 м/с. Сила вырастет в четыре раза. Затем поменяй длину и ширину призмы местами. Чем шире грань поперёк ветра, тем сильнее поток давит на неё.</p>
 <p>Сила ветра F = ρCdAv²/2. Для сравнения всех форм принимаем одинаковый условный коэффициент сопротивления Cd = 1 и плотность воздуха ρ = 1,225 кг/м³. Площадь силуэта A = H(B + D)/2, где H — высота башни, B и D — ширина нижнего и верхнего оснований поперёк потока, для круглых тел — диаметры.</p>
