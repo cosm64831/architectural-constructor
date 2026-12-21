@@ -508,7 +508,7 @@ const symbols=[
 const legendKey=symbols.map(pair=>pair[1]).join('|')
 if(legendKey!==lastLegend){
  lastLegend=legendKey
- $('#legend').innerHTML=symbols.map(([symbol,value])=>'<span><i>'+symbol+'</i><small>'+value.replace('<','&lt;')+'</small></span>').join('')
+ $('#legend').innerHTML=symbols.filter(([symbol])=>symbol!=='Cd').map(([symbol,value])=>'<span><i>'+symbol+'</i><small>'+value.replace('<','&lt;')+'</small></span>').join('')
  $('#effect').textContent=speed?'Сила '+forceText(force)+' действует на высоте '+lengthText(pressureHeight)+'. При этом ветре αкр ≈ '+fmt(limit)+'°.':'При штиле сила ветра равна нулю, поэтому αкр = α₀.'
 }
 showCalculation(arm,z,calm)
