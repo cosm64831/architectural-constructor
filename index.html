@@ -12,15 +12,14 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 </script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#091d34;color:#f5f9ff;font:16px/1.5 system-ui;--gold:#ffbf58;--line:#b6dafe38}
+body{margin:0;padding-top:clamp(72px,11svh,100px);background:#091d34;color:#f5f9ff;font:16px/1.5 system-ui;--gold:#ffbf58;--line:#b6dafe38}
 body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 74% 46%,#20527a,transparent 52%),#091d34}
-header,footer,main{width:min(88%,1480px);margin:auto}
-header,footer,a,nav{display:flex;align-items:center;gap:14px}
-header,footer{justify-content:space-between;height:clamp(72px,11svh,100px)}
-header{border-bottom:1px solid var(--line);font-weight:550}
+footer,main{width:min(88%,1480px);margin:auto}
+footer,a,nav{display:flex;align-items:center;gap:14px}
+footer{justify-content:space-between;height:clamp(72px,11svh,100px)}
 a{color:inherit;text-decoration:none;min-height:44px}
 a:hover,nav a[aria-current]{color:var(--gold)}
-header a:last-child{font-size:15px}
+
 main{min-height:calc(100svh - 2 * clamp(72px,11svh,100px));display:grid;grid-template-columns:49% 51%;align-items:center;padding:24px 0}
 h1,h2{font-weight:560;letter-spacing:-.035em;line-height:.98;margin:0}
 h1{font-size:min(5.15vw,86px)}
@@ -46,23 +45,24 @@ figcaption{min-height:86px;gap:12px;display:grid;align-content:start;place-items
 #theory:not(:target),body:has(#theory:target) #intro{display:none}
 @media(prefers-reduced-motion:no-preference){main{animation:appear .5s ease-out}@keyframes appear{from{opacity:0;transform:translateY(8px)}}}
 @media(max-width:760px){
-header,footer{height:64px;font-size:13px}header a:last-child{font-size:13px}a{gap:7px}
+body{padding-top:64px}
+footer{height:64px;font-size:13px}a{gap:7px}
 main{grid-template-columns:1fr;min-height:calc(100svh - 128px);gap:10px;padding:26px 0}
 section{display:contents}h1{font-size:min(10.65vw,76px)}h2{font-size:40px}
 p,#theory p{font-size:16px;margin:6px 0;max-width:40ch}
 figure{grid-row:3}figure svg{height:clamp(240px,38svh,440px)}
 .cta{width:100%;justify-content:space-between;padding:13px 20px}
 footer>span,nav span{display:none}nav{width:100%;justify-content:space-between;font-size:13px;gap:5px}
-#theory figure svg{height:245px}figcaption{font-size:16px}input{margin:0}header svg{width:23px}
+#theory figure svg{height:245px}figcaption{font-size:16px}input{margin:0}
 }
-body:not(:has(#theory:target)) header{visibility:hidden}
+
 #intro .cta{margin-top:clamp(28px,4vw,56px)}
 @media(max-width:760px){
  #intro figure{grid-row:2}
  #intro .cta{margin-top:0}
 }
 </style>
-<header><a href="./" aria-label="К началу"><svg width="32" height="36" viewBox="0 0 32 36" stroke="#ffbf58" fill="none" stroke-width="1.6"><path d="M2 28 9 5 19 2 26 6 30 28 15 34Z M9 5 16 9 26 6M16 9 15 34 M5 18 15 23 28 18"/></svg></a></header>
+
 <main id="intro">
 <section><h1>Архитектурный<br>конструктор</h1>
 <a class="cta" href="#theory">Продолжить <span>⟶</span></a></section>
