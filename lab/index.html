@@ -10,7 +10,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').c
 </script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#142942;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums;scrollbar-color:#466185 #edf2f7}::selection{background:#ffcf74;color:#162636}
-header,section,label,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:18px 4vw}h1{font-size:clamp(17px,5.9vw,22px);line-height:1.13;letter-spacing:-.035em;margin:0}@media(min-width:600px){header h1{font-size:clamp(22px,3vw,36px)}}header span,footer{font:13px monospace;letter-spacing:.04em}
+header,label,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:18px 4vw}h1{font-size:clamp(17px,5.9vw,22px);line-height:1.13;letter-spacing:-.035em;margin:0}@media(min-width:600px){header h1{font-size:clamp(22px,3vw,36px)}}header span,footer{font:13px monospace;letter-spacing:.04em}
 main{display:grid;grid-template-columns:1fr minmax(390px,35%);border-block:1px solid #ccd5de}
 article{position:relative;background-color:#102743;background-image:linear-gradient(#609bc01a 1px,transparent 1px),linear-gradient(90deg,#609bc01a 1px,transparent 1px);background-size:32px 32px;color:#d9ecff}
 canvas{width:100%;height:100%;position:absolute;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
@@ -21,7 +21,7 @@ svg{display:block;margin:0 auto 6px;width:40px;height:40px;fill:none;stroke:curr
 #tiltActions{margin-bottom:18px}
 #go{background:#144fa8;color:white;flex:2}#go:hover{background:#103c7f}
 label{margin-top:16px}input{width:100%;height:26px;accent-color:#1755bb;margin:3px 0;cursor:pointer}
-section{margin-top:15px;border-top:1px solid #ccd5de;padding-top:10px}strong{font-size:36px;letter-spacing:-.03em}#state{font-weight:650}#info{margin:5px 0 18px;font-size:14px;min-height:42px}
+#state{font-weight:650}#info{margin:5px 0 18px;font-size:14px;min-height:42px}
 details{padding:20px 4vw}summary{cursor:pointer;font-weight:600}details p{max-width:70ch}#scale{height:5px;background:#dfe6ef;position:relative;margin:10px 0 20px}#scale i{display:block;height:100%;background:#1755bb}#scale em{position:absolute;top:-5px;height:15px;width:3px;background:#a74707}
 @media(max-width:800px){main{display:block}article{height:clamp(320px,44svh,500px)}aside{padding:18px}header span{font-size:11px}footer{font-size:11px}article b{font-size:13px}header{padding:14px 4vw}nav button{font-size:13px}}
 
@@ -89,8 +89,6 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 :is(#dimensions,#wind) summary::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 5px}
 :is(#dimensions,#wind)[open] summary::after{transform:rotate(225deg);margin-top:4px}
 :is(#dimensions,#wind)[open] summary{background:#dcecff}
-:is(#dimensions,#wind)+section{margin-top:0;border-top:0;padding-top:0}
-:is(#dimensions,#wind)[open]+section{padding-top:10px;border-top:1px solid #ccd5de}
 @media(max-width:370px){:is(#dimensions,#wind) summary{font-size:14px;padding:10px 8px}:is(#heightSummary,#windSummary){font-size:12px}}
 
 #windStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
@@ -187,7 +185,6 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
 <p id="windEffect"></p>
 <p>Ветер действует параллельно площадке. Масса при смене формы сохраняется. Скольжение, грунт, деформации и порывы не учитываются. Пороги силы и скорости зависят от наклона, порог наклона — от ветра.</p>
 </details>
-<section aria-label="Критический угол"><strong style="margin-left:auto"></strong></section>
 <div id="windCalc">
 <b>F = ρ · Cd · A · v² / 2</b>
 <dl class="keys">
@@ -519,7 +516,6 @@ syncFields()
 const heightLabel='Высота '+displayValue(inputs[0])+' '+unit
 if($('#heightSummary').textContent!==heightLabel)$('#heightSummary').textContent=heightLabel
 buttons.forEach((b,j)=>(b.setAttribute("aria-pressed",shape===j),b.classList.toggle("active",shape===j)))
-$('strong').textContent=fmt(limit)+'°'
 $('#angle').textContent='Наклон '+fmt(T)+'°'
 $('#scale i').style.width=T/89*100+'%'
 $('#scale em').style.left=limit/89*100+'%'
