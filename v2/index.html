@@ -11,8 +11,29 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css?v=6">
+<link rel="stylesheet" href="intro.css?v=11">
 
+<style>
+html{overflow-x:clip}
+html.editing{overflow:hidden;scroll-snap-type:none}
+#theory{touch-action:pan-y pinch-zoom}
+#theory input{touch-action:none}
+#workspace{
+ position:fixed;inset:0;z-index:5;width:100%;height:100%;border:0;
+ background:#152322;opacity:0;pointer-events:none
+}
+.editing #workspace{opacity:1;pointer-events:auto}
+.editing #theory,.editing #language,.editing #intro{opacity:0}
+#theory .cta[aria-busy=true]{cursor:progress;opacity:.7}
+@media(prefers-reduced-motion:no-preference){
+ #workspace,#theory,#language{
+  transition:transform .92s cubic-bezier(.22,.74,.18,1),filter .82s ease,opacity .75s ease
+ }
+ #workspace{transform:translateX(15%) scale(1.04);filter:blur(15px)}
+ .editing #workspace{transform:none;filter:none}
+ .editing #theory,.editing #language{transform:translateX(-20vw) scale(1.03);filter:blur(16px)}
+}
+</style>
 <div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div>
 <main id="intro" tabindex="-1">
 <img src="facade.jpg" alt="" fetchpriority="high">
@@ -37,7 +58,10 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 
 <script src="locale.js"></script>
 <script>
-function refreshLanguage(){result.textContent=tr(result.dataset.message)}
+function refreshLanguage(){
+ result.textContent=tr(result.dataset.message)
+ if(ready)workspace.contentWindow.changeLanguage(document.documentElement.lang)
+}
 const $=s=>document.querySelector(s)
 const intro=$('#intro'), theory=$('#theory')
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -151,6 +175,100 @@ restore.onclick=()=>{
 }
 tilt.oninput=update
 update()
+
+// Keep one live editor so entering it never replaces the landing document.
+const root=document.documentElement,launch=theory.querySelector('.cta')
+const workspace=document.createElement('iframe')
+workspace.id='workspace'
+workspace.title='Architectural designer'
+workspace.loading='eager'
+workspace.inert=true
+let ready=false,failed=false,pending=false
+function enterEditor(){
+ if(!pending)return
+ if(failed){location.assign(launch.href);return}
+ if(!ready)return
+ pending=false
+ launch.removeAttribute('aria-busy')
+ stopSlide()
+ if(location.hash!=='#editor')history.pushState(null,'','#editor')
+ workspace.contentWindow.changeLanguage(root.lang)
+ for(const node of [intro,theory,$('#language')])node.inert=true
+ workspace.inert=false
+ root.classList.add('editing')
+ workspace.focus({preventScroll:true})
+}
+function requestEditor(){
+ if(root.classList.contains('editing'))return
+ pending=true
+ if(!ready)launch.setAttribute('aria-busy','true')
+ enterEditor()
+}
+function restoreScene(){
+ if(location.hash==='#editor'){requestEditor();return}
+ pending=false
+ launch.removeAttribute('aria-busy')
+ if(!root.classList.contains('editing'))return
+ changeLanguage(workspace.contentDocument.documentElement.lang)
+ workspace.inert=true
+ for(const node of [intro,theory,$('#language')])node.inert=false
+ root.classList.remove('editing')
+ launch.focus({preventScroll:true})
+}
+workspace.addEventListener('load',async()=>{
+ try{
+  const lab=workspace.contentWindow
+  if(typeof lab.changeLanguage!=='function'||!lab.document.querySelector('canvas')||!lab.document.querySelector('#legend').childElementCount)throw Error('Editor unavailable')
+  const background=new lab.Image()
+  background.src='alpine.jpg'
+  await background.decode().catch(()=>{})
+  lab.changeLanguage(root.lang)
+  ready=true
+ }catch{failed=true}
+ enterEditor()
+},{once:true})
+workspace.src=launch.href
+document.body.append(workspace)
+launch.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+ e.preventDefault()
+ requestEditor()
+}
+addEventListener('hashchange',restoreScene)
+if(location.hash==='#editor'){
+ scrollTo(0,theory.offsetTop)
+ requestEditor()
+}
+
+// Horizontal swipes must not intercept the tilt slider, zoom, or vertical scrolling.
+let startTouch=null
+theory.addEventListener('touchstart',e=>{
+ startTouch=e.touches.length===1&&!e.target.closest('input,label,button')?e.touches[0]:null
+},{passive:true})
+theory.addEventListener('touchcancel',()=>startTouch=null)
+theory.addEventListener('touchend',e=>{
+ const start=startTouch
+ startTouch=null
+ if(!start||e.touches.length)return
+ const end=e.changedTouches[0]
+ const distance=start.clientX-end.clientX
+ if(distance>Math.min(96,innerWidth*.15)&&distance>1.6*Math.abs(end.clientY-start.clientY))requestEditor()
+},{passive:true})
+let swipeDistance=0,lastWheel=0
+theory.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||e.target.closest('input')||e.deltaX<=Math.abs(e.deltaY)*1.6){
+  swipeDistance=0
+  return
+ }
+ if(e.timeStamp-lastWheel>160)swipeDistance=0
+ lastWheel=e.timeStamp
+ e.preventDefault()
+ swipeDistance+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?innerWidth:1)
+ if(swipeDistance>90){swipeDistance=0;requestEditor()}
+},{passive:false})
+addEventListener('scroll',()=>{
+ if(pending&&scrollY<theory.offsetTop*.5&&location.hash!=='#editor')restoreScene()
+},{passive:true})
 </script>
 </html>
 
