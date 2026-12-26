@@ -141,8 +141,7 @@ body::before{
 }
 ::selection{background:#ffffff55}
 button,select,input,fieldset{color:inherit;background:transparent;border:0;border-radius:0;text-shadow:inherit}
-button,select,a,summary{cursor:pointer;text-underline-offset:.32em;text-decoration-thickness:1px}
-button:hover:not(:disabled),a:hover,summary:hover,#back,#moveCenter[aria-pressed=true],#draft[aria-pressed=true]{text-decoration:underline}
+button,select,a,summary{cursor:pointer;text-decoration:none}
 button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:1px solid white;outline-offset:1px}
 a{text-decoration:none}
 option{background:#172420;color:white}
@@ -162,7 +161,7 @@ input[type=range]{
 }
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;border-radius:50%;background:white;height:13px;width:13px}
 input[type=range]::-moz-range-thumb{border:0;border-radius:50%;background:white;height:13px;width:13px}
-input:is([type=text],[type=number]):hover{box-shadow:0 1px #ffffff80}
+input:is([type=text],[type=number]):hover{background:#ffffff14;border-radius:8px}
 #scale{height:2px;background:#ffffff45}
 #scale i,#scale em{background:white}
 #scale em{width:2px;top:-6px}
@@ -208,7 +207,7 @@ main article{
 .stage canvas{inset:0}
 #back{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 5px #000}
 .stage:has(#back:not([hidden])) canvas{height:calc(100% - 44px)}
-#diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra{
+#diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra,.glassPanel{
  border-radius:26px;border:1px solid #ffffff36;
  background:linear-gradient(145deg,#ffffff21,#ffffff08 52%,#ffffff12),#10212c55;
  -webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%);
@@ -323,7 +322,44 @@ main article{
  #fileBar{flex-basis:100%}
  #fileBar button{padding-inline:2px;font-size:clamp(12px,3.55vw,15px)}
 }
-@media(prefers-reduced-transparency:reduce){#diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra{background:#23323b}}
+@media(prefers-reduced-transparency:reduce){#diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra,.glassPanel{background:#23323b}}
+
+.glassPanel{padding:18px;margin-bottom:14px;min-width:0;container-type:inline-size}
+.glassPanel:last-child{margin-bottom:0}
+#stabilityPanel{padding-block:12px 9px}
+#modes{margin:0 0 8px;gap:4px;flex-wrap:wrap}
+#modes button,#tiltActions button{border-radius:18px;padding-inline:10px}
+#modes button[aria-pressed=true]{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff29}
+#info{margin-bottom:8px;min-height:0}
+#tiltActions{margin:0 -8px;flex-wrap:wrap;gap:2px}
+#settingsPanel{padding-block:6px}
+#settingsPanel details{margin:0}
+#settingsPanel summary{margin-inline:-9px;padding:14px 9px;min-height:48px;border-radius:18px}
+#settingsPanel details[open]{padding-bottom:10px}
+#settingsPanel details[open] summary{background:#ffffff0b}
+aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
+#formulaHelp{margin:0 0 17px}
+#calculation{margin:15px 0 0;padding:16px 0 0;border-top:1px solid #ffffff26}
+#calculation dl{margin-bottom:0}
+.keys dd{min-width:0;overflow-wrap:anywhere}
+#equation{row-gap:10px}
+#language button,#swap,#back,#shapeOptions button,#shapeOptions summary{border-radius:18px}
+@media(hover:hover){
+ :is(#language,#modes,#tiltActions,#shapeOptions) button:not(:disabled):hover,
+ #settingsPanel details summary:hover,#shapeOptions summary:hover,#swap:hover,#back:hover{background:#ffffff1c}
+}
+@media(max-width:800px){aside{padding-inline:4vw}}
+@media(max-width:599px){aside{padding-inline:3.5vw}}
+@container(max-width:310px){
+ #settingsPanel summary, #tiltActions button, #dimensions summary, #wind summary{font-size:14px;gap:5px}
+ #heightSummary,#windSummary{font-size:12px}
+ #modes button{padding-inline:7px;font-size:13px}
+ .bases{gap:10px}
+ .bases .measure input{width:53px;padding:2px}
+ .bases .measure label{font-size:13px}
+ #windStats div{padding:5px}
+ #equation{font-size:16px}
+}
 </style>
 <header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
 <main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть фигуру</button></div><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><span hidden id="hint" role="status">Клик — вращать · Shift — ось Z</span>
@@ -347,11 +383,14 @@ main article{
 <option value="" disabled>Призматоид</option>
 </select>
 <div id="shapeOptions" hidden></div>
+<div class="glassPanel" id="stabilityPanel">
 <div id="modes" role="group" aria-label="Масштаб объекта"><button id="real">Здание · м, т</button><button id="small">Макет · см, г</button></div>
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
 <p role="status" id="entryNote"></p><div id="scale" aria-hidden="true"><i></i><em></em></div>
 <div id="state" role="status"></div><p id="info"></p>
 <nav id="tiltActions" aria-label="Управление наклоном"><button id="go">Найти предел</button><button id="reset">Сбросить</button></nav>
+</div>
+<div class="glassPanel" id="settingsPanel">
 <details id="dimensions">
 <summary>Размеры башни<span id="heightSummary"></span></summary>
 <div class="bases"><fieldset><legend>Нижнее основание</legend><div class="measure"><label id="name-a" for="value-a">Длина</label><span><input id="value-a" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-a unit-a"><span id="unit-a">см</span></span></div><input id="a" aria-labelledby="name-a unit-a" type="range" min="4" max="40" step=".01" value="12"><div class="measure"><label id="name-depth" for="value-depth">Ширина</label><span><input id="value-depth" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-depth unit-depth"><span id="unit-depth">см</span></span></div><input id="depth" aria-labelledby="name-depth unit-depth" type="range" min="4" max="40" step=".01" value="8"></fieldset><fieldset><legend>Верхнее основание</legend><div class="measure"><label id="name-upperA" for="value-upperA">Длина</label><span><input id="value-upperA" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperA unit-upperA"><span id="unit-upperA">см</span></span></div><input id="upperA" aria-labelledby="name-upperA unit-upperA" type="range" min="0" max="40" step=".005" value="12"><div class="measure"><label id="name-upperB" for="value-upperB">Ширина</label><span><input id="value-upperB" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperB unit-upperB"><span id="unit-upperB">см</span></span></div><input id="upperB" aria-labelledby="name-upperB unit-upperB" type="range" min="0" max="40" step=".005" value="8"></fieldset></div><div id="prism"><div class="measure"><label id="name-shift" for="value-shift">Сдвиг верха по длине</label><span><input id="value-shift" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-shift unit-shift"><span id="unit-shift">см</span></span></div><input id="shift" aria-labelledby="name-shift unit-shift" type="range" min="-11" max="11" step=".01" value="0">
@@ -367,6 +406,8 @@ main article{
 <p id="windEffect"></p>
 <p>Ветер действует параллельно площадке. Масса при смене формы сохраняется. Скольжение, грунт, деформации и порывы не учитываются. Пороги силы и скорости зависят от наклона, порог наклона — от ветра.</p>
 </details>
+</div>
+<section class="glassPanel" aria-labelledby="formulaHelp">
 <h2 id="formulaHelp">Справка по формулам</h2>
 <p id="shapeMethod" hidden>Для сложных форм используется приближённый расчёт по сечениям. Секции считаются жёстко соединёнными. Устойчивость оценивается по общей опоре без проверки прочности соединений.</p>
 <div id="windCalc">
@@ -398,6 +439,7 @@ main article{
 <dt>arctg</dt><dd>Арктангенс возвращает угол, тангенс которого равен d / hц.</dd>
 </dl>
 </div>
+</section>
 </aside></main>
 <script src="../locale.js"></script>
 <script>
