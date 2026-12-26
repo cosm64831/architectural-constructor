@@ -623,8 +623,38 @@ function setSpec(obj){
  if(kind==='triangle')options.textContent=tr('Правильный треугольник. Размер задаётся диаметром описанной окружности.')
  if(kind==='ellipse')options.textContent=tr('Длина и ширина задают две оси эллипса.')
 }
+let shapeTransition
+function transitionShape(){
+ // Snapshot only the drawing. The live canvas stays interactive during the fade.
+ shapeTransition?.finish()
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!c.animate||!c.width||!c.height)return
+ const old=document.createElement('canvas')
+ old.width=c.width
+ old.height=c.height
+ old.setAttribute('aria-hidden','true')
+ old.style.pointerEvents='none'
+ const ctx=old.getContext('2d')
+ if(!ctx)return
+ ctx.drawImage(c,0,0)
+ c.after(old)
+ const shadow=getComputedStyle(c).filter
+ const clear={opacity:1,filter:shadow+' blur(0px)'}
+ const blurred={opacity:0,filter:shadow+' blur(10px)'}
+ const out=old.animate([clear,blurred],{duration:320,easing:'ease-in',fill:'forwards'})
+ const incoming=c.animate([blurred,clear],{duration:440,delay:80,easing:'ease-out',fill:'backwards'})
+ function finish(){
+  out.cancel()
+  incoming.cancel()
+  old.remove()
+  old.width=old.height=0
+  shapeTransition=null
+ }
+ shapeTransition={finish}
+ incoming.onfinish=()=>{if(shapeTransition?.finish===finish)finish()}
+}
 extra.onchange=()=>{
  const id=extra.value
+ if(id!==(spec?.kind??String(shape)))transitionShape()
  if(!Object.hasOwn(kinds,id)){selectBasicShape(Number(id));return}
  setSpec(id==='stack'?{kind:id,parts:[0,1,2].map(newPart)}:{kind:id,value:kinds[id][4]||0})
  if(id==='ellipse'&&inputs[1].value===inputs[2].value)inputs[2].value=Math.max(4,Math.round(+inputs[1].value*65)/100)
