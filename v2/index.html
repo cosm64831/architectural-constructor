@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architectural designer</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<meta name="theme-color" content="#333944">
+<meta name="apple-mobile-web-app-title" content="Architectural designer">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error)
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding-top:clamp(72px,11svh,100px);background:#091d34;color:#f5f9ff;font:16px/1.5 system-ui;--gold:#ffbf58;--line:#b6dafe38}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 74% 46%,#20527a,transparent 52%),#091d34}
+footer,main{width:min(88%,1480px);margin:auto}
+footer,a,nav{display:flex;align-items:center;gap:14px}
+footer{justify-content:space-between;height:clamp(72px,11svh,100px)}
+a{color:inherit;text-decoration:none;min-height:44px}
+a:hover,nav a[aria-current]{color:var(--gold)}
+
+main{min-height:calc(100svh - 2 * clamp(72px,11svh,100px));display:grid;grid-template-columns:49% 51%;align-items:center;padding:24px 0}
+h1,h2{font-weight:560;letter-spacing:-.035em;line-height:.98;margin:0}
+h1{font-size:min(5.15vw,86px)}
+h2{font-size:clamp(46px,5.3vw,92px);line-height:1.04}
+p{font-size:clamp(18px,1.58vw,26px);color:#c6d9eb;max-width:31ch;margin:28px 0 38px;line-height:1.46}
+.cta{width:fit-content;background:var(--gold);color:#0a1e35;font-weight:650;padding:16px 26px;border-radius:8px;gap:32px;font-size:17px}
+.cta:hover{background:#ffcf80;color:#091d34}
+footer{visibility:hidden}
+footer{border-top:1px solid var(--line);font-size:14px;color:#b5cbe0}
+nav{gap:clamp(18px,3vw,54px)}
+nav span{font:13px monospace;opacity:.85}
+figure{min-width:0;margin:0;position:relative}
+figure svg{width:100%;height:clamp(410px,70svh,850px);display:block}
+#theory p{max-width:41ch;font-size:clamp(16px,1.32vw,22px);margin:24px 0}
+label{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+input{accent-color:var(--gold);width:100%;margin:0 0 20px;height:40px;cursor:pointer}
+output{color:var(--gold);font-variant-numeric:tabular-nums}
+#theory figure svg{height:clamp(290px,49svh,600px)}
+#restore{font:600 16px system-ui;color:#091d34;background:var(--gold);border:0;border-radius:8px;cursor:pointer;padding:12px 22px;min-height:46px}
+#restore:hover{background:#ffcf80}
+#restore:focus-visible{outline:2px solid white;outline-offset:4px}
+figcaption{min-height:86px;gap:12px;display:grid;align-content:start;place-items:center;text-align:center;color:var(--gold);font-size:18px}
+#theory:not(:target),body:has(#theory:target) #intro{display:none}
+@media(prefers-reduced-motion:no-preference){main{animation:appear .5s ease-out}@keyframes appear{from{opacity:0;transform:translateY(8px)}}}
+@media(max-width:760px){
+body{padding-top:64px}
+footer{height:64px;font-size:13px}a{gap:7px}
+main{grid-template-columns:1fr;min-height:calc(100svh - 128px);gap:10px;padding:26px 0}
+section{display:contents}h1{font-size:min(10.65vw,76px)}h2{font-size:40px}
+p,#theory p{font-size:16px;margin:6px 0;max-width:40ch}
+figure{grid-row:3}figure svg{height:clamp(240px,38svh,440px)}
+.cta{width:100%;justify-content:space-between;padding:13px 20px}
+footer>span,nav span{display:none}nav{width:100%;justify-content:space-between;font-size:13px;gap:5px}
+#theory figure svg{height:245px}figcaption{font-size:16px}input{margin:0}
+}
+
+</style>
+<link rel="stylesheet" href="intro.css">
+
+<div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div>
+<main id="intro">
+<img src="facade.jpg" alt="" fetchpriority="high">
+<section><h1 lang="en">Architectural<br>designer</h1>
+<a class="cta" href="#theory">Продолжить <span aria-hidden="true"></span></a></section>
+</main>
+<main id="theory">
+<a class="back" href="#intro" aria-label="Architectural designer">←</a>
+<section><h2>Где предел<br>устойчивости?</h2>
+<p>Представь, что из центра масс башни свисает отвес. Пока его линия проходит внутри основания, башня стоит. Когда линия выйдет за край, башня начнёт опрокидываться.</p>
+<p>Наклони площадку под однородной башней. Считаем, что основание не скользит.</p>
+<label for="tilt">Наклон площадки <output id="deg">12°</output></label>
+<input type="range" min="0" max="40" value="12" id="tilt">
+<a class="cta" href="lab/index.html">Открыть генератор <span>⟶</span></a></section>
+<figure><svg id="trial" viewBox="0 0 480 405" role="img" aria-label="Положение отвеса относительно основания в момент наклона">
+<g transform="translate(220 320)"><g id="plane">
+<path d="M-200 0H340" stroke="#9ebad5" stroke-width="2"/>
+<g id="block"><path d="M-48 0V-264H48V0Z" fill="#6ba6cf55" stroke="white" stroke-width="2"/>
+<path d="M-48 0H48" stroke="#ffbf58" stroke-width="7"/>
+</g></g></g><g id="plumb" fill="#ffbf58"><circle r="7"/><text text-anchor="middle" y="-16" font-size="18">Центр масс</text><path d="M0 0V215" stroke="#ffbf58" stroke-width="2" stroke-dasharray="6 5"/><circle id="point" r="5"/></g></svg>
+<figcaption><span role="status" id="result"></span><button hidden id="restore" type="button">Вернуть башню</button></figcaption></figure>
+</main>
+<footer></footer>
+<script src="locale.js"></script>
+<script>
+function refreshLanguage(){result.textContent=tr(result.dataset.message)}
+const $=s=>document.querySelector(s)
+function page(){
+ const theory=location.hash==='#theory'
+ document.querySelectorAll('nav a').forEach((a,i)=>i===+theory?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+ scrollTo(0,0)
+}
+onhashchange=page
+page()
+const tilt=$('#tilt'),restore=$('#restore'),result=$('#result')
+const radians=Math.PI/180,critical=Math.atan(48/132)
+function pose(angle,turn){
+ $('#plane').setAttribute('transform','rotate('+angle+')')
+ // The downhill corner is the fixed pivot. Keep the plumb line vertical.
+ const t=angle*radians,u=t+turn,k=turn/(Math.PI/2)
+ const x=220+48*Math.cos(t)-48*Math.cos(u)+132*Math.sin(u)
+ const y=320+48*Math.sin(t)-48*Math.sin(u)-132*Math.cos(u)
+ const drop=(48*Math.sin(turn)+132*Math.cos(turn))/Math.cos(t)
+ $('#block').setAttribute('transform','rotate('+turn/radians+' 48 0)')
+ $('#plumb').setAttribute('transform','translate('+x+' '+y+')')
+ $('#point').setAttribute('cy',drop)
+ $('#plumb path').setAttribute('d','M0 0V'+drop)
+ // Follow the moving body without changing its scale.
+ $('#trial').setAttribute('viewBox',[110*k,Math.max(0,320+340*Math.sin(t)-385)*k,480,405].join(' '))
+}
+function update(){
+ if(tilt.disabled)return
+ const angle=Number(tilt.value)
+ $('#deg').value=angle+'°'
+ pose(angle,0)
+ if(angle*radians<=critical){
+   result.textContent=tr(result.dataset.message='Отвес внутри основания. Башня устойчива.')
+   return
+ }
+ tilt.disabled=true
+ result.textContent=tr(result.dataset.message='Отвес за краем. Башня падает.')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let start
+ function fall(now){
+   start??=now
+   const progress=reduced?1:Math.min(1,(now-start)/1050)
+   pose(angle,Math.PI/2*progress*progress*progress)
+   if(progress<1)return requestAnimationFrame(fall)
+   result.textContent=tr(result.dataset.message='Башня упала.')
+   restore.hidden=false
+   if(document.activeElement===document.body && location.hash==='#theory')restore.focus({preventScroll:true})
+ }
+ requestAnimationFrame(fall)
+}
+restore.onclick=()=>{
+ const initial=Number(tilt.value)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ restore.hidden=true
+ result.textContent=tr(result.dataset.message='Башня поднимается.')
+ let start
+ function rise(now){
+   start??=now
+   const progress=reduced?1:Math.min(1,(now-start)/1100)
+   const remaining=(1+Math.cos(Math.PI*progress))/2
+   const angle=initial*remaining
+   tilt.value=Math.round(angle)
+   $('#deg').value=tilt.value+'°'
+   pose(angle,Math.PI/2*remaining)
+   if(progress<1)return requestAnimationFrame(rise)
+   tilt.disabled=false
+   update()
+   if(location.hash==='#theory' && document.activeElement===document.body)tilt.focus({preventScroll:true})
+ }
+ requestAnimationFrame(rise)
+}
+tilt.oninput=update
+update()
+</script>
+</html>
+
