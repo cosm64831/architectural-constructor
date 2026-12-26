@@ -13,7 +13,7 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css?v=22">
+<link rel="stylesheet" href="intro.css?v=26">
 
 <style>
 html{overflow-x:clip;color-scheme:dark;background-color:#090e14}
@@ -40,7 +40,7 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 #garden{object-fit:cover;object-position:70% 55%;z-index:-2;opacity:0;transition:opacity .32s ease}
 #garden.loaded{opacity:1}
 #theory:before{content:"";z-index:-1;background:radial-gradient(ellipse at 71% 48%,#07100fc2,#0b151555 54%,#08101033)}
-@media(max-aspect-ratio:1/1),(max-width:760px){#garden{object-position:85% top}}
+@media(max-aspect-ratio:1/1),(max-width:760px){#garden{grid-row:1 / 2;object-position:55% center}#theory:before{grid-row:1 / 2;background:linear-gradient(#09131e77,transparent 46%),radial-gradient(ellipse at 50% 56%,#06110f85,#09151222)}}
 #theory input{touch-action:none}
 #workspace{
  position:fixed;inset:0;z-index:5;width:100%;height:100%;border:0;

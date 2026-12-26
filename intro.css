@@ -96,8 +96,8 @@ figcaption{min-height:60px;text-align:center}
 @media(max-aspect-ratio:1/1),(max-width:760px){
  #theory{grid-template-columns:1fr;grid-template-rows:1fr auto;background-position:85% top}
  #theory section{padding:3.5vh 7vw max(4vh,env(safe-area-inset-bottom));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
- figure{grid-row:1;padding:54px 4vw 0}
- figure svg{height:clamp(185px,28svh,420px)}
+ figure{grid-row:1 / 2;padding:54px 4vw 0}
+ figure svg{height:clamp(180px,26svh,420px)}
  figcaption{min-height:48px}
  h2{font-size:clamp(34px,8.6vw,60px)}
  p{font-size:16px;margin-top:12px;max-width:none}
@@ -140,10 +140,27 @@ figcaption{min-height:60px;text-align:center}
 }
 @media(max-aspect-ratio:1/1),(max-width:760px){
  #language{top:max(2vh,var(--safe-top));left:max(5vw,var(--safe-left))}
- figure{padding-top:calc(54px + var(--safe-top))}
+ figure{padding-top:max(54px,calc(12px + var(--safe-top)))}
  #theory section{padding-bottom:max(4vh,calc(var(--safe-bottom) + 8px))}
 }
 @media(orientation:landscape) and (pointer:coarse){
  #intro section,#theory section{padding-left:max(4.9vw,calc(var(--safe-left) + 10px));padding-bottom:max(5vh,var(--safe-bottom))}
  figure{padding-right:max(3vw,var(--safe-right))}
+}
+
+/* Frame the architecture in the visible photo area above the frosted panel. */
+@media(max-aspect-ratio:1/1){
+ #intro{
+  display:grid;grid-template:1fr auto / minmax(0,1fr);
+  background:#354a62 url(facade.jpg) 70% center/cover no-repeat
+ }
+ #intro section{grid-row:2}
+ #intro img{
+  grid-row:1 / 2;object-position:76% 50%;animation:none;
+  padding-top:max(6svh,var(--safe-top));background:#465f7d
+ }
+ #intro:before{
+  content:"";position:absolute;inset:0;grid-row:1 / 2;pointer-events:none;
+  background:linear-gradient(#162537,#2b4059 max(6svh,var(--safe-top)),transparent 43%)
+ }
 }
