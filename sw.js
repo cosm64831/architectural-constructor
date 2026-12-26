@@ -1,7 +1,7 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '3'
+const version = prefix + '15'
 const root = self.registration.scope
-const assets = ['./','lab/','tower.js','locale.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
+const assets = ['./','lab/','lab/alpine.jpg','intro.css','facade.jpg','garden-light.jpg','locale.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 self.addEventListener('install', event => event.waitUntil(
   caches.open(version).then(cache => cache.addAll(assets.map(asset => new Request(new URL(asset, root), {cache: 'reload'})))).then(() => self.skipWaiting())
 ))
@@ -17,14 +17,23 @@ self.addEventListener('fetch', event => {
   const path = request.url.slice(root.length).split('?')[0].replace(/index\.html$/, '')
   const key = root + (path === 'lab' ? 'lab/' : path)
   if (!assets.some(asset => new URL(asset, root).href === key)) return
-  event.respondWith((async () => {
+  const cacheWrite=[]
+  const responsePromise=(async () => {
     const cache = await caches.open(version)
+    const image=key.endsWith('.jpg')||key.endsWith('.png')
+    if(image){
+      const cached=await cache.match(key)
+      if(cached)return cached
+    }
     try {
-      const response = await fetch(request, {cache: 'no-cache'})
-      if (response.ok && !response.redirected) await cache.put(key, response.clone()).catch(() => {})
+      const response = await fetch(request, {cache: image?'default':'no-cache'})
+      if (response.ok && !response.redirected) cacheWrite.push(cache.put(key, response.clone()).catch(() => {}))
       return response
     } catch {
       return (await cache.match(key)) || Response.error()
     }
-  })())
+  })()
+  event.respondWith(responsePromise)
+  event.waitUntil(responsePromise.then(()=>Promise.all(cacheWrite)))
 })
+

@@ -2,231 +2,396 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="theme-color" content="#091d34">
+<meta name="theme-color" content="#152322">
 <meta name="apple-mobile-web-app-title" content="Architectural designer">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(console.error)
 </script>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#142942;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums;scrollbar-color:#466185 #edf2f7}::selection{background:#ffcf74;color:#162636}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums;}
 header,label,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:18px 4vw}h1{font-size:clamp(17px,5.9vw,22px);line-height:1.13;letter-spacing:-.035em;margin:0}@media(min-width:600px){header h1{font-size:clamp(22px,3vw,36px)}}header span,footer{font:13px monospace;letter-spacing:.04em}
-main{display:grid;grid-template-columns:1fr minmax(390px,35%);border-block:1px solid #ccd5de}
-article{position:relative;background-color:#102743;background-image:linear-gradient(#609bc01a 1px,transparent 1px),linear-gradient(90deg,#609bc01a 1px,transparent 1px);background-size:32px 32px;color:#d9ecff}
-canvas{width:100%;height:100%;position:absolute;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
-footer,article b{position:absolute;left:5%;right:5%;pointer-events:none}footer{bottom:20px}article b{top:18px;color:#ffd174;font-weight:500}
-aside{padding:28px 3vw}button{font:inherit;font-weight:500;font-size:14px;cursor:pointer;background:#edf2f8;border:none;color:inherit;padding:12px;border-radius:5px;min-height:44px}button:hover{background:#dae6f3}button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #ed9221;outline-offset:2px}
-nav button{flex:1;padding:9px 3px}nav:first-child button{background:white;border-radius:0;border-bottom:2px solid #d6dee7;align-self:stretch}nav:first-child button:is(.active,:hover){border-color:#1755bb;color:#124ba8;background:#eff5ff}
+main{display:grid;grid-template-columns:1fr minmax(390px,35%);}
+article{position:relative;}
+canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+aside{padding:28px 3vw}button{font:inherit;font-weight:500;font-size:14px;cursor:pointer;padding:12px;min-height:44px}button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid white;outline-offset:2px}
+nav button{flex:1;padding:9px 3px}
 svg{display:block;margin:0 auto 6px;width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 #tiltActions{margin-bottom:18px}
-#go{background:#144fa8;color:white;flex:2}#go:hover{background:#103c7f}
-label{margin-top:16px}input{width:100%;height:26px;accent-color:#1755bb;margin:3px 0;cursor:pointer}
+#go{flex:2}
+label{margin-top:16px}input{width:100%;height:26px;margin:3px 0;cursor:pointer}
 #state{font-weight:650}#info{margin:5px 0 18px;font-size:14px;min-height:42px}
-details{padding:20px 4vw}summary{cursor:pointer;font-weight:600}details p{max-width:70ch}#scale{height:5px;background:#dfe6ef;position:relative;margin:10px 0 20px}#scale i{display:block;height:100%;background:#1755bb}#scale em{position:absolute;top:-5px;height:15px;width:3px;background:#a74707}
+details{padding:20px 4vw}summary{cursor:pointer;font-weight:600}details p{max-width:70ch}#scale{height:5px;position:relative;margin:10px 0 20px}#scale i{display:block;height:100%;}#scale em{position:absolute;top:-5px;height:15px;width:3px;}
 @media(max-width:800px){main{display:block}article{height:clamp(320px,44svh,500px)}aside{padding:18px}header span{font-size:11px}footer{font-size:11px}article b{font-size:13px}header{padding:14px 4vw}nav button{font-size:13px}}
 
-canvas{height:calc(100% - 93px);touch-action:none}footer{bottom:102px}
-#view{position:absolute;bottom:0;width:100%;padding:10px 4%;background:#102743;display:flex;align-items:center;gap:4%}
-#view .axis{flex:1;min-width:0}
-#view label{margin:0;gap:4px;justify-content:flex-start;font:600 14px system-ui}
-#view .axis input[type=text]{min-width:0;width:80px;height:32px;margin:0 0 0 auto;padding:2px 5px;text-align:right;font:16px system-ui;font-variant-numeric:tabular-nums;color:#e5f4ff;background:#19395c;border:1px solid #587b9e;border-radius:6px;cursor:text}
-#view input[type=text]:focus{outline:2px solid #ffcc72;outline-offset:1px}
-@media(max-width:480px){#view label{gap:2px}#view .axis input[type=text]{padding-inline:2px}article #view{gap:2%;padding-inline:3%}}
-#view input{display:block;accent-color:#83c7ff}
-#view button{background:#25456a;color:white;padding:8px}#view button:hover{background:#356292}
 #prism button{width:100%;font-size:14px}#prism label{margin-top:8px}
-@media(max-width:800px){article{height:clamp(355px,51svh,510px)}#view{gap:3%}#view label{font-size:12px}#view button{font-size:12px}aside{padding-top:10px}}
 
 .bases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
-fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-weight:650;font-size:14px;padding:0;color:#144fa8}
+fieldset{padding:0;margin:0;min-width:0}legend{font-weight:650;font-size:14px;padding:0;}
 .bases label{font-size:14px;gap:3px;margin-top:6px}.bases b{white-space:nowrap}
-#model{float:right;max-width:60%;text-align:right;color:#e0f2ff}
 article b{font-size:14px}#swap{margin-top:5px}
 @media(max-width:390px){.bases{gap:10px}.bases label,legend,article b{font-size:12px}}
 @media(min-width:801px){article{position:sticky;top:0;height:min(100%,100svh)}}
 aside :disabled{opacity:.55;cursor:default}
-#back{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ffd174;color:#102743;font-weight:650}
-#back:hover{background:#ffe3a7}article:has(#back:not([hidden])) footer{visibility:hidden}
+canvas{cursor:pointer}canvas.following{cursor:move;}
 
-#motion{position:absolute;bottom:0;left:4%;right:4%;height:83px;border-top:1px solid #416080;padding-top:12px}
-#motion label{display:block;min-width:0;margin:0;font-size:14px}
-#motion output{float:right;color:#aedaff;font-variant-numeric:tabular-nums}
-#motion input{display:block;accent-color:#ffd174;margin-top:6px}
-#view{bottom:83px}canvas{height:calc(100% - 176px)}footer{bottom:185px}#back{bottom:183px}
-@media(max-width:800px){article{height:clamp(445px,60svh,575px)}}
-@media(min-width:801px) and (max-height:540px){article{min-height:450px}}
-canvas{cursor:pointer}canvas.following{cursor:move;box-shadow:inset 0 0 0 2px #ffd174}
-canvas.following~footer #hint{color:#ffd174}
-@media(pointer:coarse){footer{letter-spacing:0}}
-aside>nav:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-aside>nav:first-child button{font-size:clamp(12px,1vw,15px);line-height:1.2;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-wrap:anywhere}
-aside>nav:first-child svg{width:36px;height:36px}
 aside.round :is(#depth,#upperB,.measure:has(#value-depth),.measure:has(#value-upperB),#swap){display:none}
-@media(max-width:370px){aside>nav:first-child button{font-size:11px}}
 .measure,.measure>span{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .measure{margin-top:11px;flex-wrap:wrap}
-.measure>span{font-size:13px;color:#425875}
+.measure>span{font-size:13px;}
 aside .measure label,#prism .measure label{margin:0;cursor:text}
-.measure input{font:500 16px system-ui;font-variant-numeric:tabular-nums;width:76px;height:34px;padding:3px 6px;margin:0;text-align:right;color:#123e80;background:#f4f8ff;border:1px solid #b5c8de;border-radius:6px;cursor:text}
-.measure input:focus{outline:2px solid #1755bb;outline-offset:1px;background:white}
-#entryNote{font-size:13px;color:#a03112;margin:8px 0 0}
+.measure input{font:500 16px system-ui;font-variant-numeric:tabular-nums;width:76px;height:34px;padding:3px 6px;margin:0;text-align:right;cursor:text}
+.measure input:focus{outline:2px solid white;outline-offset:1px;}
+#entryNote{font-size:13px;margin:8px 0 0}
 #entryNote:empty{display:none}
 @media(max-width:390px){.measure input{width:67px;padding-inline:3px}.measure>span{font-size:12px}}
 #calculation{margin:4px 0 14px;padding:10px 0 12px}
-#equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 8px;font:18px/1.2 Georgia,serif;color:#124480}
+#equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 8px;font:18px/1.2 Georgia,serif;}
 #equation>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 #equation sub{font-size:.68em}
 .fraction{display:inline-grid;text-align:center;line-height:1.15}
 .fraction>span{padding:2px 4px}
 .fraction>span:first-child{border-bottom:1px solid currentColor}
-#calculation p{margin:8px 0 0;color:#415976;font-size:13px}
+#calculation p{margin:8px 0 0;font-size:13px}
 @media(max-width:375px){#equation{font-size:16px;column-gap:5px}}
 :is(#dimensions,#wind){padding:0;margin:0 0 12px}
-:is(#dimensions,#wind) summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px;color:#123e80;background:#edf4fc;border-radius:6px;font-size:15px}
+:is(#dimensions,#wind) summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px;font-size:15px}
 :is(#dimensions,#wind) summary::-webkit-details-marker{display:none}
-:is(#dimensions,#wind) summary:hover{background:#e2edfb}
-:is(#heightSummary,#windSummary){margin-left:auto;font-size:13px;font-weight:500;color:#36577c;text-align:right}
-:is(#dimensions,#wind) summary::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 5px}
+
+:is(#heightSummary,#windSummary){margin-left:auto;font-size:13px;font-weight:500;text-align:right}
+:is(#dimensions,#wind) summary::after{content:"";flex:none;width:8px;height:8px;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 5px}
 :is(#dimensions,#wind)[open] summary::after{transform:rotate(225deg);margin-top:4px}
-:is(#dimensions,#wind)[open] summary{background:#dcecff}
+
 @media(max-width:370px){:is(#dimensions,#wind) summary{font-size:14px;padding:10px 8px}:is(#heightSummary,#windSummary){font-size:12px}}
 
 #windStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-#windStats div{background:#e8f6f6;color:#10585d;padding:10px;border-radius:6px;font-size:13px}
+#windStats div{padding:10px;font-size:13px}
 #windStats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
-#wind p,#windCalc{font-size:13px;color:#415976;line-height:1.45;margin:8px 0}
-#wind summary svg{width:21px;color:#137781}
-#windCalc b{display:block;font-size:16px;color:#123e80}
-#modes{display:flex;gap:4px;padding:4px;background:#edf2f8;border-radius:9px;margin-top:12px}
+#wind p,#windCalc{font-size:13px;line-height:1.45;margin:8px 0}
+#wind summary svg{width:21px;}
+#windCalc b{display:block;font-size:16px;}
+#modes{display:flex;gap:4px;padding:4px;margin-top:12px}
 #modes button{flex:1;min-height:36px;padding:6px 3px}
-#modes [aria-pressed=true]{background:#1755bb;color:white}
+
 #windStats b{font-size:clamp(15px,1.3vw,19px);overflow-wrap:anywhere}
 #wind summary svg{margin:0;height:22px}
 #value-mass{width:96px}
-#motion{display:flex;align-items:flex-start;gap:5%}
-#motion label{flex:1}
-#draft{display:flex;gap:7px;align-items:center;color:#d9ecff;border:1px solid #6392b9;background:#19395c;padding:9px 13px}
-#draft svg{width:20px;height:20px;margin:0}
-#draft:hover{border-color:white}
-#draft[aria-pressed=true]{color:#102743;background:#aee6ff;border-color:#aee6ff}
-article:has(#draft[aria-pressed=true]) #angle{display:none}
-article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;text-align:right}
-@media(max-width:800px){article:has(#draft[aria-pressed=true]){height:clamp(530px,70svh,650px)}}
+
+
 #fileBar{display:flex;gap:8px;align-items:center}
-#saveProject{background:#1755bb;color:white}
-#saveProject:hover{background:#12438f}
-#projectNote{margin:0 4vw;font-size:14px;color:#234877}
+
+
+#projectNote{margin:0 4vw;font-size:14px;}
 #projectNote:not(:empty){padding-bottom:10px}
 @media(max-width:980px){header{flex-wrap:wrap}#fileBar{order:3;flex:1 0 100%}#fileBar button{flex:1}}
-#dial{position:absolute;top:58px;left:4%;color:#60f4e3;background:#102743dc;border:1px solid #47788d;padding:6px;border-radius:12px;touch-action:none;user-select:none;cursor:crosshair;font-size:12px}
-#dial svg{width:64px;height:64px;margin:2px auto}
 #windNeedle{transform-origin:center}
 #dial:disabled{opacity:.5}
-#dial:hover{border-color:#60f4e3}
-@media(max-width:600px){#dial svg{width:46px;height:46px}#dial{top:48px;padding:3px}}
-#diagramPanel{position:absolute;right:3%;top:60px;display:grid;gap:10px;pointer-events:none}
-#compass{pointer-events:auto;background:#102743ed;border:1px solid #47788d;border-radius:12px;padding:5px;color:#60f4e3}
-#compass #dial{display:block;position:static;background:none;border:0;padding:0;width:100%}
-#compass label{margin:0;gap:2px;color:inherit;font-size:13px}
-#bearing{font:500 15px system-ui;color:white;background:#19395c;border:1px solid #6392b9;border-radius:5px;text-align:center;width:61px;height:32px;padding:0}
-#compass[hidden]{display:none}
-#compass:focus-within{border-color:#60f4e3}
-#legend{display:grid;grid-template-columns:auto;gap:4px;padding:10px;background:#0b2039ee;border:1px solid #416080;border-radius:9px;font:13px/1.45 system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
-#legend span{display:flex;align-items:center;gap:8px;justify-content:space-between}
-#legend i{font-style:normal;color:#ffd174;font-weight:650}
-#legend span:nth-child(n+6) i{color:#60f4e3}
-#legend small{font-size:inherit}
-.keys{display:grid;grid-template-columns:max-content auto;gap:5px 10px;font-size:13px;color:#415976;margin:12px 0}
-.keys dt{font-weight:650;color:#123e80}
-.keys dd{margin:0}
-#windCalc h3,#calculation h3{margin:0 0 8px;font-size:15px;color:#123e80}
-#windCalc b{font:20px Georgia,serif;text-align:center}
-@media(max-width:1090px),(max-height:690px){
- article{--strip:162px;min-height:638px}
- #diagramPanel{bottom:176px;top:auto;left:0;right:0;height:var(--strip);grid-template-rows:1fr 60px;gap:4px;padding-bottom:4px}
- #diagramPanel:has(#compass[hidden]){height:56px}
- #diagramPanel:has(#compass[hidden]){grid-template-rows:1fr;padding-bottom:0}
- #diagramPanel:has(#compass[hidden]) #legend{grid-template-columns:repeat(2,minmax(0,1fr))}
- #compass{display:flex;align-items:center;justify-self:center;gap:14px;padding:4px 12px}
- #compass #dial{display:flex;align-items:center;gap:10px;width:auto}
- #dial svg{width:50px;height:50px;margin:0}
- #legend{grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 3%;gap:2px 3%;font-size:12px;border-radius:0}
- #legend span{gap:3px}
- canvas{height:calc(100% - 176px - var(--strip))}
- footer{bottom:calc(185px + var(--strip))}
- #back{bottom:calc(183px + var(--strip))}
-}
-@media(max-width:800px){article{min-height:668px}}
-@media(max-width:520px),(min-width:801px) and (max-width:910px){
- article{--strip:193px;min-height:696px}
- #legend{grid-template-columns:repeat(3,minmax(0,1fr));font-size:11px}
- #legend small{overflow-wrap:anywhere;line-height:1.05;text-align:right}
- #bearing{width:53px;font-size:14px}
-}
-#formulaHelp{font-size:clamp(23px,2vw,28px);font-weight:800;line-height:1.2;color:#123e80;margin:24px 0 16px}
 
-header{position:sticky;top:0;z-index:5;background:white}
+#compass[hidden]{display:none}
+
+#legend i{font-style:normal;font-weight:650}
+
+#legend small{font-size:inherit}
+.keys{display:grid;grid-template-columns:max-content auto;gap:5px 10px;font-size:13px;margin:12px 0}
+.keys dt{font-weight:650;}
+.keys dd{margin:0}
+#windCalc h3,#calculation h3{margin:0 0 8px;font-size:15px;}
+#windCalc b{font:20px Georgia,serif;text-align:center}
+#formulaHelp{font-size:clamp(23px,2vw,28px);font-weight:800;line-height:1.2;margin:24px 0 16px}
+
+header{position:sticky;top:0;z-index:5;}
 @media(min-width:801px) and (min-height:620px){
  html,body{overflow:hidden;overscroll-behavior:none}
  body{display:flex;flex-direction:column;height:100vh;height:100dvh}
  header{flex:none}
- #projectNote:not(:empty){position:absolute;bottom:12px;left:12px;max-width:45vw;z-index:6;background:white;padding:10px 14px;border-radius:8px;margin:0;pointer-events:none}
+ #projectNote:not(:empty){position:absolute;bottom:12px;left:12px;max-width:45vw;z-index:6;padding:10px 14px;margin:0;pointer-events:none}
  main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
  main article{position:relative;height:auto;min-height:0}
  aside{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-anchor:none}
 }
-@media(min-width:1091px) and (min-height:691px) and (max-height:820px){
- #legend{font-size:12px;gap:2px;padding:7px}
- #dial svg{width:48px;height:48px}
- #diagramPanel{top:46px;gap:6px}
-}
-#motion{gap:10px}
-#motion button{flex:none}
-#moveCenter,#resetCenter{padding:5px 9px;color:#d9ecff;background:#19395c;border:1px solid #6392b9;line-height:1.15}
-#moveCenter[aria-pressed=true]{background:#ffd174;color:#102743;border-color:#ffd174}
-#moveCenter:hover,#resetCenter:hover{border-color:white}
+
+
 canvas.picking{cursor:crosshair}
 canvas.movingCenter{cursor:grabbing}
-@media(max-width:600px),(min-width:801px) and (max-width:980px){
- #motion{gap:5px;left:2%;right:2%}
- #motion label{font-size:12px}
- #motion button{padding:4px;font-size:12px}
- #motion #draft svg{display:none}
-}
-@media(max-width:390px){#motion output{float:none;display:block}#motion input{margin-top:0}}
-#extra,#shapeOptions select,#shapeOptions input[type=number]{border:1px solid #b6cadd;background:#f5f9ff;color:#133f79;padding:9px;border-radius:7px;font:inherit;min-width:0}
+#extra,#shapeOptions select,#shapeOptions input[type=number]{padding:9px;font:inherit;min-width:0}
 #extra{width:100%;margin:12px 0;font-size:15px;font-weight:600}
-#shapeOptions{font-size:14px;color:#234877;margin-bottom:12px}
+#shapeOptions{font-size:14px;margin-bottom:12px}
 #shapeOptions input[type=number]{width:94px}
-#shapeOptions details{padding:10px;border:1px solid #c7d7e9;border-radius:8px;margin:12px 0}
+#shapeOptions details{padding:10px;margin:12px 0}
 #shapeOptions details[open] summary{margin-bottom:10px}
 #shapeOptions label{margin:5px 0}
 #shapeOptions button,#shapeOptions select{width:100%}
-#partsNote{color:#a44015}
+
 aside.custom #prism,aside.custom .bases fieldset+fieldset,aside.assembly #dimensions,aside.assembly #mass,aside.assembly .measure:has(#value-mass),aside.dome #h,aside.dome .measure:has(#value-h){display:none}
 aside.custom .bases{grid-template-columns:1fr}
 
-#language{display:flex;flex:none;border:1px solid #b4c6dc;border-radius:8px;padding:2px;gap:2px}
-#language button{border:none;cursor:pointer;color:inherit;background:transparent;padding:0 10px;min-height:36px;font:600 13px system-ui;border-radius:5px}
-#language button[aria-pressed=true]{background:#144fa8;color:white}
-#language button:focus-visible{outline:3px solid #ee9628;outline-offset:2px}
+#language{display:flex;flex:none;padding:2px;gap:2px}
+#language button{cursor:pointer;padding:0 10px;min-height:36px;font:600 13px system-ui;}
+
+#language button:focus-visible{outline:3px solid white;outline-offset:2px}
 @media(max-width:520px){header h1{max-width:42vw;font-size:clamp(16px,4.7vw,21px)}#language button{padding:0 7px}header{gap:4px;padding:9px 3vw}header a{font-size:12px!important}}
+
+/* A single uninterrupted landscape behind the controls and drawing. */
+html{color-scheme:dark;background:#152322;scrollbar-color:#ffffff60 transparent}
+body{isolation:isolate;color:white;font-family:"Helvetica Neue",Arial,sans-serif;text-shadow:0 1px 5px #0007}
+body{--mountains:url("data:image/jpeg;base64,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")}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,transparent 30%,#06111240 56%,#061112a8 85%),
+ linear-gradient(#07111b99,#09141942 36%,#050f12ba 92%),var(--mountains) 40% center/cover no-repeat
+}
+::selection{background:#ffffff55}
+button,select,input,fieldset{color:inherit;background:transparent;border:0;border-radius:0;text-shadow:inherit}
+button,select,a,summary{cursor:pointer;text-decoration:none}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:1px solid white;outline-offset:1px}
+a{text-decoration:none}
+option{background:#172420;color:white}
+header{position:relative;padding:2.8vh 3.1vw;gap:12px}
+header h1{font-weight:400;letter-spacing:-.045em;font-size:clamp(20px,2.4vw,40px)}
+#language{order:-1;align-items:center;padding:0;gap:0;font:400 clamp(14px,1.35vw,25px)/1 Arial,sans-serif}
+#language button{font:inherit;min-width:44px;min-height:44px;padding:0}
+#language:before{content:"/";order:1;margin:0 .45em}
+#language button:last-child{order:2}
+:is(#language,#modes) button[aria-pressed=false]:not(:hover){opacity:.64}
+#fileBar{gap:2vw}
+#fileBar button{padding-inline:0}
+canvas{filter:drop-shadow(0 1px 3px #0008)}
+input[type=range]{
+ appearance:none;-webkit-appearance:none;accent-color:white;
+ background:linear-gradient(#ffffffaa,#ffffffaa) center/100% 1.5px no-repeat
+}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;border-radius:50%;background:white;height:13px;width:13px}
+input[type=range]::-moz-range-thumb{border:0;border-radius:50%;background:white;height:13px;width:13px}
+input:is([type=text],[type=number]):hover{background:#ffffff14;border-radius:8px}
+#scale{height:2px;background:#ffffff45}
+#scale i,#scale em{background:white}
+#scale em{width:2px;top:-6px}
+aside{padding:10px 4vw 40px 2vw;scrollbar-width:thin}
+#extra{font:400 clamp(22px,2vw,34px)/1.25 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;padding:6px 0;margin:0 0 10px;min-height:44px;text-overflow:ellipsis}
+#modes{align-items:center;gap:12px;margin:0 0 16px;padding:0}
+#modes button{flex:none;padding:0}
+#modes:before{content:"/";order:1;opacity:.6}
+#modes button:last-child{order:2}
+#tiltActions{justify-content:space-between}
+#tiltActions button{flex:none;font-size:16px}
+#go:after{content:"⟶";margin-left:.7em}
+:is(#dimensions,#wind) summary{padding-inline:0;font-weight:500;font-size:17px}
+:is(#dimensions,#wind) summary:after{border-style:solid;border-width:0 1px 1px 0}
+#formulaHelp{font-weight:400;letter-spacing:-.03em}
+#state{font-size:19px;font-weight:500}
+@media(max-width:980px){
+ header{padding:12px 4vw;gap:4px}
+ #fileBar{gap:12px}
+ #language{font-size:14px}
+ #language button{min-width:35px}
+ #language:before{margin:0 .2em}
+}
+@media(max-width:800px){
+ article{position:relative}
+ aside{padding:10px 6vw 44px}
+ body:before{background:linear-gradient(#06121ca6,#08131570 30%,#041012bf 75%),var(--mountains) 25% center/cover no-repeat}
+ header h1{font-size:clamp(16px,4.7vw,21px);text-align:center;max-width:40vw}
+}
+@media(max-width:390px){
+ #tiltActions button{font-size:14px}
+}
+
+/* Keep the glass outside the canvas so even a zoomed drawing cannot sit underneath it. */
+main{grid-template-columns:minmax(0,1fr) minmax(390px,35%)}
+main article{
+ display:grid;grid-template-areas:"stage data" "tools tools";
+ grid-template-columns:minmax(0,1fr) clamp(150px,12vw,186px);
+ grid-template-rows:minmax(0,1fr) auto;gap:12px;
+ padding:8px 1.4vw 22px 3.1vw;height:100svh;min-height:570px
+}
+.stage{grid-area:stage;min-width:0;min-height:0;position:relative}
+.stage canvas{inset:0}
+#back{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 5px #000}
+.stage:has(#back:not([hidden])) canvas{height:calc(100% - 44px)}
+#diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra,.glassPanel{
+ border-radius:26px;border:1px solid #ffffff36;
+ background:linear-gradient(145deg,#ffffff21,#ffffff08 52%,#ffffff12),#10212c55;
+ -webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%);
+ box-shadow:inset 0 1px 1px #ffffff30,inset 0 -1px 1px #ffffff0f,0 8px 24px #020b1224;
+ text-shadow:0 1px 3px #0004
+}
+#diagramPanel{
+ grid-area:data;align-self:center;display:grid;align-items:center;gap:12px;
+ padding:clamp(12px,1.1vw,20px);max-height:100%;overflow:auto;scrollbar-width:thin
+}
+#legend{display:grid;gap:clamp(4px,.75vh,10px);font-size:clamp(13px,1vw,16px);line-height:1.3}
+#legend span{display:flex;justify-content:space-between;align-items:baseline;gap:5px;min-width:0}
+#legend small{min-width:0;overflow-wrap:anywhere;text-align:right}
+#compass{border-top:1px solid #ffffff36;padding-top:10px}
+#dial{display:block;touch-action:none;user-select:none;cursor:crosshair;margin:auto;padding:0;font-size:13px}
+#dial svg{width:clamp(48px,7vh,72px);height:auto;margin:5px auto 0}
+#compass label{margin:0;justify-content:center;gap:4px;font-size:14px}
+#bearing{font-size:16px;text-align:center;width:52px;height:34px;margin:0;padding:0}
+#motion{
+ grid-area:tools;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
+ justify-self:center;width:min(100%,760px);padding:7px;gap:3px
+}
+#motion button,#angle{
+ display:flex;align-items:center;justify-content:center;min-height:48px;
+ line-height:1.24;font-size:clamp(13px,1.08vw,17px);padding:4px 2px;text-align:center
+}
+#motion button{border-radius:18px;text-decoration:none}
+#motion button[aria-pressed=true]{background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff42}
+@media(hover:hover){#motion button:hover{background:#ffffff20}}
+#motion svg{width:20px;height:20px;margin:0 7px 0 0}
+#angle{white-space:pre-line;border-left:1px solid #ffffff36;min-height:36px;font-variant-numeric:tabular-nums}
+@media(min-width:801px) and (min-height:620px){
+ main article{height:auto;min-height:0}
+}
+@media(max-height:760px){
+ #legend{row-gap:3px;font-size:13px}
+ #diagramPanel{gap:8px;padding:12px}
+ #compass{padding-top:6px}
+ #dial svg{width:46px}
+}
+@media(max-width:800px){
+ main article{height:clamp(560px,76svh,780px);padding:6px 4vw 20px;position:relative}
+}
+@media(max-width:599px),(min-width:801px) and (max-width:1090px),(max-height:660px) and (min-width:801px){
+ main article{
+  grid-template-areas:"stage" "data" "tools";
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
+  padding:4px 2vw 14px;gap:9px
+ }
+ #diagramPanel{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 14px;max-height:none}
+ #diagramPanel:has(#compass[hidden]){grid-template-columns:1fr}
+ #legend{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 16px;font-size:12px}
+ #compass{border:0;border-left:1px solid #ffffff36;padding:0 0 0 12px}
+ #dial svg{width:44px}
+ #motion{padding:5px;gap:1px}
+ #motion button,#angle{font-size:13px}
+}
+@media(max-width:599px){
+ main article{height:auto;min-height:0;grid-template-rows:clamp(275px,37svh,420px) auto auto;padding:6px 3.5vw 20px}
+}
+@media(max-width:500px),(min-width:801px) and (max-width:935px){
+ #legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
+ #diagramPanel{padding:12px;gap:10px}
+ #compass{padding-left:9px}
+ #bearing{width:42px}
+ #motion svg{display:none}
+ #motion button,#angle{font-size:clamp(11px,3.2vw,13px)}
+}
+@media(max-width:370px){
+ #legend{font-size:11px;gap:5px 8px}
+ #diagramPanel{padding:10px;gap:6px}
+ #compass{padding-left:6px}
+ #motion{padding:4px}
+}
+
+#fileBar{
+ gap:0;padding:4px;justify-content:center;border-radius:28px;
+ background-color:#10212c44
+}
+#fileBar button{font-weight:450;padding:0 18px;border-radius:22px;min-height:42px}
+#saveProject{position:relative}
+#saveProject:after{content:"";position:absolute;right:0;top:24%;height:52%;width:1px;background:#ffffff42}
+#shapeButton,#extra{
+ width:100%;margin:0 0 12px;padding:12px 19px;min-height:54px;
+ text-align:left;font:400 clamp(20px,1.7vw,28px)/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em
+}
+#shapeButton:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}
+#shapeButton:after{content:"";width:9px;height:9px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-right:4px}
+#shapeButton[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#shapeButton:disabled{opacity:.6}
+#shapeMenu{
+ position:fixed;inset:auto;margin:0;padding:6px;color:white;
+ background-color:#12222cc7;backdrop-filter:blur(32px) saturate(155%);-webkit-backdrop-filter:blur(32px) saturate(155%);
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fff6 transparent
+}
+#shapeMenu button{
+ display:flex;align-items:center;text-align:left;width:100%;line-height:1.25;
+ gap:10px;font-size:16px;font-weight:400;padding:10px 12px;border-radius:19px
+}
+#shapeMenu button:before{content:"";flex:0 0 16px}
+#shapeMenu button[aria-checked=true]:before{content:"✓"}
+#shapeMenu button[aria-checked=true]{background:#ffffff24}
+#shapeMenu button:focus-visible{outline-offset:-2px}
+#shapeMenu button:hover,#shapeButton:hover,#fileBar button:hover{text-decoration:none;background-color:#ffffff20}
+@media(max-width:980px){
+ header h1{max-width:none;text-align:right}
+ #fileBar{flex:0 1 420px;max-width:100%;margin-inline:auto}
+ #fileBar button{padding-inline:6px}
+}
+@media(max-width:520px){
+ header{row-gap:10px}
+ #fileBar{flex-basis:100%}
+ #fileBar button{padding-inline:2px;font-size:clamp(12px,3.55vw,15px)}
+}
+@media(prefers-reduced-transparency:reduce){#diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra,.glassPanel{background:#23323b}}
+
+.glassPanel{padding:18px;margin-bottom:14px;min-width:0;container-type:inline-size}
+.glassPanel:last-child{margin-bottom:0}
+#stabilityPanel{padding-block:12px 9px}
+#modes{margin:0 0 8px;gap:4px;flex-wrap:wrap}
+#modes button,#tiltActions button{border-radius:18px;padding-inline:10px}
+#modes button[aria-pressed=true]{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff29}
+#info{margin-bottom:8px;min-height:0}
+#tiltActions{margin:0 -8px;flex-wrap:wrap;gap:2px}
+#settingsPanel{padding-block:6px}
+#settingsPanel details{margin:0}
+#settingsPanel summary{margin-inline:-9px;padding:14px 9px;min-height:48px;border-radius:18px}
+#settingsPanel details[open]{padding-bottom:10px}
+#settingsPanel details[open] summary{background:#ffffff0b}
+aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
+#formulaHelp{margin:0 0 17px}
+#calculation{margin:15px 0 0;padding:16px 0 0;border-top:1px solid #ffffff26}
+#calculation dl{margin-bottom:0}
+.keys dd{min-width:0;overflow-wrap:anywhere}
+#equation{row-gap:10px}
+#language button,#swap,#back,#shapeOptions button,#shapeOptions summary{border-radius:18px}
+@media(hover:hover){
+ :is(#language,#modes,#tiltActions,#shapeOptions) button:not(:disabled):hover,
+ #settingsPanel details summary:hover,#shapeOptions summary:hover,#swap:hover,#back:hover{background:#ffffff1c}
+}
+@media(max-width:800px){aside{padding-inline:4vw}}
+@media(max-width:599px){aside{padding-inline:3.5vw}}
+@container(max-width:310px){
+ #settingsPanel summary, #tiltActions button, #dimensions summary, #wind summary{font-size:14px;gap:5px}
+ #heightSummary,#windSummary{font-size:12px}
+ #modes button{padding-inline:7px;font-size:13px}
+ .bases{gap:10px}
+ .bases .measure input{width:53px;padding:2px}
+ .bases .measure label{font-size:13px}
+ #windStats div{padding:5px}
+ #equation{font-size:16px}
+}
 </style>
-<header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
-<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="#548198"/><path d="M32 3v6m0 46v6M3 32h6" stroke="#a3c6ec"/><path stroke="#ffd174" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
-<label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
+<header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
+<main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть фигуру</button></div><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><span hidden id="hint" role="status">Клик — вращать · Shift — ось Z</span>
+<div id="motion">
 <button id="moveCenter" aria-pressed="false" title="Перетащи фигуру. Можно также удерживать Ctrl.">Сдвиг</button>
 <button id="resetCenter" title="Вернуть центр без изменения ракурса и масштаба">Сброс<br>центра</button>
 <button id="draft" aria-pressed="false" title="Показать или скрыть силы, углы и размеры"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V2m18 7V2M3 5h18M6 3 3 5l3 2m12-4 3 2-3 2M3 12h18v9H3zM8 12v5m4-5v3m4-3v5"/></svg>Чертёж</button>
+<button id="home">Сброс<br>вида</button>
+<span id="angle"></span>
 </div></article>
-<aside><nav aria-label="Шаблоны формы"><button>Призма</button><button>Усечённая пирамида</button><button>Пирамида</button><button>Цилиндр</button><button>Усечённый конус</button><button>Конус</button></nav>
-<select id="extra" aria-label="Дополнительные фигуры"><option value="">Другие фигуры и составная модель</option></select>
+<aside>
+<button hidden type="button" id="shapeButton" aria-haspopup="menu" aria-expanded="false" aria-controls="shapeMenu" popovertarget="shapeMenu"></button>
+<div hidden id="shapeMenu" role="menu" aria-label="Шаблоны формы" popover="auto"></div>
+<select id="extra" aria-label="Шаблоны формы">
+<option value="0">Призма</option>
+<option value="1">Усечённая пирамида</option>
+<option value="2">Пирамида</option>
+<option value="3">Цилиндр</option>
+<option value="4">Усечённый конус</option>
+<option value="5">Конус</option>
+<option value="" disabled>Призматоид</option>
+</select>
 <div id="shapeOptions" hidden></div>
+<div class="glassPanel" id="stabilityPanel">
 <div id="modes" role="group" aria-label="Масштаб объекта"><button id="real">Здание · м, т</button><button id="small">Макет · см, г</button></div>
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
 <p role="status" id="entryNote"></p><div id="scale" aria-hidden="true"><i></i><em></em></div>
 <div id="state" role="status"></div><p id="info"></p>
 <nav id="tiltActions" aria-label="Управление наклоном"><button id="go">Найти предел</button><button id="reset">Сбросить</button></nav>
+</div>
+<div class="glassPanel" id="settingsPanel">
 <details id="dimensions">
 <summary>Размеры башни<span id="heightSummary"></span></summary>
 <div class="bases"><fieldset><legend>Нижнее основание</legend><div class="measure"><label id="name-a" for="value-a">Длина</label><span><input id="value-a" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-a unit-a"><span id="unit-a">см</span></span></div><input id="a" aria-labelledby="name-a unit-a" type="range" min="4" max="40" step=".01" value="12"><div class="measure"><label id="name-depth" for="value-depth">Ширина</label><span><input id="value-depth" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-depth unit-depth"><span id="unit-depth">см</span></span></div><input id="depth" aria-labelledby="name-depth unit-depth" type="range" min="4" max="40" step=".01" value="8"></fieldset><fieldset><legend>Верхнее основание</legend><div class="measure"><label id="name-upperA" for="value-upperA">Длина</label><span><input id="value-upperA" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperA unit-upperA"><span id="unit-upperA">см</span></span></div><input id="upperA" aria-labelledby="name-upperA unit-upperA" type="range" min="0" max="40" step=".005" value="12"><div class="measure"><label id="name-upperB" for="value-upperB">Ширина</label><span><input id="value-upperB" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperB unit-upperB"><span id="unit-upperB">см</span></span></div><input id="upperB" aria-labelledby="name-upperB unit-upperB" type="range" min="0" max="40" step=".005" value="8"></fieldset></div><div id="prism"><div class="measure"><label id="name-shift" for="value-shift">Сдвиг верха по длине</label><span><input id="value-shift" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-shift unit-shift"><span id="unit-shift">см</span></span></div><input id="shift" aria-labelledby="name-shift unit-shift" type="range" min="-11" max="11" step=".01" value="0">
@@ -242,6 +407,8 @@ aside.custom .bases{grid-template-columns:1fr}
 <p id="windEffect"></p>
 <p>Ветер действует параллельно площадке. Масса при смене формы сохраняется. Скольжение, грунт, деформации и порывы не учитываются. Пороги силы и скорости зависят от наклона, порог наклона — от ветра.</p>
 </details>
+</div>
+<section class="glassPanel" aria-labelledby="formulaHelp">
 <h2 id="formulaHelp">Справка по формулам</h2>
 <p id="shapeMethod" hidden>Для сложных форм используется приближённый расчёт по сечениям. Секции считаются жёстко соединёнными. Устойчивость оценивается по общей опоре без проверки прочности соединений.</p>
 <div id="windCalc">
@@ -273,20 +440,12 @@ aside.custom .bases{grid-template-columns:1fr}
 <dt>arctg</dt><dd>Арктангенс возвращает угол, тангенс которого равен d / hц.</dd>
 </dl>
 </div>
+</section>
 </aside></main>
 <script src="../locale.js"></script>
 <script>
-const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),buttons=[...document.querySelectorAll('aside>nav:first-child button')],{sin,cos,atan,PI}=Math
-buttons.forEach((b,i)=>{
-if(i>=3){
- const a=[15,8,0][i-3]
- b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 40 40"><ellipse cx="20" cy="31" rx="15" ry="5"/><path d="M5 31 L'+(20-a)+' 8 M35 31 L'+(20+a)+' 8"/>'+(a?'<ellipse cx="20" cy="8" rx="'+a+'" ry="4"/>':'')+'</svg>')
- return
-}
-let x=[4,12,20][i]
-b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 40 40"><path d="M4 31 L20 38 36 31 20 25Z M4 31 L'+x+' 7 20 2 '+(40-x)+' 7 36 31 M'+x+' 7 20 13 '+(40-x)+' 7 M20 13V38"/></svg>')})
-const axisFields=[...document.querySelectorAll('#view input[type=text]')]
-const axes=[...document.querySelectorAll('#view input[type=range]')],rad=PI/180
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
+const initialAngles=[20,26,0],rad=PI/180
 let building=true, unit=tr('м')
 const presets=[
  {values:inputs.map(i=>i.defaultValue),max:[60,40,40,40,40,40,89,60,5000,360]},
@@ -306,6 +465,63 @@ const kinds={
 }
 const extra=$('#extra'),options=$('#shapeOptions')
 for(const [id,[name]] of Object.entries(kinds))extra.add(new Option(tr(name),id))
+let projectShapeName=''
+const shapeButton=$('#shapeButton'),shapeMenu=$('#shapeMenu')
+if(typeof shapeMenu.showPopover==='function'){
+ extra.hidden=true
+ shapeButton.hidden=shapeMenu.hidden=false
+ const items=Array.from(extra.options).filter(opt=>!opt.disabled).map(opt=>{
+  const item=document.createElement('button')
+  item.type='button'
+  item.setAttribute('role','menuitemradio')
+  item.tabIndex=-1
+  item.onclick=()=>{
+   shapeMenu.hidePopover()
+   shapeButton.focus({preventScroll:true})
+   extra.value=opt.value
+   extra.onchange()
+  }
+  shapeMenu.append(item)
+  return {item,opt}
+ })
+ function positionMenu(){
+  if(!shapeMenu.matches(':popover-open'))return
+  const r=shapeButton.getBoundingClientRect()
+  if(r.bottom<0||r.top>innerHeight){shapeMenu.hidePopover();return}
+  const up=r.top>innerHeight-r.bottom
+  const available=(up?r.top:innerHeight-r.bottom)-20
+  Object.assign(shapeMenu.style,{
+   left:r.left+'px',width:r.width+'px',maxHeight:Math.min(460,available)+'px',
+   top:up?'auto':r.bottom+8+'px',bottom:up?innerHeight-r.top+8+'px':'auto'
+  })
+ }
+ shapeMenu.addEventListener('toggle',()=>{
+  const open=shapeMenu.matches(':popover-open')
+  shapeButton.setAttribute('aria-expanded',open)
+  if(!open)return
+  positionMenu()
+  for(const {item,opt} of items){
+   item.textContent=opt.text
+   item.setAttribute('aria-checked',String(opt.selected))
+  }
+  const current=items.find(({opt})=>opt.selected)||items[0]
+  current.item.focus({preventScroll:true})
+  shapeMenu.scrollTop=Math.max(0,current.item.offsetTop-shapeMenu.clientHeight/2+current.item.offsetHeight/2)
+ })
+ shapeButton.onkeydown=e=>{
+  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();shapeMenu.showPopover()}
+ }
+ shapeMenu.onkeydown=e=>{
+  if(e.key==='Tab'){shapeMenu.hidePopover();return}
+  const index=items.findIndex(({item})=>item===document.activeElement)
+  const next={ArrowDown:index+1,ArrowUp:index-1,Home:0,End:items.length-1}
+  if(!Object.hasOwn(next,e.key))return
+  e.preventDefault()
+  items[(next[e.key]+items.length)%items.length].item.focus()
+ }
+ addEventListener('resize',positionMenu)
+ addEventListener('scroll',positionMenu,true)
+}
 let spec=null,meshKey='',cachedMesh
 const isCircular=id=>['triangle','polygon','hyper','tube','dome'].includes(id)
 function checkSpec(obj,real){
@@ -407,9 +623,92 @@ function setSpec(obj){
  if(kind==='triangle')options.textContent=tr('Правильный треугольник. Размер задаётся диаметром описанной окружности.')
  if(kind==='ellipse')options.textContent=tr('Длина и ширина задают две оси эллипса.')
 }
+let paintModel,stopDust
+function transitionShape(){
+ stopDust?.()
+ const w=c.clientWidth,h=c.clientHeight
+ if(!paintModel||!w||!h||!c.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ // Sample only the projected model, excluding the platform and diagram labels.
+ const source=document.createElement('canvas'),layer=document.createElement('canvas')
+ const scale=Math.min(1.5,Math.sqrt(1200000/(w*h)))
+ const W=layer.width=source.width=Math.ceil(w*scale)
+ const H=layer.height=source.height=Math.ceil(h*scale)
+ const src=source.getContext('2d',{willReadFrequently:true}),ctx=layer.getContext('2d')
+ if(!src||!ctx)return
+ src.scale(scale,scale)
+ paintModel(src)
+ const pixels=src.getImageData(0,0,W,H).data
+ let count=0,min=W+H,max=0
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(!pixels[(y*W+x)*4+3])continue
+  count++
+  const d=x-.5*y
+  min=Math.min(min,d)
+  max=Math.max(max,d)
+ }
+ if(!count)return
+ const grains=[],random=Math.random
+ const step=Math.max(1,Math.ceil(Math.sqrt(count/(w<760?3500:6500))))
+ const band=Math.max(1,max-min)
+ for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
+  const px=x+Math.floor(random()*step),py=y+Math.floor(random()*step)
+  if(px>=W||py>=H)continue
+  const alpha=pixels[(py*W+px)*4+3]/255
+  if(!alpha)continue
+  grains.push({x:px,y:py,alpha:Math.min(1,alpha*1.65),
+   start:380*(max-px+.5*py)/band+random()*55,life:290+random()*310,
+   dx:(random()**2*115+12)*scale,dy:(random()*95-66)*scale,
+   size:(.55+random()*1.35)*scale,phase:random()*2*PI})
+ }
+ layer.setAttribute('aria-hidden','true')
+ layer.style.cssText='pointer-events:none;filter:none'
+ c.after(layer)
+ const incoming=c.animate([{opacity:0},{opacity:1}],{
+  delay:270,duration:470,easing:'ease-in-out',fill:'backwards'
+ })
+ let frame
+ const start=performance.now()
+ stopDust=()=>{
+  cancelAnimationFrame(frame)
+  incoming.cancel()
+  layer.remove()
+  layer.width=layer.height=source.width=source.height=0
+  stopDust=null
+ }
+ function scatter(now){
+  const ms=Math.max(0,now-start)
+  if(ms>=1040){stopDust();return}
+  ctx.clearRect(0,0,W,H)
+  if(ms<460){
+   ctx.globalAlpha=1
+   ctx.drawImage(source,0,0)
+   // Sweep a soft edge along x - y/2, in sync with particle release.
+   const edge=max-band*(ms-40)/380,soft=band*.09
+   const mask=ctx.createLinearGradient(edge-soft,0,edge+.6*soft,-.8*soft)
+   mask.addColorStop(0,'white')
+   mask.addColorStop(1,'transparent')
+   ctx.globalCompositeOperation='destination-in'
+   ctx.fillStyle=mask
+   ctx.fillRect(0,0,W,H)
+   ctx.globalCompositeOperation='source-over'
+  }
+  ctx.fillStyle='white'
+  for(const p of grains){
+   const t=(ms-p.start)/p.life
+   if(t<0||t>=1)continue
+   const size=p.size*(1-.65*t)
+   const swirl=sin(t*7+p.phase)*t*11*scale
+   ctx.globalAlpha=p.alpha*(1-t*t)
+   ctx.fillRect(p.x+p.dx*t+swirl,p.y+p.dy*t-32*scale*t*t+swirl,size,size)
+  }
+  frame=requestAnimationFrame(scatter)
+ }
+ scatter(start)
+}
 extra.onchange=()=>{
  const id=extra.value
- if(!id){buttons[0].click();return}
+ if(id!==(spec?.kind??String(shape)))transitionShape()
+ if(!Object.hasOwn(kinds,id)){selectBasicShape(Number(id));return}
  setSpec(id==='stack'?{kind:id,parts:[0,1,2].map(newPart)}:{kind:id,value:kinds[id][4]||0})
  if(id==='ellipse'&&inputs[1].value===inputs[2].value)inputs[2].value=Math.max(4,Math.round(+inputs[1].value*65)/100)
  update()
@@ -625,8 +924,10 @@ function bindMeasure(field,range){
 fields.forEach((field,j)=>bindMeasure(field,inputs[j]))
 bindMeasure($('#bearing'),$('#direction'))
 function lock(locked){
+ shapeButton.disabled=locked
+ if(locked&&shapeMenu.hidePopover)shapeMenu.hidePopover()
  for(const el of [extra,...options.querySelectorAll('button,input,select')])el.disabled=locked
- for(const el of [...inputs,...fields,$('#bearing'),...buttons,$('#real'),$('#small'),$('#swap'),go])el.disabled=locked
+ for(const el of [...inputs,...fields,$('#bearing'),$('#real'),$('#small'),$('#swap'),go])el.disabled=locked
 }
 function finishReturn(){
  cancelAnimationFrame(frame)
@@ -670,7 +971,7 @@ try{
   if(g>=10 && g<=200 && s>=0 && s<=100){gain=g/100;smooth=s/100}
  }
 }catch{}
-const angles=axes.map(a=>+a.value),target=angles.slice(),velocity=[0,0,0]
+const angles=initialAngles.slice(),target=angles.slice(),velocity=[0,0,0]
 let cameraFrame=0,previousTime=0,drag=null
 const wrap=x=>Math.abs(x)<=180?x:((x+180)%360+360)%360-180
 let orbit=null,picking=false
@@ -705,45 +1006,44 @@ $('#draft').onclick=()=>{
  $('#draft').setAttribute('aria-pressed',drafting)
  draw()
 }
-const zoom=$('#zoom')
+let zoomPercent=100,wheelRemainder=0
 function setZoom(value){
- zoom.value=Math.round(value)
- zoom.previousElementSibling.textContent=zoom.value+' %'
- zoom.setAttribute('aria-valuetext',zoom.value+' %')
+ zoomPercent=Math.min(300,Math.max(25,Math.round(value)))
 }
-setZoom(zoom.value)
-zoom.oninput=()=>{setZoom(+zoom.value);draw()}
-let wheelRemainder=0
+// Retain zoom on touch screens without a separate range control.
+const touches=new Map()
+let pinch
+function separation(){
+ const [a,b]=touches.values()
+ return Math.hypot(a.x-b.x,a.y-b.y)
+}
+c.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch')return
+ touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(touches.size===2){
+  stopCamera()
+  for(const id of touches.keys())c.setPointerCapture(id)
+  pinch={distance:Math.max(1,separation()),zoom:zoomPercent}
+ }
+})
+c.addEventListener('pointermove',e=>{
+ if(!touches.has(e.pointerId))return
+ touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(pinch&&touches.size===2){setZoom(pinch.zoom*separation()/pinch.distance);draw()}
+})
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+ c.addEventListener(type,e=>{if(touches.delete(e.pointerId))pinch=null})
+}
 c.addEventListener('wheel',e=>{
  if(e.ctrlKey||e.metaKey||!e.deltaY)return
  e.preventDefault()
  const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?c.clientHeight:1)
- const next=Math.min(300,Math.max(25,(+zoom.value+wheelRemainder)*Math.exp(-pixels*.0015)))
+ const next=Math.min(300,Math.max(25,(zoomPercent+wheelRemainder)*Math.exp(-pixels*.0015)))
  wheelRemainder=next-Math.round(next)
- if(+zoom.value!==Math.round(next)){setZoom(next);draw()}
+ if(zoomPercent!==Math.round(next)){setZoom(next);draw()}
 },{passive:false})
-function home(){stopCamera();chooseCenter(false);orbit=null;setZoom(100);axes.forEach((a,i)=>angles[i]=target[i]=+a.defaultValue);draw()}
+function home(){stopCamera();chooseCenter(false);orbit=null;setZoom(100);initialAngles.forEach((v,i)=>angles[i]=target[i]=v);draw()}
 $('#home').onclick=home
-axisFields.forEach((field,i)=>{
- const axis=axes[i]
- field.onfocus=()=>{stopCamera();cameraHint(false);field.select()}
- field.onkeydown=e=>{
-  if(e.key==='Escape'){field.value=displayValue(axis);field.blur()}
-  if(e.key==='Enter'){e.preventDefault();field.blur()}
- }
- field.onblur=()=>{
-  const text=field.value.trim().replace('−','-').replace(',','.').replace(/°$/,'').trim()
-  const value=Number(text)
-  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)||Math.abs(value)>180){
-   $('#hint').textContent=tr('Допустимый угол от −180° до 180°')
-  }else if(value!==+axis.value){
-   axis.value=String(value)
-   axis.oninput()
-  }
-  field.value=displayValue(axis)
- }
-})
-axes.forEach((a,i)=>a.oninput=()=>{stopCamera();angles[i]=target[i]=+a.value;draw()})
 $('#swap').onclick=()=>{for(let [a,b] of [[inputs[1],inputs[2]],[inputs[3],inputs[4]]]){[a.value,b.value]=[b.value,a.value]}update()}
 const fmt=n=>n.toFixed(1).replace('.',english?'.':',')
 const makeNumberFormat=()=>new Intl.NumberFormat(english?'en-US':'ru-RU',{maximumSignificantDigits:5,useGrouping:false})
@@ -763,13 +1063,7 @@ function showCalculation(arm,height,limit){
 function fraction(a,b,c,d){return (a*b+a*d+b*c+3*c*d)/(4*a*b+2*a*d+2*b*c+4*c*d)}
 function shiftLimit(a,b,c,d,real){return Math.min(presets[+real].max[5],(Math.ceil(50*a/fraction(a,b,c,d))-1)/100)}
 function draw(){
-let [pitch,yaw,roll]=angles.map((v,i)=>{
- const rounded=Math.round(wrap(v)*100)/100,a=axes[i]
- if(+a.value!==rounded)a.value=rounded
- const field=axisFields[i]
- if(document.activeElement!==field&&field.value!==displayValue(a))field.value=displayValue(a)
- return v*rad
-})
+let [pitch,yaw,roll]=angles.map(v=>v*rad)
 let [H,A,B,C,D,S,T,speed,mass,direction]=inputs.map(i=>+i.value)
 // Circular sections have area π/4 times the square of the diameter.
 // This constant cancels in the centroid ratio, so use equal spans.
@@ -878,7 +1172,7 @@ const symbols=[
  ['ρ',tr('1,225 кг/м³')],['Cd','1'],['A',cmNumber.format(area)+tr(' м²')],[tr('hв'),lengthText(pressureHeight)]
 ]
 const visibleSymbols=symbols.filter(([symbol])=>speed>0 ? symbol!=='Cd' : ['α',tr('αкр'),'d',tr('hц')].includes(symbol))
-const legendKey=visibleSymbols.map(pair=>pair[1]).join('|')
+const legendKey=visibleSymbols.join("|")
 if(legendKey!==lastLegend){
  lastLegend=legendKey
  $('#compass').hidden=speed===0
@@ -889,12 +1183,14 @@ showCalculation(arm,z,calm)
 shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
 if(round)shape=A===C?3:C===0?5:4
 if(mesh)shape=-1
-$('#model').textContent=mesh?tr(kinds[spec.kind][0]):round?((S?tr('Наклонный '):'')+(shape===3?tr('цилиндр'):shape===5?tr('конус'):C>A?tr('расширяющийся усечённый конус'):tr('усечённый конус'))).replace(/^./,ch=>ch.toUpperCase()):shape===0?(S?tr('Наклонная призма'):tr('Прямая призма')):shape===2?tr('Пирамида'):shape===1?(C>A?tr('Расширяющаяся усечённая пирамида'):tr('Усечённая пирамида')):(!C||!D?tr('Клин'):tr('Призматоид'))
+projectShapeName=mesh?tr(kinds[spec.kind][0]):round?((S?tr('Наклонный '):'')+(shape===3?tr('цилиндр'):shape===5?tr('конус'):C>A?tr('расширяющийся усечённый конус'):tr('усечённый конус'))).replace(/^./,ch=>ch.toUpperCase()):shape===0?(S?tr('Наклонная призма'):tr('Прямая призма')):shape===2?tr('Пирамида'):shape===1?(C>A?tr('Расширяющаяся усечённая пирамида'):tr('Усечённая пирамида')):(!C||!D?tr('Клин'):tr('Призматоид'))
 syncFields()
 const heightLabel=tr('Высота ')+displayValue(inputs[0])+' '+unit
 if($('#heightSummary').textContent!==heightLabel)$('#heightSummary').textContent=heightLabel
-buttons.forEach((b,j)=>(b.setAttribute("aria-pressed",shape===j),b.classList.toggle("active",shape===j)))
-$('#angle').textContent=tr('Наклон ')+fmt(T)+'°'
+if(!spec)extra.value=shape<0?'':String(shape)
+const shapeLabel=extra.selectedOptions[0]?.text||projectShapeName
+if(shapeButton.textContent!==shapeLabel)shapeButton.textContent=shapeLabel
+$('#angle').textContent=tr('Наклон')+'\n'+fmt(T)+'°'
 $('#scale i').style.width=T/89*100+'%'
 $('#scale em').style.left=limit/89*100+'%'
 const down=phase==='down', falling=phase==='falling', returning=phase==='returning', tipped=down||falling||returning
@@ -905,12 +1201,11 @@ go.disabled=falling||returning||(!down&&limit>89)
 if(!tipped&&limit>89)go.textContent=tr('Предел выше 89°')
 let near=Math.abs(T-limit)<.05
 $('#state').textContent=returning?tr('Фигура поднимается'):down?tr('Фигура упала'):falling?tr('Потеря устойчивости'):near?tr('На границе устойчивости'):unstable?tr('Потеря устойчивости'):building?tr('Модель сохраняет равновесие'):tr('Башня устойчива')
-$('#state').style.color=tipped?'#ad390e':'#126957'
 $('#info').textContent=returning?tr('Площадка плавно выравнивается.'):tipped?(down?tr('Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.'):tr('Фигура поворачивается вокруг края основания.')):speed?tr('До опрокидывания при этом наклоне — ещё ')+fmt(Math.max(0,criticalSpeed-speed))+tr(' м/с.'):tr('Высота центра масс — ')+fmt(z)+' '+unit+'. '+(near?tr('Вертикаль у края опоры.'):tr('До края опоры — ')+fmt(r-d)+' '+unit+'.')
 let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2;g.setTransform(2,0,0,2,0,0)}
 g.clearRect(0,0,w,h)
 if(!drafting||tipped)draftLayout=null
-scene(g,w,h,progress,drafting,tipped,zoom.value/100)
+scene(g,w,h,progress,drafting,tipped,zoomPercent/100)
 function scene(g,w,h,progress,drafting,tipped,zoomFactor){
 function project([x,y,b]){
 let X=x*cos(u)+y*sin(u),Y=y*cos(u)-x*sin(u)
@@ -943,20 +1238,23 @@ for(let point of pad){
 // Fit a sphere once per geometry, independent of all camera rotations.
 const center=pivot([gx,z,gb])
 const radius=Math.max(mesh?.radius||0,Math.hypot(Math.abs(S)/2+Math.max(1.35*r,C/2),Math.max(1.35*q,D/2),H/2))
-const scale=Math.max(1,Math.min(h-(drafting?154:100),w-(drafting?128:36)))/(2*radius)*zoomFactor
+const scale=Math.max(1,Math.min(h-(drafting?113:50),w-(drafting?128:36)))/(2*radius)*zoomFactor
 // Rotate around the midpoint between the two base centers, independently of mass.
 const focus=pivot([S/2,H/2,0])
 const origin=project(focus),screen=orbit?[orbit.x*w,orbit.y*h]:[w/2,h/2]
 function xy(p){return project(p).map((v,i)=>screen[i]+scale*(v-origin[i]))}
 const [cx,cy]=xy(center)
-function line(points,color,fill,width=1.3){
+function strokePath(g,points,color,fill,width=1.3){
  g.beginPath()
  for(const point of points)g.lineTo(...xy(point))
  if(fill){g.closePath();g.fillStyle=fill;g.fill()}
  g.strokeStyle=color;g.lineWidth=width;g.stroke()
 }
-line(pad,'#a3c6ec','#25456a')
-for(let i=-4;i<=4;i++)for(let j of [-1,1])line([-1,1].map(m=>j>0?[m>0?pad[1][0]:pad[0][0],0,i*q*.3]:[i*r*.3,0,m>0?pad[2][2]:pad[0][2]]),'#577696',null,.65)
+const line=(points,color,fill,width)=>strokePath(g,points,color,fill,width)
+line(pad,'#ffffffb0','#ffffff16')
+for(let i=-4;i<=4;i++)for(let j of [-1,1])line([-1,1].map(m=>j>0?[m>0?pad[1][0]:pad[0][0],0,i*q*.3]:[i*r*.3,0,m>0?pad[2][2]:pad[0][2]]),'#ffffff48',null,.65)
+paintModel=g=>{
+const line=(points,color,fill,width)=>strokePath(g,points,color,fill,width)
 if(mesh){
  const depth=([x,y,b])=>sin(pitch)*(y*cos(u)-x*sin(u))+cos(pitch)*((x*cos(u)+y*sin(u))*sin(yaw)+b*cos(yaw))
  const faces=mesh.faces.map(face=>{
@@ -968,10 +1266,10 @@ if(mesh){
   const a=xy(pts[0]),b=xy(pts[1])
   const light=Math.abs(b[1]-a[1])/(Math.hypot(b[0]-a[0],b[1]-a[1])||1)
   const cap=pts.every(p=>p[1]===pts[0][1])
-  line(pts,dense?'#b8e3ff88':'#c6e8ff',cap?'#85c5f7bc':'rgba('+Math.round(52+42*light)+','+Math.round(127+53*light)+',225,.65)',dense?0.65:1.2)
+  line(pts,dense?'#ffffff55':'#ffffff',cap?'#ffffff4a':'rgba(255,255,255,'+(.055+.19*light)+')',dense?0.65:1.2)
  }
 }else{
-line(base,'#d3eaff','#346dad')
+line(base,'#ffffff','#ffffff30')
 if(round){
  // Project the curved surface as the hull of the two circular rims.
  const points=base.concat(C?top:[top[0]]).map(p=>({p,v:xy(p)})).sort((a,b)=>a.v[0]-b.v[0]||a.v[1]-b.v[1])
@@ -990,20 +1288,22 @@ if(round){
  }
  const hull=halfHull(points).concat(halfHull(points.reverse()))
  const light=g.createLinearGradient(cx-scale*radius,0,cx+scale*radius,0)
- light.addColorStop(0,'#1c5cb7a6');light.addColorStop(.42,'#78caff99');light.addColorStop(1,'#19549fbb')
- line(hull,'#d7efff',light,1.6)
- for(let i=0;i<base.length;i+=12)line([base[i],top[i]],'#b5ddff55',null,.85)
+ light.addColorStop(0,'#ffffff12');light.addColorStop(.42,'#ffffff46');light.addColorStop(1,'#ffffff0a')
+ line(hull,'#ffffff',light,1.6)
+ for(let i=0;i<base.length;i+=12)line([base[i],top[i]],'#ffffff55',null,.85)
  for(let k=1;k<10;k++){
   const t=k/10
   const loop=base.map((p,i)=>p.map((v,j)=>v+(top[i][j]-v)*t))
-  line([...loop,loop[0]],'#c4e4ff88',null,.8)
+  line([...loop,loop[0]],'#ffffff54',null,.8)
  }
 }else{
-for(let i=0;i<4;i++){let j=(i+1)%4;line([base[i],base[j],top[j],top[i]],'#c5e6ff',i%2?'#337bcd88':'#66bfff60')
-for(let f=.1;f<.99;f+=.1)line([i,j].map(n=>base[n].map((v,l)=>v*(1-f)+top[n][l]*f)),'#c4e4ff88',null,.8)}
+for(let i=0;i<4;i++){let j=(i+1)%4;line([base[i],base[j],top[j],top[i]],'#ffffff',i%2?'#ffffff18':'#ffffff38')
+for(let f=.1;f<.99;f+=.1)line([i,j].map(n=>base[n].map((v,l)=>v*(1-f)+top[n][l]*f)),'#ffffff54',null,.8)}
 }
-if(!round||C)line(top,'#cceaff','#99d8ff99')
+if(!round||C)line(top,'#ffffff','#ffffff50')
 }
+}
+paintModel(g)
 if(speed&&!tipped&&!drafting){
  const t=pressureHeight/H
  const a=r*(1-t)+C*t/2,b=q*(1-t)+D*t/2
@@ -1011,7 +1311,7 @@ if(speed&&!tipped&&!drafting){
  const [x,y]=xy(mesh?mesh.windPoint:[S*t-distance*wx,pressureHeight,-distance*wy])
  const [dx,dy]=project([wx,0,wy])
  g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx))
- g.strokeStyle=g.fillStyle='#60f4e3';g.lineWidth=2.5;g.lineCap='round'
+ g.strokeStyle=g.fillStyle='#ffffff';g.lineWidth=2.5;g.lineCap='round'
  const length=30+Math.min(60,speed*2)
  if(Math.hypot(dx,dy)<.08){
   g.beginPath();g.arc(0,0,10,0,2*PI);g.stroke()
@@ -1027,16 +1327,16 @@ if(speed&&!tipped&&!drafting){
 const foot=[center[0]+center[1]*Math.tan(u),0,center[2]]
 if(tipped){
  const half=round?r*.4:nx?q:r
- line([-half,half].map(v=>[nx*supportRadius-ny*v,0,ny*supportRadius+nx*v]),'#ffd174',null,3)
+ line([-half,half].map(v=>[nx*supportRadius-ny*v,0,ny*supportRadius+nx*v]),'#ffffff',null,3)
 }
 if(!tipped||foot[0]<=pad[1][0]){
-g.setLineDash([6,5]);line([center,foot],'#ffd174',null,2.5);g.setLineDash([])
-line([[0,0,0],foot],'#ffbc44',null,3)
+g.setLineDash([6,5]);line([center,foot],'#ffffff',null,2.5);g.setLineDash([])
+line([[0,0,0],foot],'#ffffff',null,3)
 }
-for(let p of (tipped&&foot[0]>pad[1][0]?[center]:[center,foot])){g.beginPath();g.arc(...xy(p),p===center?8:5,0,PI*2);g.fillStyle='#ffa51b';g.fill();g.strokeStyle='white';g.lineWidth=2;g.stroke()}
+for(let p of (tipped&&foot[0]>pad[1][0]?[center]:[center,foot])){g.beginPath();g.arc(...xy(p),p===center?8:5,0,PI*2);g.fillStyle='#ffffff';g.fill();g.strokeStyle='white';g.lineWidth=2;g.stroke()}
 if(drafting&&!tipped){
  const small=w<520||h<400, font=small?8.25:9.75, gap=small?17:26
- const ink='#b5eaff', gold='#ffd174'
+ const ink='#ffffff', gold='#ffffff'
  g.save()
  g.font='600 '+font+'px system-ui'
  g.textAlign='center';g.textBaseline='middle'
@@ -1051,10 +1351,8 @@ if(drafting&&!tipped){
  const labels=[]
  const normalFoot=[gx,0,gb]
  const live=g.canvas===c
- const panel=live?$('#diagramPanel'):null
  const right=live?w-5:w-145
- if(panel&&panel.offsetTop<h)used.push([panel.offsetLeft-4,panel.offsetTop,w,panel.offsetTop+panel.offsetHeight])
- const teal='#60f4e3', coral='#ff997f', green='#a5f4a3', pink='#ffb6e2'
+ const teal='#ffffff', coral='#ffffff', green='#ffffff', pink='#ffffff'
  function tag(anchor,name,color,n=[1,0]){
   labels.push({anchor,name,color,n,v:[-n[1],n[0]]})
  }
@@ -1092,7 +1390,7 @@ if(drafting&&!tipped){
  g.save()
  g.beginPath();g.moveTo(...edgePoint)
  g.arc(...edgePoint,radius2D,startAngle,slope,sideSign<0)
- g.closePath();g.fillStyle='#ffd17442';g.fill()
+ g.closePath();g.fillStyle='#ffffff42';g.fill()
  g.setLineDash([3,3])
  stroke(edgePoint,ray(startAngle,radius2D+8),ink)
  stroke(edgePoint,ray(critical,radius2D+6),coral)
@@ -1148,7 +1446,7 @@ if(drafting&&!tipped){
   const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2]
   if(dot(n,[mid[0]-cx,mid[1]-cy])<0)n=n.map(x=>-x)
   const start=add(a,n,gap),end=add(b,n,gap)
-  for(const pt of [a,b])stroke(add(pt,n,3),add(pt,n,gap+5),'#a6d7f0aa')
+  for(const pt of [a,b])stroke(add(pt,n,3),add(pt,n,gap+5),'#ffffffaa')
   stroke(add(start,v,-4),add(end,v,4))
   for(const pt of [start,end])stroke(add(add(pt,n,-4),v,-3),add(add(pt,n,4),v,3))
   labels.push({anchor:add(mid,n,gap),n,v,name})
@@ -1197,7 +1495,7 @@ if(drafting&&!tipped){
   }
   if(!best) search:for(const offset of [17,-17,42,-42,70,-70,105,-105,145,-145])for(const shift of [0,27,-27,55,-55,90,-90,135,-135]){
    const [px,py]=add(add(anchor,n,offset),v,shift)
-   const x=Math.min(right-half,Math.max(half+5,px)),y=Math.min(h-68,Math.max(live?48:32,py))
+   const x=Math.min(right-half,Math.max(half+5,px)),y=Math.min(h-36,Math.max(30,py))
    const box=[x-half,y-halfHeight,x+half,y+halfHeight]
    let hits=0
    for(const [l,t,r,b] of used)if(l<box[2]+3&&r>box[0]-3&&t<box[3]+3&&b>box[1]-3)hits++
@@ -1205,7 +1503,7 @@ if(drafting&&!tipped){
    if(cost<score){score=cost;best={x,y,box};if(cost<=17.01)break search}
   }
   if(score>=1000){
-   for(let y=live?48:32;y<=h-68;y+=6)for(let x=half+5;x<=right-half;x+=8){
+   for(let y=30;y<=h-36;y+=6)for(let x=half+5;x<=right-half;x+=8){
     if(used.some(([l,t,r,b])=>l<x+half+2&&r>x-half-2&&t<y+halfHeight+2&&b>y-halfHeight-2))continue
     const cost=Math.hypot(x-anchor[0],y-anchor[1])
     if(cost<score){score=cost;best={x,y,box:[x-half,y-halfHeight,x+half,y+halfHeight]}}
@@ -1237,10 +1535,10 @@ function update(){
   fall()
  }
 }
-buttons.forEach((b,i)=>b.onclick=()=>{setSpec(null);setRound(i>=3)
+function selectBasicShape(i){setSpec(null);setRound(i>=3)
 let ratio=[1,.5,0][i%3]
 for(let j of (round?[1]:[1,2]))inputs[j+2].value=(+inputs[j].value*ratio).toFixed(3)
-inputs[5].value=0;update()})
+inputs[5].value=0;update()}
 inputs.forEach(i=>i.oninput=()=>{
  if(!spec&&round&&shape===3&&i===inputs[1])inputs[3].value=i.value
  update()
@@ -1398,7 +1696,7 @@ function projectData(){
    низ:section(a,b),верх:section(c,d),сдвиг_верха:shift},
   масса:mass,наклон_площадки_град:tilt,
   ветер:{скорость_м_с:speed,направление_град:direction},
-  вид:{поворот_град:{x,y,z},масштаб_процентов:+zoom.value,чертёж:drafting,центр:orbit}
+  вид:{поворот_град:{x,y,z},масштаб_процентов:zoomPercent,чертёж:drafting,центр:orbit}
  }
 }
 function parseProject(text){
@@ -1475,7 +1773,7 @@ $('#saveProject').onclick=()=>{
   const blob=new Blob([text],{type:'application/json;charset=utf-8'})
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob)
-  a.download=$('#model').textContent.trim()+' — '+displayValue(inputs[0])+' '+unit+'.json'
+  a.download=projectShapeName.trim()+' — '+displayValue(inputs[0])+' '+unit+'.json'
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   projectNote.textContent=tr('Файл JSON можно редактировать в текстовом редакторе и открыть здесь.')
@@ -1490,7 +1788,7 @@ function refreshLanguage(){
  inputs.slice(0,6).forEach(i=>$('#unit-'+i.id).textContent=unit)
  $('#name-mass').textContent=tr(building?'Масса здания':'Масса макета')
  $('#unit-mass').textContent=tr(building?'т':'г')
- for(const option of extra.options)if(option.value)option.textContent=tr(kinds[option.value][0])
+ for(const option of extra.options)if(Object.hasOwn(kinds,option.value))option.textContent=tr(kinds[option.value][0])
  setRound(round)
  $('#name-depth').textContent=tr('Ширина')
  if(spec){
@@ -1503,4 +1801,8 @@ function refreshLanguage(){
  draw()
 }
 new ResizeObserver(draw).observe(c);window.onresize=draw;selectMode(true,true)
+if(window.frameElement)window.frameElement.dispatchEvent(new Event('editor-ready'))
+const landscape=new Image()
+landscape.onload=()=>{document.body.style.setProperty('--mountains','url(alpine.jpg)')}
+landscape.src='alpine.jpg'
 </script></html>
