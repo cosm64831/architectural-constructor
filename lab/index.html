@@ -113,10 +113,10 @@ article:has(#draft[aria-pressed=true]) #angle{display:none}
 article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;text-align:right}
 @media(max-width:800px){article:has(#draft[aria-pressed=true]){height:clamp(530px,70svh,650px)}}
 #fileBar{display:flex;gap:8px;align-items:center}
-#savePDF{background:#1755bb;color:white}
-#savePDF:hover{background:#12438f}
-#pdfNote{margin:0 4vw;font-size:14px;color:#234877}
-#pdfNote:not(:empty){padding-bottom:10px}
+#saveProject{background:#1755bb;color:white}
+#saveProject:hover{background:#12438f}
+#projectNote{margin:0 4vw;font-size:14px;color:#234877}
+#projectNote:not(:empty){padding-bottom:10px}
 @media(max-width:980px){header{flex-wrap:wrap}#fileBar{order:3;flex:1 0 100%}#fileBar button{flex:1}}
 #dial{position:absolute;top:58px;left:4%;color:#60f4e3;background:#102743dc;border:1px solid #47788d;padding:6px;border-radius:12px;touch-action:none;user-select:none;cursor:crosshair;font-size:12px}
 #dial svg{width:64px;height:64px;margin:2px auto}
@@ -170,7 +170,7 @@ header{position:sticky;top:0;z-index:5;background:white}
  html,body{overflow:hidden;overscroll-behavior:none}
  body{display:flex;flex-direction:column;height:100vh;height:100dvh}
  header{flex:none}
- #pdfNote:not(:empty){position:absolute;bottom:12px;left:12px;max-width:45vw;z-index:6;background:white;padding:10px 14px;border-radius:8px;margin:0;pointer-events:none}
+ #projectNote:not(:empty){position:absolute;bottom:12px;left:12px;max-width:45vw;z-index:6;background:white;padding:10px 14px;border-radius:8px;margin:0;pointer-events:none}
  main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
  main article{position:relative;height:auto;min-height:0}
  aside{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-anchor:none}
@@ -181,7 +181,7 @@ header{position:sticky;top:0;z-index:5;background:white}
  #diagramPanel{top:46px;gap:6px}
 }
 </style>
-<header><h1>Архитектурный конструктор</h1><div id="fileBar"><button id="savePDF">Сохранить PDF</button><button id="openPDF">Загрузить PDF</button><input id="pdfFile" hidden type="file" accept=".pdf,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header><p id="pdfNote" role="status"></p>
+<header><h1>Архитектурный конструктор</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header><p id="projectNote" role="status"></p>
 <main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб"></canvas><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="#548198"/><path d="M32 3v6m0 46v6M3 32h6" stroke="#a3c6ec"/><path stroke="#ffd174" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 <button id="draft" aria-pressed="false" title="Показать или скрыть силы, углы и размеры"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V2m18 7V2M3 5h18M6 3 3 5l3 2m12-4 3 2-3 2M3 12h18v9H3zM8 12v5m4-5v3m4-3v5"/></svg>Чертёж</button>
@@ -449,7 +449,6 @@ function showCalculation(arm,height,limit){
  $('#angleResult').textContent='≈ '+fmt(limit)+'°'
  $('#equation').setAttribute('aria-label','Критический угол без ветра равен арктангенсу отношения '+a+' к '+h+', примерно '+fmt(limit)+' градуса')
 }
-let renderReport
 function fraction(a,b,c,d){return (a*b+a*d+b*c+3*c*d)/(4*a*b+2*a*d+2*b*c+4*c*d)}
 function shiftLimit(a,b,c,d,real){return Math.min(presets[+real].max[5],(Math.ceil(50*a/fraction(a,b,c,d))-1)/100)}
 function draw(){
@@ -562,73 +561,6 @@ let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w
 g.clearRect(0,0,w,h)
 if(!drafting||tipped)draftLayout=null
 scene(g,w,h,progress,drafting,tipped,zoom.value/100)
-renderReport=()=>{
- const page=document.createElement('canvas')
- page.width=2000;page.height=2828
- const ctx=page.getContext('2d')
- ctx.scale(2,2)
- const navy='#102743',muted='#49617b',teal='#086964'
- function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
- function text(str,x,y,size=20,color=navy,bold=500,right=false,max=890){
-  ctx.fillStyle=color;ctx.textAlign=right?'right':'left';ctx.textBaseline='alphabetic'
-  ctx.font=bold+' '+size+'px system-ui, sans-serif';ctx.fillText(str,x,y,max)
- }
- const num=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:3})
- const size=n=>num(n)+' '+unit
- const base=(a,b)=>round?'Ø '+size(a):num(a)+' × '+size(b)
- rect(0,0,1000,1414,'white')
- text('АРХИТЕКТУРНЫЙ КОНСТРУКТОР',50,50,17,teal,700)
- text(new Date().toLocaleDateString('ru-RU'),950,50,17,muted,500,true)
- text($('#model').textContent,50,104,38,navy,700,false,690)
- text(building?'Здание  /  м, т':'Макет  /  см, г',950,102,21,muted,600,true)
- ctx.save();ctx.translate(50,130)
- rect(0,0,900,520,navy)
- for(let i=0;i<900;i+=32)rect(i,0,1,520,'#1b3855')
- for(let i=0;i<520;i+=32)rect(0,i,900,1,'#1b3855')
- ctx.save();ctx.translate(30,0);ctx.scale(1.3,1.3)
- scene(ctx,646,400,0,true,false,1)
- ctx.restore()
- symbols.forEach(([key,value],i)=>{
-  text(key,700,86+i*33,16,i<5?'#ffd174':'#60f4e3',700)
-  text(value,873,86+i*33,16,'#e1f3ff',500,true,132)
- })
- text('●  Центр масс',24,35,16,'#ffd174')
- text('Вид до опрокидывания',875,35,16,'#d7eaff',500,true)
- ctx.restore()
- text('Ракурс     Y '+num(+axes[0].value)+'°      X '+num(+axes[1].value)+'°      Z '+num(+axes[2].value)+'°',50,683,18,muted)
- text('Масштаб на экране   '+zoom.value+' %',950,683,18,muted,500,true)
- function column(x,title,rows){
-  text(title,x,748,26,navy,700)
-  rows.forEach(([label,value],i)=>{
-   const y=796+i*47
-   rect(x,y-31,425,1,'#d8e3ee')
-   text(label,x,y,18,muted,500,false,218)
-   text(value,x+425,y,19,navy,600,true,202)
-  })
- }
- column(50,'Геометрия',[
-  ['Высота',size(H)],['Низ'+(round?' · диаметр':' · длина × ширина'),base(A,B)],
-  ['Верх'+(round?' · диаметр':' · длина × ширина'),C||D?base(C,D):'Вершина'],
-  ['Сдвиг верха',size(S)],['Центр масс · высота',size(z)],['Масса',num(mass)+(building?' т':' г')]
- ])
- column(525,'Наклон и ветер',[
-  ['Наклон площадки',fmt(T)+'°'],['Скорость ветра',fmt(speed)+' м/с'],['Сила ветра',forceText(force)],
-  ['Площадь силуэта',num(area/(metres**2))+' '+unit+'²'],['Высота приложения',size(pressureHeight)],['Предел без ветра',fmt(calm)+'°']
- ])
- rect(50,1070,900,161,'#e6f4f3')
- text('Пороги опрокидывания',72,1108,24,teal,700)
- ;[['Угол при '+fmt(speed)+' м/с',fmt(limit)+'°'],['Скорость при '+fmt(T)+'°',fmt(criticalSpeed)+' м/с'],['Сила при '+fmt(T)+'°',forceText(maxForce)]].forEach(([label,value],i)=>{
-  text(label,72+290*i,1150,18,teal)
-  text(value,72+290*i,1200,31,navy,700,false,264)
- })
- text(unstable?'Предел достигнут или превышен':'Модель сохраняет равновесие',50,1273,22,unstable?'#ac410e':teal,700)
- text('Учебная модель без фундамента и скольжения. Направление ветра β = '+displayValue($('#direction'))+'° от уклона.',50,1310,18,muted)
- text('Пороги не определяют безопасность реального здания.',50,1336,18,muted)
- rect(50,1356,900,1,'#cedde7')
- text('Чтобы продолжить работу, выбери «Загрузить PDF» в конструкторе и открой этот файл.',50,1387,17,navy)
- return page
-}
-
 function scene(g,w,h,progress,drafting,tipped,zoomFactor){
 function project([x,y,b]){
 let X=x*cos(u)+y*sin(u),Y=y*cos(u)-x*sin(u)
@@ -862,7 +794,7 @@ if(drafting&&!tipped){
  if((C||D)&&(A!==C||B!==D))span(C,D,H,S,true)
  if(S)dimension([0,H,0],[S,H,0],'s '+size(S))
  const halfHeight=Math.ceil(font/2)+2
- // Track labels by symbol across camera frames, independently of the PDF.
+ // Track labels by symbol across camera frames, independently of saved projects.
  const layoutKey=[w,h,round,!!speed,building,labels.map(l=>l.name.split(' ')[0]).join('|')].join(':')
  const previous=live&&draftLayout?.key===layoutKey?draftLayout.positions:null
  const positions=new Map()
@@ -1044,61 +976,60 @@ dial.onpointerdown=e=>{
 }
 dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))steer(e)}
 dial.onclick=e=>{if(!e.detail)setDirection(+$('#direction').value+45)}
-const pdfNote=$('#pdfNote'),upload=$('#pdfFile')
+const projectNote=$('#projectNote'),upload=$('#projectFile')
 let noteTimer
 new MutationObserver(()=>{
  clearTimeout(noteTimer)
- if(pdfNote.textContent)noteTimer=setTimeout(()=>{pdfNote.textContent=''},6000)
-}).observe(pdfNote,{childList:true})
+ if(projectNote.textContent)noteTimer=setTimeout(()=>{projectNote.textContent=''},6000)
+}).observe(projectNote,{childList:true})
 const encoder=new TextEncoder()
 async function checksum(data){
  const bytes=await crypto.subtle.digest('SHA-256',encoder.encode(data))
  return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
 }
-function snapshot(){
- return {version:2,building,round,values:inputs.map(i=>+i.value),angles:angles.map(wrap),zoom:+zoom.value,drafting}
-}
-// One A4 sheet plus an embedded project. Only numeric settings and flags are read on import.
-async function makePDF(sheet,state){
- const json=JSON.stringify(state),hash=await checksum(json)
- const image=await new Promise(resolve=>sheet.toBlob(resolve,'image/jpeg',.96))
- if(!image)throw Error()
- const parts=[],offsets=[0]
- let bytes=0
- function write(data){
-  if(typeof data==='string')data=encoder.encode(data)
-  parts.push(data);bytes+=data.size??data.length
+// Text projects store editable inputs only. Derived results are recomputed by draw().
+function projectData(){
+ const [height,a,b,c,d,shift,tilt,speed,mass,direction]=inputs.map(i=>+i.value)
+ const [y,x,z]=angles.map(wrap)
+ const section=(length,width)=>round?{диаметр:length}:{длина:length,ширина:width}
+ return {
+  формат:'Архитектурный конструктор',версия:3,
+  режим:building?'здание':'макет',
+  единицы:{размеры:building?'м':'см',масса:building?'т':'г'},
+  геометрия:{сечение:round?'круг':'прямоугольник',высота:height,
+   низ:section(a,b),верх:section(c,d),сдвиг_верха:shift},
+  масса:mass,наклон_площадки_град:tilt,
+  ветер:{скорость_м_с:speed,направление_град:direction},
+  вид:{поворот_град:{x,y,z},масштаб_процентов:+zoom.value,чертёж:drafting}
  }
- function object(id,body,stream){
-  offsets[id]=bytes
-  write(id+' 0 obj\n<< '+body+' >>\n')
-  if(stream!==undefined){write('stream\n');write(stream);write('\nendstream\n')}
-  write('endobj\n')
- }
- write('%PDF-1.7\n%âãÏÓ\n')
- object(1,'/Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(tower.json) 6 0 R] >> >>')
- object(2,'/Type /Pages /Kids [3 0 R] /Count 1')
- object(3,'/Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Sheet 5 0 R >> >> /Contents 4 0 R')
- const paint='q 595.28 0 0 841.89 0 0 cm /Sheet Do Q'
- object(4,'/Length '+paint.length,paint)
- object(5,'/Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width '+sheet.width+' /Height '+sheet.height+' /Filter /DCTDecode /Length '+image.size,image)
- object(6,'/Type /Filespec /F (tower.json) /EF << /F 7 0 R >>')
- object(7,'/Type /EmbeddedFile /Subtype /application#2Fjson /TowerSHA256 ('+hash+') /Length '+json.length,json)
- const start=bytes
- write('xref\n0 8\n0000000000 65535 f \n')
- for(const n of offsets.slice(1))write(String(n).padStart(10,'0')+' 00000 n \n')
- write('trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n')
- return new Blob(parts,{type:'application/pdf'})
 }
+function parseProject(text){
+ const p=JSON.parse(text.replace(/^\uFEFF/,''))
+ const g=p.геометрия,view=p.вид,rotation=view.поворот_град
+ const building=p.режим==='здание',round=g.сечение==='круг'
+ if(p.формат!=='Архитектурный конструктор'||p.версия!==3||
+  (!building&&p.режим!=='макет')||(!round&&g.сечение!=='прямоугольник')||
+  p.единицы.размеры!==(building?'м':'см')||p.единицы.масса!==(building?'т':'г'))throw Error()
+ const section=b=>round?[b.диаметр,b.диаметр]:[b.длина,b.ширина]
+ return validateProject({version:3,building,round,
+  values:[g.высота,...section(g.низ),...section(g.верх),g.сдвиг_верха,
+   p.наклон_площадки_град,p.ветер.скорость_м_с,p.масса,p.ветер.направление_град],
+  angles:[rotation.y,rotation.x,rotation.z],zoom:view.масштаб_процентов,drafting:view.чертёж})
+}
+// Import embedded settings from earlier reports without rendering the PDF.
 async function readPDF(file){
  if(file.size>15*1024*1024||await file.slice(0,5).text()!=='%PDF-')throw Error()
  const tail=await file.slice(-8192).text()
  const found=tail.match(/\/TowerSHA256 \(([a-f0-9]{64})\) \/Length (\d+) >>\r?\nstream\r?\n([^\r\n]{1,2048})\r?\nendstream/)
  if(!found||!tail.trimEnd().endsWith('%%EOF')||found[3].length!==+found[2]||await checksum(found[3])!==found[1])throw Error()
  const state=JSON.parse(found[3])
+ if(![1,2].includes(state.version))throw Error()
+ return validateProject(state)
+}
+function validateProject(state){
  const {values,angles,building,round,drafting,zoom}=state
  if(state.version===1&&Array.isArray(values)&&values.length===9)values.push(0)
- if(![1,2].includes(state.version)||![building,round,drafting].every(v=>typeof v==='boolean')||
+ if(![building,round,drafting].every(v=>typeof v==='boolean')||
  !Number.isInteger(zoom)||zoom<25||zoom>300||!Array.isArray(angles)||angles.length!==3||
  !angles.every(v=>Number.isFinite(v)&&Math.abs(v)<=180)||!Array.isArray(values)||values.length!==inputs.length)throw Error()
  const limits=presets[+building].max
@@ -1121,29 +1052,31 @@ function applyProject(state){
  setZoom(state.zoom)
  draw()
 }
-$('#openPDF').onclick=()=>upload.click()
+$('#openProject').onclick=()=>upload.click()
 upload.onchange=async()=>{
  const file=upload.files[0]
  if(!file)return
  upload.value=''
  try{
-  const state=await readPDF(file)
+  const legacy=await file.slice(0,5).text()==='%PDF-'
+  if(!legacy&&file.size>128*1024)throw Error()
+  const state=legacy?await readPDF(file):parseProject(await file.text())
   applyProject(state)
-  pdfNote.textContent='Проект загружен из PDF.'
- }catch{pdfNote.textContent='Выбери исходный PDF, сохранённый в конструкторе. Данные проекта не найдены или повреждены.'}
+  projectNote.textContent=legacy?'Проект из PDF открыт. Теперь его можно сохранить в JSON.':'Проект открыт.'
+ }catch{projectNote.textContent='Не удалось открыть проект. Проверь формат файла, единицы и диапазоны значений.'}
 }
-$('#savePDF').onclick=async()=>{
+$('#saveProject').onclick=()=>{
  try{
   stopCamera();draw()
-  const state=snapshot(), page=renderReport(), name=$('#model').textContent+' — '+displayValue(inputs[0])+' '+unit+'.pdf'
-  const pdf=await makePDF(page,state)
+  const text=JSON.stringify(projectData(),null,2)+'\n'
+  const blob=new Blob([text],{type:'application/json;charset=utf-8'})
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(pdf)
-  a.download='Конструктор — '+name
+  a.href=URL.createObjectURL(blob)
+  a.download=$('#model').textContent.trim()+' — '+displayValue(inputs[0])+' '+unit+'.json'
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-  pdfNote.textContent='Для восстановления модели загрузи этот PDF без перепечатки.'
- }catch{pdfNote.textContent='Не удалось создать PDF. Попробуй сохранить ещё раз.'}
+  projectNote.textContent='Файл JSON можно редактировать в текстовом редакторе и открыть здесь.'
+ }catch{projectNote.textContent='Не удалось сохранить проект. Попробуй ещё раз.'}
 }
 
 new ResizeObserver(draw).observe(c);window.onresize=draw;selectMode(true,true)
