@@ -4,7 +4,7 @@
 <link rel="manifest" href="./manifest.webmanifest?v=19">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=19">
 <link rel="icon" href="./icon-192.png?v=19">
-<meta name="theme-color" content="#333944">
+<meta name="theme-color" content="#101c22">
 <meta name="apple-mobile-web-app-title" content="Architectural designer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,15 +16,20 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 <link rel="stylesheet" href="intro.css?v=22">
 
 <style>
-html{overflow-x:clip}
+html{overflow-x:clip;color-scheme:dark;background-color:#090e14}
 html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 @media (pointer:coarse),(max-width:760px){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  #pages{overscroll-behavior:none}
  body #workspace,body #pages{height:var(--app-height,100dvh);bottom:auto}
- html.editing{
-  background:linear-gradient(#06121ca6,#08131570 30%,#041012bf 75%),url("lab/alpine.jpg") 25% center/cover no-repeat;
-  background-size:cover;
+ html.editing,html.editing body{background-color:#071510}
+ html.standalone,html.standalone body{
+  position:relative;height:var(--app-height,100vh);min-height:100vh;
+  background-color:#090e14
+ }
+ html.standalone.editing,html.standalone.editing body{background-color:#071510}
+ html.standalone body :is(#workspace,#pages){
+  position:absolute;top:0;height:100%;min-height:100vh
  }
 }
 #theory{
@@ -283,14 +288,15 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=22'
+workspace.src=launch.href+'?v=23'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){
  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches
  const gap=screen.height-innerHeight
  const full=standalone&&Math.abs(screen.width-innerWidth)<2&&gap>=0&&gap<=100
- root.style.setProperty('--app-height',full?screen.height+'px':'100dvh')
+ root.classList.toggle('standalone',standalone)
+ root.style.setProperty('--app-height',full?screen.height+'px':standalone?'100vh':'100dvh')
 }
 fitApp()
 function syncInsets(){
