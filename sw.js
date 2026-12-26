@@ -1,7 +1,7 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '2'
+const version = prefix + '3'
 const root = self.registration.scope
-const assets = ['./','lab/','tower.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
+const assets = ['./','lab/','tower.js','locale.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 self.addEventListener('install', event => event.waitUntil(
   caches.open(version).then(cache => cache.addAll(assets.map(asset => new Request(new URL(asset, root), {cache: 'reload'})))).then(() => self.skipWaiting())
 ))

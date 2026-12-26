@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Архитектурный конструктор</title>
+<title>Architectural designer</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <link rel="icon" href="./icon-192.png">
 <meta name="theme-color" content="#091d34">
-<meta name="apple-mobile-web-app-title" content="Архитектурный конструктор">
+<meta name="apple-mobile-web-app-title" content="Architectural designer">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error)
@@ -61,10 +61,17 @@ footer>span,nav span{display:none}nav{width:100%;justify-content:space-between;f
  #intro figure{grid-row:2}
  #intro .cta{margin-top:0}
 }
+
+#language{display:flex;flex:none;border:1px solid #7791aa;border-radius:8px;padding:2px;gap:2px}
+#language button{border:none;cursor:pointer;color:inherit;background:transparent;padding:0 10px;min-height:36px;font:600 13px system-ui;border-radius:5px}
+#language button[aria-pressed=true]{background:#ffbf58;color:#091d34}
+#language button:focus-visible{outline:3px solid #ee9628;outline-offset:2px}
+#language{position:absolute;top:16px;right:6%}h1{font-size:min(6.1vw,102px)}@media(max-width:760px){h1{font-size:min(12.5vw,86px)}#language{top:10px}}
 </style>
 
+<div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div>
 <main id="intro">
-<section><h1>Архитектурный<br>конструктор</h1>
+<section><h1>Architectural<br>designer</h1>
 <a class="cta" href="#theory">Продолжить <span>⟶</span></a></section>
 <figure><svg id="tower" viewBox="0 0 560 600" role="img" aria-label="Архитектурный чертёж сужающейся спиральной башни"></svg></figure>
 </main>
@@ -84,7 +91,9 @@ footer>span,nav span{display:none}nav{width:100%;justify-content:space-between;f
 <figcaption><span role="status" id="result"></span><button hidden id="restore" type="button">Вернуть башню</button></figcaption></figure>
 </main>
 <footer></footer>
+<script src="locale.js"></script>
 <script>
+function refreshLanguage(){result.textContent=tr(result.dataset.message)}
 const $=s=>document.querySelector(s)
 function page(){
  const theory=location.hash==='#theory'
@@ -115,11 +124,11 @@ function update(){
  $('#deg').value=angle+'°'
  pose(angle,0)
  if(angle*radians<=critical){
-   result.textContent='Отвес внутри основания. Башня устойчива.'
+   result.textContent=tr(result.dataset.message='Отвес внутри основания. Башня устойчива.')
    return
  }
  tilt.disabled=true
- result.textContent='Отвес за краем. Башня падает.'
+ result.textContent=tr(result.dataset.message='Отвес за краем. Башня падает.')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let start
  function fall(now){
@@ -127,7 +136,7 @@ function update(){
    const progress=reduced?1:Math.min(1,(now-start)/1050)
    pose(angle,Math.PI/2*progress*progress*progress)
    if(progress<1)return requestAnimationFrame(fall)
-   result.textContent='Башня упала.'
+   result.textContent=tr(result.dataset.message='Башня упала.')
    restore.hidden=false
    if(document.activeElement===document.body && location.hash==='#theory')restore.focus({preventScroll:true})
  }
@@ -137,7 +146,7 @@ restore.onclick=()=>{
  const initial=Number(tilt.value)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  restore.hidden=true
- result.textContent='Башня поднимается.'
+ result.textContent=tr(result.dataset.message='Башня поднимается.')
  let start
  function rise(now){
    start??=now

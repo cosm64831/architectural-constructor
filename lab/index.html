@@ -1,9 +1,9 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Архитектурный конструктор</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Architectural designer</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png">
 <link rel="icon" href="../icon-192.png">
 <meta name="theme-color" content="#091d34">
-<meta name="apple-mobile-web-app-title" content="Архитектурный конструктор">
+<meta name="apple-mobile-web-app-title" content="Architectural designer">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(console.error)
@@ -205,8 +205,14 @@ canvas.movingCenter{cursor:grabbing}
 #partsNote{color:#a44015}
 aside.custom #prism,aside.custom .bases fieldset+fieldset,aside.assembly #dimensions,aside.assembly #mass,aside.assembly .measure:has(#value-mass),aside.dome #h,aside.dome .measure:has(#value-h){display:none}
 aside.custom .bases{grid-template-columns:1fr}
+
+#language{display:flex;flex:none;border:1px solid #b4c6dc;border-radius:8px;padding:2px;gap:2px}
+#language button{border:none;cursor:pointer;color:inherit;background:transparent;padding:0 10px;min-height:36px;font:600 13px system-ui;border-radius:5px}
+#language button[aria-pressed=true]{background:#144fa8;color:white}
+#language button:focus-visible{outline:3px solid #ee9628;outline-offset:2px}
+@media(max-width:520px){header h1{max-width:42vw;font-size:clamp(16px,4.7vw,21px)}#language button{padding:0 7px}header{gap:4px;padding:9px 3vw}header a{font-size:12px!important}}
 </style>
-<header><h1>Архитектурный конструктор</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header><p id="projectNote" role="status"></p>
+<header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
 <main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="#548198"/><path d="M32 3v6m0 46v6M3 32h6" stroke="#a3c6ec"/><path stroke="#ffd174" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 <button id="moveCenter" aria-pressed="false" title="Перетащи фигуру. Можно также удерживать Ctrl.">Сдвиг</button>
@@ -268,6 +274,7 @@ aside.custom .bases{grid-template-columns:1fr}
 </dl>
 </div>
 </aside></main>
+<script src="../locale.js"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),buttons=[...document.querySelectorAll('aside>nav:first-child button')],{sin,cos,atan,PI}=Math
 buttons.forEach((b,i)=>{
@@ -280,7 +287,7 @@ let x=[4,12,20][i]
 b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 40 40"><path d="M4 31 L20 38 36 31 20 25Z M4 31 L'+x+' 7 20 2 '+(40-x)+' 7 36 31 M'+x+' 7 20 13 '+(40-x)+' 7 M20 13V38"/></svg>')})
 const axisFields=[...document.querySelectorAll('#view input[type=text]')]
 const axes=[...document.querySelectorAll('#view input[type=range]')],rad=PI/180
-let building=true, unit='м'
+let building=true, unit=tr('м')
 const presets=[
  {values:inputs.map(i=>i.defaultValue),max:[60,40,40,40,40,40,89,60,5000,360]},
  {values:[100,20,24,20,24,0,0,25,10000,0],max:[1000,300,300,300,300,300,89,200,1000000,360]}
@@ -298,7 +305,7 @@ const kinds={
  stack:['Составная фигура']
 }
 const extra=$('#extra'),options=$('#shapeOptions')
-for(const [id,[name]] of Object.entries(kinds))extra.add(new Option(name,id))
+for(const [id,[name]] of Object.entries(kinds))extra.add(new Option(tr(name),id))
 let spec=null,meshKey='',cachedMesh
 const isCircular=id=>['triangle','polygon','hyper','tube','dome'].includes(id)
 function checkSpec(obj,real){
@@ -333,27 +340,27 @@ function editParts(active=0){
  list.forEach((p,i)=>{
   const div=document.createElement('details')
   div.open=i===active
-  div.innerHTML='<summary>Секция '+(i+1)+' · '+p.тип+'</summary><select aria-label="Тип секции '+(i+1)+'">'+['блок','цилиндр','пирамида','конус'].map(t=>'<option>'+t+'</option>').join('')+'</select>'
+  div.innerHTML=tr('<summary>Секция ')+(i+1)+' · '+tr(p.тип)+tr('</summary><select aria-label="Тип секции ')+(i+1)+'">'+['блок','цилиндр','пирамида','конус'].map(t=>'<option value="'+t+'">'+tr(t)+'</option>').join('')+'</select>'
   const type=div.querySelector('select')
   type.value=p.тип
   const circular=['цилиндр','конус'].includes(p.тип)
   type.onchange=()=>{p.тип=type.value;editParts(i);update()}
-  for(const [key,title] of Object.entries({длина:circular?'Диаметр':'Длина',ширина:'Ширина',высота:'Высота',x:'Сдвиг X',z:'Сдвиг Z',масса:'Масса'})){
+  for(const [key,title] of Object.entries({длина:circular?tr('Диаметр'):tr('Длина'),ширина:tr('Ширина'),высота:tr('Высота'),x:tr('Сдвиг X'),z:tr('Сдвиг Z'),масса:tr('Масса')})){
    if((key==='ширина'&&circular)||(!i&&['x','z'].includes(key)))continue
    const l=document.createElement('label')
-   l.textContent=title+' ('+(key==='масса'?(building?'т':'г'):unit)+')'
+   l.textContent=title+' ('+(key==='масса'?(building?tr('т'):tr('г')):unit)+')'
    const input=document.createElement('input')
    input.type='number';input.step=key==='масса'?1:.01;input.value=+p[key].toFixed(2)
    input.onchange=()=>{
     const old=p[key];p[key]=input.valueAsNumber
-    try{checkSpec(spec,building)}catch{p[key]=old;input.value=old;$('#partsNote').textContent='Проверь размеры и массу. Общая высота до '+presets[+building].max[0]+' '+unit+', масса до '+presets[+building].max[8]+(building?' т':' г')+'.';return}
+    try{checkSpec(spec,building)}catch{p[key]=old;input.value=old;$('#partsNote').textContent=tr('Проверь размеры и массу. Общая высота до ')+presets[+building].max[0]+' '+unit+tr(', масса до ')+presets[+building].max[8]+(building?tr(' т'):tr(' г'))+'.';return}
     $('#partsNote').textContent='';update()
    }
    l.append(input);div.append(l)
   }
   if(i){
-   const remove=document.createElement('button');remove.textContent='Удалить секцию'
-   remove.onclick=()=>{const copy=list.slice();copy.splice(i,1);try{checkSpec({kind:'stack',parts:copy},building)}catch{$('#partsNote').textContent='Слишком малая суммарная высота или масса.';return}
+   const remove=document.createElement('button');remove.textContent=tr('Удалить секцию')
+   remove.onclick=()=>{const copy=list.slice();copy.splice(i,1);try{checkSpec({kind:'stack',parts:copy},building)}catch{$('#partsNote').textContent=tr('Слишком малая суммарная высота или масса.');return}
     spec.parts=copy;editParts();update()}
    div.append(remove)
   }
@@ -368,7 +375,7 @@ function setSpec(obj){
  for(const [cls,on] of [['custom',!!spec],['assembly',kind==='stack'],['dome',kind==='dome']])aside.classList.toggle(cls,on)
  $('#shapeMethod').hidden=!spec
  options.hidden=!spec;options.replaceChildren()
- $('#name-depth').textContent='Ширина'
+ $('#name-depth').textContent=tr('Ширина')
  $('#a').min=kind==='dome'?8:4
  $('#a').step=kind==='dome'?0.02:0.01
  if(!spec)return
@@ -376,29 +383,29 @@ function setSpec(obj){
  inputs[5].value=0
  if(kind==='dome'&&+inputs[1].value<8)inputs[1].value=8
  const [,label,min,max]=kinds[kind]
- if(kind==='triangle'||kind==='polygon')$('#name-a').textContent='Диаметр описанной окружности'
- if(kind==='arch')$('#name-depth').textContent='Глубина'
+ if(kind==='triangle'||kind==='polygon')$('#name-a').textContent=tr('Диаметр описанной окружности')
+ if(kind==='arch')$('#name-depth').textContent=tr('Глубина')
  if(label){
-  options.innerHTML='<label>'+label+'<input id="customNumber" type="number" step="1" min="'+min+'" max="'+max+'"></label><input id="customRange" aria-label="'+label+'" type="range" min="'+min+'" max="'+max+'">'
+  options.innerHTML='<label>'+tr(label)+'<input id="customNumber" type="number" step="1" min="'+min+'" max="'+max+'"></label><input id="customRange" aria-label="'+tr(label)+'" type="range" min="'+min+'" max="'+max+'">'
   const n=$('#customNumber'),slider=$('#customRange')
   n.value=slider.value=spec.value
   slider.oninput=()=>{spec.value=+slider.value;n.value=spec.value;update()}
   n.onchange=()=>{if(n.value&&n.checkValidity()){slider.value=n.value;slider.oninput()}else n.value=spec.value}
  }
  if(kind==='stack'){
-  options.innerHTML='<p>Секции снизу вверх. Смещения отсчитываются от центра основания. Масса и высота складываются.</p><strong id="stackTotal"></strong><div id="parts"></div><button id="addPart">+ Добавить секцию</button><p id="partsNote" role="status"></p>'
+  options.innerHTML=tr('<p>Секции снизу вверх. Смещения отсчитываются от центра основания. Масса и высота складываются.</p><strong id="stackTotal"></strong><div id="parts"></div><button id="addPart">+ Добавить секцию</button><p id="partsNote" role="status"></p>')
   editParts()
   $('#addPart').onclick=()=>{
    const p={...spec.parts.at(-1),тип:'блок'}
    if(spec.parts.length>=24)return
    const parts=[...spec.parts,p]
-   try{checkSpec({kind,parts},building)}catch{$('#partsNote').textContent='Достигнут предел высоты, массы или числа секций.';return}
+   try{checkSpec({kind,parts},building)}catch{$('#partsNote').textContent=tr('Достигнут предел высоты, массы или числа секций.');return}
    spec.parts=parts;editParts(parts.length-1);update()
   }
  }
- if(kind==='dome')options.textContent='Высота равна половине диаметра. Минимальный диаметр — 8 '+unit+'.'
- if(kind==='triangle')options.textContent='Правильный треугольник. Размер задаётся диаметром описанной окружности.'
- if(kind==='ellipse')options.textContent='Длина и ширина задают две оси эллипса.'
+ if(kind==='dome')options.textContent=tr('Высота равна половине диаметра. Минимальный диаметр — 8 ')+unit+'.'
+ if(kind==='triangle')options.textContent=tr('Правильный треугольник. Размер задаётся диаметром описанной окружности.')
+ if(kind==='ellipse')options.textContent=tr('Длина и ширина задают две оси эллипса.')
 }
 extra.onchange=()=>{
  const id=extra.value
@@ -550,13 +557,13 @@ function selectMode(real,reset=false,importing=false){
  building=real
  $('#a').min=4;$('#a').step=.01
  const preset=presets[+real], state=reset?preset:savedModes[+real]||preset
- unit=real?'м':'см'
+ unit=real?tr('м'):tr('см')
  cancelAnimationFrame(frame);phase='ready';progress=0;lock(false)
  note.textContent=''
  $('#real').setAttribute('aria-pressed',real)
  $('#small').setAttribute('aria-pressed',!real)
- $('#name-mass').textContent=real?'Масса здания':'Масса макета'
- $('#unit-mass').textContent=real?'т':'г'
+ $('#name-mass').textContent=real?tr('Масса здания'):tr('Масса макета')
+ $('#unit-mass').textContent=real?tr('т'):tr('г')
  $('#formulaUnit').textContent=unit
  inputs.forEach((i,j)=>{
   if(j<6)$('#unit-'+i.id).textContent=unit
@@ -576,21 +583,21 @@ let round=false
 function setRound(value){
  round=value
  $('aside').classList.toggle('round',round)
- for(const id of ['a','upperA'])$('#name-'+id).textContent=round?'Диаметр ':'Длина '
- $('#name-shift').textContent=round?'Сдвиг верха ':'Сдвиг верха по длине '
+ for(const id of ['a','upperA'])$('#name-'+id).textContent=round?tr('Диаметр '):tr('Длина ')
+ $('#name-shift').textContent=round?tr('Сдвиг верха '):tr('Сдвиг верха по длине ')
 }
 let unstable=false,edge=[1,0]
 let shape=0,limit,frame,phase='ready',progress=0
 const back=$('#back'), tilt=$('#t'), go=$('#go')
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
 const fields=inputs.map(i=>$('#value-'+i.id))
-const displayValue=i=>String(i.value).replace('.',',')
+const displayValue=i=>String(i.value).replace('.',english?'.':',')
 const note=$('#entryNote')
 function syncFields(){
  fields.forEach((field,j)=>{
   const range=inputs[j]
   if(document.activeElement!==field)field.value=displayValue(range)
-  field.title='От '+String(range.min).replace('.',',')+' до '+String(range.max).replace('.',',')
+  field.title=tr('От ')+String(range.min).replace('.',english?'.':',')+tr(' до ')+String(range.max).replace('.',english?'.':',')
  })
 }
 function bindMeasure(field,range){
@@ -605,7 +612,7 @@ function bindMeasure(field,range){
   const value=Number(text)
   if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)||value<+range.min||value>+range.max){
    field.value=displayValue(range)
-   note.textContent='Значение не изменено. '+$('#name-'+range.id).textContent.trim()+' — '+field.title.toLowerCase()+' '+$('#unit-'+range.id).textContent+'.'
+   note.textContent=tr('Значение не изменено. ')+$('#name-'+range.id).textContent.trim()+' — '+field.title.toLowerCase()+' '+$('#unit-'+range.id).textContent+'.'
    return
   }
   note.textContent=''
@@ -677,7 +684,7 @@ $('#moveCenter').onclick=()=>{stopCamera();chooseCenter(!picking)}
 $('#resetCenter').onclick=()=>{stopCamera();chooseCenter(false);orbit=null;draftLayout=null;draw()}
 function cameraHint(active){
  c.classList.toggle('following',active)
- $('#hint').textContent=picking?'Перетащи фигуру':active?'Esc — стоп · Колесо — масштаб':matchMedia('(pointer: coarse)').matches?'Веди пальцем для поворота':'Клик — вращать · Shift — ось Z'
+ $('#hint').textContent=picking?tr('Перетащи фигуру'):active?tr('Esc — стоп · Колесо — масштаб'):matchMedia('(pointer: coarse)').matches?tr('Веди пальцем для поворота'):tr('Клик — вращать · Shift — ось Z')
 }
 cameraHint(false)
 function stopCamera(){
@@ -728,7 +735,7 @@ axisFields.forEach((field,i)=>{
   const text=field.value.trim().replace('−','-').replace(',','.').replace(/°$/,'').trim()
   const value=Number(text)
   if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)||Math.abs(value)>180){
-   $('#hint').textContent='Допустимый угол от −180° до 180°'
+   $('#hint').textContent=tr('Допустимый угол от −180° до 180°')
   }else if(value!==+axis.value){
    axis.value=String(value)
    axis.oninput()
@@ -738,8 +745,9 @@ axisFields.forEach((field,i)=>{
 })
 axes.forEach((a,i)=>a.oninput=()=>{stopCamera();angles[i]=target[i]=+a.value;draw()})
 $('#swap').onclick=()=>{for(let [a,b] of [[inputs[1],inputs[2]],[inputs[3],inputs[4]]]){[a.value,b.value]=[b.value,a.value]}update()}
-const fmt=n=>n.toFixed(1).replace('.',',')
-const cmNumber=new Intl.NumberFormat('ru-RU',{maximumSignificantDigits:5})
+const fmt=n=>n.toFixed(1).replace('.',english?'.':',')
+const makeNumberFormat=()=>new Intl.NumberFormat(english?'en-US':'ru-RU',{maximumSignificantDigits:5,useGrouping:false})
+let cmNumber=makeNumberFormat()
 let lastArm,lastHeight,lastLegend
 let draftLayout=null
 function showCalculation(arm,height,limit){
@@ -750,7 +758,7 @@ function showCalculation(arm,height,limit){
  $('#massHeight').textContent=h
  $('#relation').textContent=Math.abs(+a.replace(',','.')-arm)+Math.abs(+h.replace(',','.')-height)<1e-10?'=':'≈'
  $('#angleResult').textContent='≈ '+fmt(limit)+'°'
- $('#equation').setAttribute('aria-label','Критический угол без ветра равен арктангенсу отношения '+a+' к '+h+', примерно '+fmt(limit)+' градуса')
+ $('#equation').setAttribute('aria-label',tr('Критический угол без ветра равен арктангенсу отношения ')+a+tr(' к ')+h+tr(', примерно ')+fmt(limit)+tr(' градуса'))
 }
 function fraction(a,b,c,d){return (a*b+a*d+b*c+3*c*d)/(4*a*b+2*a*d+2*b*c+4*c*d)}
 function shiftLimit(a,b,c,d,real){return Math.min(presets[+real].max[5],(Math.ceil(50*a/fraction(a,b,c,d))-1)/100)}
@@ -771,7 +779,7 @@ if(spec){
   A=p.длина;B=['цилиндр','конус'].includes(p.тип)?A:p.ширина
   H=+spec.parts.reduce((n,p)=>n+p.высота,0).toFixed(2)
   mass=spec.parts.reduce((n,p)=>n+p.масса,0)
-  const totalText='Итого: '+H.toLocaleString('ru-RU')+' '+unit+' · '+mass.toLocaleString('ru-RU')+(building?' т':' г')
+  const totalText=tr('Итого: ')+H.toLocaleString(english?'en-US':'ru-RU')+' '+unit+' · '+mass.toLocaleString(english?'en-US':'ru-RU')+(building?tr(' т'):tr(' г'))
   if($('#stackTotal').textContent!==totalText)$('#stackTotal').textContent=totalText
  }
  if(spec.kind==='dome'){A=Math.max(8,Math.round(A*50)/50);H=A/2}
@@ -853,52 +861,52 @@ else{
 $('#windNeedle').style.transform='rotate('+direction+'deg)'
 if(document.activeElement!==$('#bearing'))$('#bearing').value=displayValue($('#direction'))
 $('#dial').disabled=phase!=='ready'
-$('#windSummary').textContent=speed?displayValue($('#speed'))+' м/с · '+displayValue($('#direction'))+'°':'Штиль'
+$('#windSummary').textContent=speed?displayValue($('#speed'))+tr(' м/с · ')+displayValue($('#direction'))+'°':tr('Штиль')
 const forceText=n=>{
  const value=building?n/1000:n
- return (value>0&&value<.005?'< 0,005':value.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}))+(building?' кН':' Н')
+ return (value>0&&value<.005?tr('< 0,005'):value.toLocaleString(english?'en-US':'ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}))+(building?tr(' кН'):tr(' Н'))
 }
 $('#force').textContent=forceText(force)
 $('#maxForce').textContent=forceText(maxForce)
 $('#maxAngle').textContent=fmt(limit)+'°'
-$('#threshold').textContent=fmt(criticalSpeed)+' м/с'
-$('#windEffect').textContent='Порог рассчитан для наклона '+fmt(T)+'° и массы '+mass.toLocaleString('ru-RU')+(building?' т':' г')+'. Без ветра предельный угол — '+fmt(calm)+'°.'
+$('#threshold').textContent=fmt(criticalSpeed)+tr(' м/с')
+$('#windEffect').textContent=tr('Порог рассчитан для наклона ')+fmt(T)+tr('° и массы ')+mass.toLocaleString(english?'en-US':'ru-RU')+(building?tr(' т'):tr(' г'))+tr('. Без ветра предельный угол — ')+fmt(calm)+'°.'
 const lengthText=n=>cmNumber.format(n)+' '+unit
 const symbols=[
- ['α',fmt(T)+'°'],['αкр',fmt(limit)+'°'],['α₀',fmt(calm)+'°'],['d',lengthText(arm)],['hц',lengthText(z)],
- ['β',displayValue($('#direction'))+'°'],['v',displayValue($('#speed'))+' м/с'],['F',forceText(force)],
- ['ρ','1,225 кг/м³'],['Cd','1'],['A',cmNumber.format(area)+' м²'],['hв',lengthText(pressureHeight)]
+ ['α',fmt(T)+'°'],[tr('αкр'),fmt(limit)+'°'],['α₀',fmt(calm)+'°'],['d',lengthText(arm)],[tr('hц'),lengthText(z)],
+ ['β',displayValue($('#direction'))+'°'],['v',displayValue($('#speed'))+tr(' м/с')],['F',forceText(force)],
+ ['ρ',tr('1,225 кг/м³')],['Cd','1'],['A',cmNumber.format(area)+tr(' м²')],[tr('hв'),lengthText(pressureHeight)]
 ]
-const visibleSymbols=symbols.filter(([symbol])=>speed>0 ? symbol!=='Cd' : ['α','αкр','d','hц'].includes(symbol))
+const visibleSymbols=symbols.filter(([symbol])=>speed>0 ? symbol!=='Cd' : ['α',tr('αкр'),'d',tr('hц')].includes(symbol))
 const legendKey=visibleSymbols.map(pair=>pair[1]).join('|')
 if(legendKey!==lastLegend){
  lastLegend=legendKey
  $('#compass').hidden=speed===0
  $('#legend').innerHTML=visibleSymbols.map(([symbol,value])=>'<span><i>'+symbol+'</i><small>'+value.replace('<','&lt;')+'</small></span>').join('')
- $('#effect').textContent=speed?'Сила '+forceText(force)+' действует на высоте '+lengthText(pressureHeight)+'. При этом ветре αкр ≈ '+fmt(limit)+'°.':'При штиле сила ветра равна нулю, поэтому αкр = α₀.'
+ $('#effect').textContent=speed?tr('Сила ')+forceText(force)+tr(' действует на высоте ')+lengthText(pressureHeight)+tr('. При этом ветре αкр ≈ ')+fmt(limit)+'°.':tr('При штиле сила ветра равна нулю, поэтому αкр = α₀.')
 }
 showCalculation(arm,z,calm)
 shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
 if(round)shape=A===C?3:C===0?5:4
 if(mesh)shape=-1
-$('#model').textContent=mesh?kinds[spec.kind][0]:round?((S?'Наклонный ':'')+(shape===3?'цилиндр':shape===5?'конус':C>A?'расширяющийся усечённый конус':'усечённый конус')).replace(/^./,ch=>ch.toUpperCase()):shape===0?(S?'Наклонная призма':'Прямая призма'):shape===2?'Пирамида':shape===1?(C>A?'Расширяющаяся усечённая пирамида':'Усечённая пирамида'):(!C||!D?'Клин':'Призматоид')
+$('#model').textContent=mesh?tr(kinds[spec.kind][0]):round?((S?tr('Наклонный '):'')+(shape===3?tr('цилиндр'):shape===5?tr('конус'):C>A?tr('расширяющийся усечённый конус'):tr('усечённый конус'))).replace(/^./,ch=>ch.toUpperCase()):shape===0?(S?tr('Наклонная призма'):tr('Прямая призма')):shape===2?tr('Пирамида'):shape===1?(C>A?tr('Расширяющаяся усечённая пирамида'):tr('Усечённая пирамида')):(!C||!D?tr('Клин'):tr('Призматоид'))
 syncFields()
-const heightLabel='Высота '+displayValue(inputs[0])+' '+unit
+const heightLabel=tr('Высота ')+displayValue(inputs[0])+' '+unit
 if($('#heightSummary').textContent!==heightLabel)$('#heightSummary').textContent=heightLabel
 buttons.forEach((b,j)=>(b.setAttribute("aria-pressed",shape===j),b.classList.toggle("active",shape===j)))
-$('#angle').textContent='Наклон '+fmt(T)+'°'
+$('#angle').textContent=tr('Наклон ')+fmt(T)+'°'
 $('#scale i').style.width=T/89*100+'%'
 $('#scale em').style.left=limit/89*100+'%'
 const down=phase==='down', falling=phase==='falling', returning=phase==='returning', tipped=down||falling||returning
 back.hidden=!down
-back.textContent='Вернуть '+(mesh?'фигуру':round?(shape===3?'цилиндр':'конус'):shape===0?'призму':shape>0?'пирамиду':'фигуру')
-go.textContent=returning?'Возврат…':down?back.textContent:falling?'Падение…':'Найти предел'
+back.textContent=tr('Вернуть ')+(mesh?tr('фигуру'):round?(shape===3?tr('цилиндр'):tr('конус')):shape===0?tr('призму'):shape>0?tr('пирамиду'):tr('фигуру'))
+go.textContent=returning?tr('Возврат…'):down?back.textContent:falling?tr('Падение…'):tr('Найти предел')
 go.disabled=falling||returning||(!down&&limit>89)
-if(!tipped&&limit>89)go.textContent='Предел выше 89°'
+if(!tipped&&limit>89)go.textContent=tr('Предел выше 89°')
 let near=Math.abs(T-limit)<.05
-$('#state').textContent=returning?'Фигура поднимается':down?'Фигура упала':falling?'Потеря устойчивости':near?'На границе устойчивости':unstable?'Потеря устойчивости':building?'Модель сохраняет равновесие':'Башня устойчива'
+$('#state').textContent=returning?tr('Фигура поднимается'):down?tr('Фигура упала'):falling?tr('Потеря устойчивости'):near?tr('На границе устойчивости'):unstable?tr('Потеря устойчивости'):building?tr('Модель сохраняет равновесие'):tr('Башня устойчива')
 $('#state').style.color=tipped?'#ad390e':'#126957'
-$('#info').textContent=returning?'Площадка плавно выравнивается.':tipped?(down?'Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.':'Фигура поворачивается вокруг края основания.'):speed?'До опрокидывания при этом наклоне — ещё '+fmt(Math.max(0,criticalSpeed-speed))+' м/с.':'Высота центра масс — '+fmt(z)+' '+unit+'. '+(near?'Вертикаль у края опоры.':'До края опоры — '+fmt(r-d)+' '+unit+'.')
+$('#info').textContent=returning?tr('Площадка плавно выравнивается.'):tipped?(down?tr('Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.'):tr('Фигура поворачивается вокруг края основания.')):speed?tr('До опрокидывания при этом наклоне — ещё ')+fmt(Math.max(0,criticalSpeed-speed))+tr(' м/с.'):tr('Высота центра масс — ')+fmt(z)+' '+unit+'. '+(near?tr('Вертикаль у края опоры.'):tr('До края опоры — ')+fmt(r-d)+' '+unit+'.')
 let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2;g.setTransform(2,0,0,2,0,0)}
 g.clearRect(0,0,w,h)
 if(!drafting||tipped)draftLayout=null
@@ -1039,7 +1047,7 @@ if(drafting&&!tipped){
  }
  const add=([x,y],[a,b],n)=>[x+a*n,y+b*n]
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]
- const size=n=>String(+n.toFixed(3)).replace('.',',')+' '+unit
+ const size=n=>String(+n.toFixed(3)).replace('.',english?'.':',')+' '+unit
  const labels=[]
  const normalFoot=[gx,0,gb]
  const live=g.canvas===c
@@ -1094,7 +1102,7 @@ if(drafting&&!tipped){
  g.strokeStyle=gold;g.stroke()
  g.restore()
  tag(ray((startAngle+slope)/2),'α = '+fmt(T)+'°',gold,[sideSign*sin(slope),-sideSign*cos(slope)])
- tag(ray(critical,radius2D+6),'αкр = '+fmt(limit)+'°',coral,[-sideSign*sin(critical),sideSign*cos(critical)])
+ tag(ray(critical,radius2D+6),tr('αкр = ')+fmt(limit)+'°',coral,[-sideSign*sin(critical),sideSign*cos(critical)])
  const K=[current.x/cos(u),0,current.y/cos(u)]
  const fx=-weight*sin(u)-force*wx,fy=-force*wy
  const friction=Math.hypot(fx,fy)
@@ -1105,13 +1113,13 @@ if(drafting&&!tipped){
   const dist=round?a:Math.min(wx?a/Math.abs(wx):Infinity,wy?b/Math.abs(wy):Infinity)
   const P=mesh?mesh.windPoint:[S*t-dist*wx,pressureHeight,-dist*wy],bottom=[P[0],0,P[2]]
   g.setLineDash([4,4]);line([P,bottom],teal);g.setLineDash([])
-  tag(xy([P[0],pressureHeight*.5,P[2]]),'hв = '+size(pressureHeight),teal,[-1,0])
+  tag(xy([P[0],pressureHeight*.5,P[2]]),tr('hв = ')+size(pressureHeight),teal,[-1,0])
   vector(P,[wx,0,wy],'F = '+forceText(force),teal,length+12,true)
   const start=xy(P),axis=project([wx,0,wy])
   const windTail=add(start,axis,-(length+12))
   const flow=add(windTail,axis,-28)
   g.setLineDash([4,3]);stroke(flow,windTail,teal);g.setLineDash([])
-  tag(flow,'v = '+displayValue($('#speed'))+' м/с',teal,[-1,0])
+  tag(flow,'v = '+displayValue($('#speed'))+tr(' м/с'),teal,[-1,0])
   // Wind azimuth in the plane parallel to the base.
   const windPoint=t=>add(start,project([cos(t),0,sin(t)]),32)
   g.setLineDash([3,3]);stroke(start,windPoint(0),teal);g.setLineDash([])
@@ -1123,14 +1131,14 @@ if(drafting&&!tipped){
  }
  tag(xy(center),'O',gold,[-1,0])
  if(!unstable){
-  if(friction>weight*1e-10)vector(K,[fx/friction,0,fy/friction],'Fтр = '+forceText(friction),pink,length)
+  if(friction>weight*1e-10)vector(K,[fx/friction,0,fy/friction],tr('Fтр = ')+forceText(friction),pink,length)
   g.beginPath();g.arc(...xy(K),4,0,2*PI);g.fillStyle=green;g.fill()
   tag(xy(K),'K',green,[0,1])
  }
  g.setLineDash([3,4])
  line([center,normalFoot,[gx+arm,0,gb]],gold,null,1.8)
  g.setLineDash([])
- for(const [name,p] of [['hц',[gx,z/2,gb]],['d',[gx+arm/2,0,gb]]]){
+ for(const [name,p] of [[tr('hц'),[gx,z/2,gb]],['d',[gx+arm/2,0,gb]]]){
   labels.push({anchor:xy(p),n:name==='d'?[0,1]:[1,0],v:name==='d'?[1,0]:[0,1],color:gold,name:name+' = '+size(name==='d'?arm:z)})
  }
  function dimension(p,q,name){
@@ -1157,7 +1165,7 @@ if(drafting&&!tipped){
  }
  span(A,B,0,0,false)
  if(spec?.kind==='inverse')span(A*spec.value/100,B*spec.value/100,H,0,true)
- if(spec?.kind==='tube')dimension([-r*spec.value/100,H,0],[r*spec.value/100,H,0],'Øвн '+size(A*spec.value/100))
+ if(spec?.kind==='tube')dimension([-r*spec.value/100,H,0],[r*spec.value/100,H,0],tr('Øвн ')+size(A*spec.value/100))
  if((C||D)&&(A!==C||B!==D))span(C,D,H,S,true)
  if(S)dimension([0,H,0],[S,H,0],'s '+size(S))
  const halfHeight=Math.ceil(font/2)+2
@@ -1383,7 +1391,7 @@ function projectData(){
  const [y,x,z]=angles.map(wrap)
  const section=(length,width)=>round?{диаметр:length}:{длина:length,ширина:width}
  return {
-  формат:'Архитектурный конструктор',версия:3,
+  формат:'Architectural designer',версия:3,
   режим:building?'здание':'макет',
   единицы:{размеры:building?'м':'см',масса:building?'т':'г'},
   геометрия:{модель:spec,сечение:round?'круг':'прямоугольник',высота:height,
@@ -1397,7 +1405,7 @@ function parseProject(text){
  const p=JSON.parse(text.replace(/^\uFEFF/,''))
  const g=p.геометрия,view=p.вид,rotation=view.поворот_град
  const building=p.режим==='здание',round=g.сечение==='круг'
- if(p.формат!=='Архитектурный конструктор'||p.версия!==3||
+ if(!['Architectural designer','Архитектурный конструктор'].includes(p.формат)||p.версия!==3||
   (!building&&p.режим!=='макет')||(!round&&g.сечение!=='прямоугольник')||
   p.единицы.размеры!==(building?'м':'см')||p.единицы.масса!==(building?'т':'г'))throw Error()
  const center=view.центр??null
@@ -1457,8 +1465,8 @@ upload.onchange=async()=>{
   if(!legacy&&file.size>128*1024)throw Error()
   const state=legacy?await readPDF(file):parseProject(await file.text())
   applyProject(state)
-  projectNote.textContent=legacy?'Проект из PDF открыт. Теперь его можно сохранить в JSON.':'Проект открыт.'
- }catch{projectNote.textContent='Не удалось открыть проект. Проверь формат файла, единицы и диапазоны значений.'}
+  projectNote.textContent=legacy?tr('Проект из PDF открыт. Теперь его можно сохранить в JSON.'):tr('Проект открыт.')
+ }catch{projectNote.textContent=tr('Не удалось открыть проект. Проверь формат файла, единицы и диапазоны значений.')}
 }
 $('#saveProject').onclick=()=>{
  try{
@@ -1470,9 +1478,29 @@ $('#saveProject').onclick=()=>{
   a.download=$('#model').textContent.trim()+' — '+displayValue(inputs[0])+' '+unit+'.json'
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-  projectNote.textContent='Файл JSON можно редактировать в текстовом редакторе и открыть здесь.'
- }catch{projectNote.textContent='Не удалось сохранить проект. Попробуй ещё раз.'}
+  projectNote.textContent=tr('Файл JSON можно редактировать в текстовом редакторе и открыть здесь.')
+ }catch{projectNote.textContent=tr('Не удалось сохранить проект. Попробуй ещё раз.')}
 }
 
+function refreshLanguage(){
+ cmNumber=makeNumberFormat()
+ lastArm=lastHeight=lastLegend=undefined
+ unit=tr(building?'м':'см')
+ $('#formulaUnit').textContent=unit
+ inputs.slice(0,6).forEach(i=>$('#unit-'+i.id).textContent=unit)
+ $('#name-mass').textContent=tr(building?'Масса здания':'Масса макета')
+ $('#unit-mass').textContent=tr(building?'т':'г')
+ for(const option of extra.options)if(option.value)option.textContent=tr(kinds[option.value][0])
+ setRound(round)
+ $('#name-depth').textContent=tr('Ширина')
+ if(spec){
+  const opened=[...options.querySelectorAll('details')].map(el=>el.open)
+  setSpec(spec)
+  options.querySelectorAll('details').forEach((el,i)=>el.open=opened[i])
+ }
+ note.textContent=projectNote.textContent=''
+ cameraHint(!!drag?.follow)
+ draw()
+}
 new ResizeObserver(draw).observe(c);window.onresize=draw;selectMode(true,true)
 </script></html>
