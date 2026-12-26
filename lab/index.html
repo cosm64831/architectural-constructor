@@ -516,7 +516,7 @@ const initialAngles=[20,26,0],rad=PI/180
 let building=true, unit=tr('м')
 const presets=[
  {values:inputs.map(i=>i.defaultValue),max:[60,40,40,40,40,40,89,60,5000,360]},
- {values:[100,20,24,20,24,0,0,25,10000,0],max:[1000,300,300,300,300,300,89,200,1000000,360]}
+ {values:[100,20,24,20,24,0,0,0,10000,0],max:[1000,300,300,300,300,300,89,200,1000000,360]}
 ]
 const kinds={
  triangle:['Треугольная призма'],polygon:['Правильная многогранная призма','Число граней',3,32,8],
@@ -990,7 +990,7 @@ function selectMode(real,reset=false,importing=false){
  })
  setRound(!!state.round)
  setSpec(state.spec||null)
- if(!reset||real)setExpanded($('#wind'),real,!reset)
+ setExpanded($('#wind'),+$('#speed').value>0,!reset)
  home()
  if(unstable)fall()
 }
