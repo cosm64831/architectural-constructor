@@ -106,3 +106,23 @@ figcaption{min-height:60px;text-align:center}
  #theory .cta{margin-top:1vh;font-size:clamp(18px,5.1vw,27px);gap:5vw}
  #theory .cta span{max-width:26vw}
 }
+
+/* Keep touch scrolling inside one stable viewport, independent of Safari's toolbar. */
+@media (pointer:coarse), (max-width:760px){
+ html{overflow:hidden;scroll-snap-type:none}
+ #pages{position:fixed;inset:0;overflow:auto;overflow-x:hidden;overscroll-behavior-y:contain;overflow-anchor:none}
+ .editing #pages{overflow:hidden}
+ #intro,#theory{min-height:100%;scroll-snap-align:none}
+ #intro img{animation:none}
+ @supports (animation-timeline:scroll()){
+  @media(prefers-reduced-motion:no-preference){
+   #intro:after,#theory:after{
+    animation:shade 1s linear both;
+    animation-timeline:scroll(nearest block)
+   }
+   #intro:after{animation-range:0% 25%}
+   #theory:after{animation-direction:reverse;animation-range:0% 100svh}
+   @keyframes shade{from{opacity:0}to{opacity:1}}
+  }
+ }
+}

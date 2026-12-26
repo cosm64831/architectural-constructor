@@ -11,7 +11,7 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css?v=12">
+<link rel="stylesheet" href="intro.css?v=13">
 
 <style>
 html{overflow-x:clip}
@@ -43,6 +43,7 @@ html.editing{overflow:hidden;scroll-snap-type:none}
 }
 </style>
 <div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div>
+<div id="pages">
 <main id="intro" tabindex="-1">
 <img src="facade.jpg" alt="" fetchpriority="high">
 <section><h1 lang="en">Architectural<br>designer</h1>
@@ -64,6 +65,7 @@ html.editing{overflow:hidden;scroll-snap-type:none}
 </g></g></g><g id="plumb" fill="white"><circle r="7"/><text text-anchor="middle" y="-16" font-size="18">Центр масс</text><path d="M0 0V215" stroke="white" stroke-width="2" stroke-dasharray="6 5"/><circle id="point" r="5"/></g></svg>
 <figcaption><span role="status" id="result"></span><button hidden id="restore" type="button">Вернуть башню</button></figcaption></figure>
 </main>
+</div>
 
 <script src="locale.js"></script>
 <script>
@@ -80,12 +82,17 @@ function revealGarden(){
 garden.addEventListener('load',revealGarden)
 if(garden.complete)revealGarden()
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const pages=$('#pages')
+const mobile=matchMedia('(pointer:coarse), (max-width:760px)')
 let frame
+function onTheory(){
+ return theory.getBoundingClientRect().top<innerHeight/2
+}
 function syncScene(){
+ if(mobile.matches)return
  const progress=Math.min(1,Math.max(0,scrollY/theory.offsetTop))
  intro.style.setProperty('--fade',reducedMotion.matches?0:Math.min(1,progress*4))
  theory.style.setProperty('--shade',reducedMotion.matches?0:1-progress)
- document.body.classList.toggle('second',progress>.5)
 }
 function stopSlide(){
  cancelAnimationFrame(frame)
@@ -93,6 +100,11 @@ function stopSlide(){
 }
 function slideTo(target){
  stopSlide()
+ if(mobile.matches){
+   target.focus({preventScroll:true})
+   pages.scrollTo({top:target.offsetTop,behavior:reducedMotion.matches?'auto':'smooth'})
+   return
+ }
  const from=scrollY, delta=target.offsetTop-from
  const start=performance.now()
  document.documentElement.classList.add('sliding')
@@ -119,6 +131,13 @@ for(const type of ['wheel','touchstart','keydown','pointerdown']){
  addEventListener(type,stopSlide,{passive:true})
 }
 addEventListener('scroll',syncScene,{passive:true})
+mobile.addEventListener('change',()=>{
+ stopSlide()
+ intro.style.removeProperty('--fade')
+ theory.style.removeProperty('--shade')
+ if(location.hash==='#theory'||location.hash==='#editor')theory.scrollIntoView()
+ syncScene()
+})
 addEventListener('resize',syncScene)
 addEventListener('pageshow',syncScene)
 addEventListener('hashchange',stopSlide)
@@ -163,7 +182,7 @@ function update(){
    if(progress<1)return requestAnimationFrame(fall)
    result.textContent=tr(result.dataset.message='Башня упала.')
    restore.hidden=false
-   if(document.activeElement===document.body && document.body.classList.contains('second'))restore.focus({preventScroll:true})
+   if(document.activeElement===document.body && onTheory())restore.focus({preventScroll:true})
  }
  requestAnimationFrame(fall)
 }
@@ -184,7 +203,7 @@ restore.onclick=()=>{
    if(progress<1)return requestAnimationFrame(rise)
    tilt.disabled=false
    update()
-   if(document.body.classList.contains('second') && document.activeElement===document.body)tilt.focus({preventScroll:true})
+   if(onTheory() && document.activeElement===document.body)tilt.focus({preventScroll:true})
  }
  requestAnimationFrame(rise)
 }
@@ -198,6 +217,7 @@ workspace.id='workspace'
 workspace.title='Architectural designer'
 workspace.loading='eager'
 workspace.inert=true
+let theoryScroll=0
 let ready=false,failed=false,pending=false,timeout
 function enterEditor(){
  if(!pending)return
@@ -207,6 +227,7 @@ function enterEditor(){
  pending=false
  launch.removeAttribute('aria-busy')
  stopSlide()
+ theoryScroll=Math.max(0,pages.scrollTop-theory.offsetTop)
  if(location.hash!=='#editor')history.pushState(null,'','#editor')
  workspace.contentWindow.changeLanguage(root.lang)
  for(const node of [intro,theory,$('#language')])node.inert=true
@@ -257,9 +278,17 @@ launch.onclick=e=>{
  e.preventDefault()
  requestEditor()
 }
-addEventListener('hashchange',restoreScene)
+addEventListener('hashchange',()=>{
+ const leavingEditor=root.classList.contains('editing')
+ restoreScene()
+ if(!mobile.matches||location.hash==='#editor')return
+ // Browser history restores the document scroll, but not the inner viewport.
+ if(leavingEditor)pages.scrollTop=theory.offsetTop+theoryScroll
+ else if(location.hash==='#theory')pages.scrollTop=theory.offsetTop
+ else if(!location.hash||location.hash==='#intro')pages.scrollTop=0
+})
 if(location.hash==='#editor'){
- scrollTo(0,theory.offsetTop)
+ theory.scrollIntoView()
  requestEditor()
 }
 
@@ -289,9 +318,11 @@ theory.addEventListener('wheel',e=>{
  swipeDistance+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?innerWidth:1)
  if(swipeDistance>90){swipeDistance=0;requestEditor()}
 },{passive:false})
-addEventListener('scroll',()=>{
- if(pending&&scrollY<theory.offsetTop*.5&&location.hash!=='#editor')restoreScene()
-},{passive:true})
+function cancelPendingEditor(){
+ if(pending&&location.hash!=='#editor'&&!onTheory())restoreScene()
+}
+addEventListener('scroll',cancelPendingEditor,{passive:true})
+pages.addEventListener('scroll',cancelPendingEditor,{passive:true})
 </script>
 </html>
 
