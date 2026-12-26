@@ -11,7 +11,7 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css">
+<link rel="stylesheet" href="intro.css?v=5">
 
 <div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div>
 <main id="intro" tabindex="-1">
@@ -20,19 +20,18 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 <a class="cta" href="#theory">Продолжить <span aria-hidden="true"></span></a></section>
 </main>
 <main id="theory" tabindex="-1">
-<a class="back" href="#intro" aria-label="Architectural designer">←</a>
 <section><h2>Где предел<br>устойчивости?</h2>
 <p>Представь, что из центра масс башни свисает отвес. Пока его линия проходит внутри основания, башня стоит. Когда линия выйдет за край, башня начнёт опрокидываться.</p>
 <p>Наклони площадку под однородной башней. Считаем, что основание не скользит.</p>
 <label for="tilt">Наклон площадки <output id="deg">12°</output></label>
 <input type="range" min="0" max="40" value="12" id="tilt">
-<a class="cta" href="lab/index.html">Открыть генератор <span>⟶</span></a></section>
+<a class="cta" href="lab/index.html">Открыть генератор <span aria-hidden="true"></span></a></section>
 <figure><svg id="trial" viewBox="0 0 480 405" role="img" aria-label="Положение отвеса относительно основания в момент наклона">
 <g transform="translate(220 320)"><g id="plane">
-<path d="M-200 0H340" stroke="#9ebad5" stroke-width="2"/>
-<g id="block"><path d="M-48 0V-264H48V0Z" fill="#6ba6cf55" stroke="white" stroke-width="2"/>
-<path d="M-48 0H48" stroke="#ffbf58" stroke-width="7"/>
-</g></g></g><g id="plumb" fill="#ffbf58"><circle r="7"/><text text-anchor="middle" y="-16" font-size="18">Центр масс</text><path d="M0 0V215" stroke="#ffbf58" stroke-width="2" stroke-dasharray="6 5"/><circle id="point" r="5"/></g></svg>
+<path d="M-200 0H340" stroke="white" stroke-width="2"/>
+<g id="block"><path d="M-48 0V-264H48V0Z" fill="#ffffff30" stroke="white" stroke-width="2"/>
+<path d="M-48 0H48" stroke="white" stroke-width="7"/>
+</g></g></g><g id="plumb" fill="white"><circle r="7"/><text text-anchor="middle" y="-16" font-size="18">Центр масс</text><path d="M0 0V215" stroke="white" stroke-width="2" stroke-dasharray="6 5"/><circle id="point" r="5"/></g></svg>
 <figcaption><span role="status" id="result"></span><button hidden id="restore" type="button">Вернуть башню</button></figcaption></figure>
 </main>
 
@@ -101,10 +100,14 @@ function pose(angle,turn){
  // Follow the moving body without changing its scale.
  $('#trial').setAttribute('viewBox',[110*k,Math.max(0,320+340*Math.sin(t)-385)*k,480,405].join(' '))
 }
+function showAngle(angle){
+ $('#deg').value=angle+'°'
+ tilt.style.setProperty('--level',angle/tilt.max*100+'%')
+}
 function update(){
  if(tilt.disabled)return
  const angle=Number(tilt.value)
- $('#deg').value=angle+'°'
+ showAngle(angle)
  pose(angle,0)
  if(angle*radians<=critical){
    result.textContent=tr(result.dataset.message='Отвес внутри основания. Башня устойчива.')
@@ -137,7 +140,7 @@ restore.onclick=()=>{
    const remaining=(1+Math.cos(Math.PI*progress))/2
    const angle=initial*remaining
    tilt.value=Math.round(angle)
-   $('#deg').value=tilt.value+'°'
+   showAngle(tilt.value)
    pose(angle,Math.PI/2*remaining)
    if(progress<1)return requestAnimationFrame(rise)
    tilt.disabled=false
