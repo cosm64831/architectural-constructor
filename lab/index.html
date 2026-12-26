@@ -629,6 +629,12 @@ const focus=pivot([S/2,H/2,0])
 const origin=project(focus),screen=orbit?[orbit.x*w,orbit.y*h]:[w/2,h/2]
 function xy(p){return project(p).map((v,i)=>screen[i]+scale*(v-origin[i]))}
 const [cx,cy]=xy(center)
+function line(points,color,fill,width=1.3){
+ g.beginPath()
+ for(const point of points)g.lineTo(...xy(point))
+ if(fill){g.closePath();g.fillStyle=fill;g.fill()}
+ g.strokeStyle=color;g.lineWidth=width;g.stroke()
+}
 line(pad,'#a3c6ec','#25456a')
 for(let i=-4;i<=4;i++)for(let j of [-1,1])line([-1,1].map(m=>j>0?[m>0?pad[1][0]:pad[0][0],0,i*q*.3]:[i*r*.3,0,m>0?pad[2][2]:pad[0][2]]),'#577696',null,.65)
 line(base,'#d3eaff','#346dad')
