@@ -164,3 +164,9 @@ figcaption{min-height:60px;text-align:center}
   background:linear-gradient(#162537,#2b4059 max(6svh,var(--safe-top)),transparent 43%)
  }
 }
+
+/* Desktop navigation is button-driven. Short windows scroll within each screen. */
+@media (pointer:fine){
+ html,html.sliding,#pages{overflow:hidden;scroll-snap-type:none;overscroll-behavior:none}
+ #intro,#theory{height:100dvh;overflow:auto;overscroll-behavior:contain}
+}
