@@ -231,8 +231,7 @@ header{position:sticky;top:0;z-index:5;background:white}
 <dt>α₀</dt><dd>Критический наклон без ветра.</dd>
 <dt>d</dt><dd>Расстояние от проекции центра масс до края основания по уклону при α = 0°.</dd>
 <dt>hц</dt><dd>Высота центра масс над основанием. d и hц измеряются в <span id="formulaUnit">см</span>.</dd>
-<dt>G</dt><dd>Сила тяжести G = mg направлена вертикально вниз из центра масс O.</dd>
-<dt>N</dt><dd>Нормальная реакция опоры N = mg · cos α перпендикулярна площадке.</dd>
+<dt>O</dt><dd>Центр масс фигуры.</dd>
 <dt>Fтр</dt><dd>Трение покоя уравновешивает действие ветра и тяжести вдоль площадки. Предполагается, что основание не скользит.</dd>
 <dt>K</dt><dd>Точка приложения реакции опоры в равновесии. Длины стрелок условны. ⊙ — к наблюдателю, ⊗ — от него.</dd>
 <dt>arctg</dt><dd>Арктангенс возвращает угол, тангенс которого равен d / hц.</dd>
@@ -800,11 +799,9 @@ if(drafting&&!tipped){
  tag(ray((startAngle+slope)/2),'α = '+fmt(T)+'°',gold,[sideSign*sin(slope),-sideSign*cos(slope)])
  tag(ray(critical,radius2D+6),'αкр = '+fmt(limit)+'°',coral,[-sideSign*sin(critical),sideSign*cos(critical)])
  const K=[current.x/cos(u),0,current.y/cos(u)]
- const normal=weight*cos(u),fx=-weight*sin(u)-force*wx,fy=-force*wy
+ const fx=-weight*sin(u)-force*wx,fy=-force*wy
  const friction=Math.hypot(fx,fy)
  const length=small?45:68
- const separation=Math.hypot(...xy(K).map((a,i)=>a-xy(center)[i]))
- const shaft=Math.min(length,Math.max(24,separation*.39))
  if(speed){
   const t=pressureHeight/H
   const a=r*(1-t)+C*t/2,b=q*(1-t)+D*t/2
@@ -827,10 +824,8 @@ if(drafting&&!tipped){
   g.strokeStyle=teal;g.stroke()
   tag(windPoint(theta/2),'β = '+displayValue($('#direction'))+'°',teal,[0,-1])
  }
- vector(center,[sin(u),-cos(u),0],'G = '+forceText(weight),coral,shaft)
  tag(xy(center),'O',gold,[-1,0])
  if(!unstable){
-  vector(K,[0,1,0],'N = '+forceText(normal),green,shaft)
   if(friction>weight*1e-10)vector(K,[fx/friction,0,fy/friction],'Fтр = '+forceText(friction),pink,length)
   g.beginPath();g.arc(...xy(K),4,0,2*PI);g.fillStyle=green;g.fill()
   tag(xy(K),'K',green,[0,1])
