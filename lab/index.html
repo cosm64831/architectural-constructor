@@ -1,9 +1,11 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Architectural designer</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>Architectural designer</title>
 <link rel="manifest" href="../manifest.webmanifest?v=19">
 <link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png?v=19">
 <link rel="icon" href="../icon-192.png?v=19">
 <meta name="theme-color" content="#152322">
 <meta name="apple-mobile-web-app-title" content="Architectural designer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(console.error)
@@ -394,6 +396,18 @@ aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
  }
 }
 details[data-folding]{overflow:clip;overflow-clip-margin:10px;clip-path:inset(0 -10px)}
+html{
+ --top:max(env(safe-area-inset-top,0px),var(--outer-top,0px));
+ --bottom:max(env(safe-area-inset-bottom,0px),var(--outer-bottom,0px));
+ --left:max(env(safe-area-inset-left,0px),var(--outer-left,0px));
+ --right:max(env(safe-area-inset-right,0px),var(--outer-right,0px))
+}
+/* Keep the fixed mountain layer full bleed while insetting interactive content. */
+body{padding:var(--top) var(--right) var(--bottom) var(--left)}
+body:after{
+ content:"";position:fixed;inset:0 0 auto;height:calc(var(--top)*1.6);
+ background:linear-gradient(#06121c55,transparent);pointer-events:none;z-index:10
+}
 </style>
 <header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
 <main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть фигуру</button></div><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><span hidden id="hint" role="status">Клик — вращать · Shift — ось Z</span>

@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Architectural designer</title>
 <link rel="manifest" href="./manifest.webmanifest?v=19">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=19">
 <link rel="icon" href="./icon-192.png?v=19">
 <meta name="theme-color" content="#333944">
 <meta name="apple-mobile-web-app-title" content="Architectural designer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css?v=13">
+<link rel="stylesheet" href="intro.css?v=21">
 
 <style>
 html{overflow-x:clip}
@@ -261,6 +263,7 @@ function editorReady(){
  try{
   const lab=workspace.contentWindow
   if(typeof lab.changeLanguage!=='function'||!lab.document.querySelector('#legend')?.childElementCount)return
+  syncInsets()
   lab.changeLanguage(root.lang)
   ready=true
   enterEditor()
@@ -271,7 +274,20 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=20'
+workspace.src=launch.href+'?v=21'
+// A nested viewport can report zero insets even on a phone with a cutout.
+function syncInsets(){
+ const doc=workspace.contentDocument
+ if(!doc?.documentElement)return
+ const style=getComputedStyle(root)
+ for(const edge of ['top','right','bottom','left']){
+  doc.documentElement.style.setProperty('--outer-'+edge,style.getPropertyValue('--safe-'+edge).trim()||'0px')
+ }
+}
+workspace.addEventListener('load',syncInsets)
+addEventListener('resize',syncInsets)
+addEventListener('pageshow',syncInsets)
+window.visualViewport?.addEventListener('resize',syncInsets)
 document.body.append(workspace)
 launch.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
