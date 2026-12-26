@@ -1,5 +1,5 @@
 const prefix = 'designer-preview-'
-const version = prefix + '8'
+const version = prefix + '9'
 const root = self.registration.scope
 const assets = ['./','lab/','lab/alpine.jpg','intro.css','facade.jpg','garden.jpg','locale.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 self.addEventListener('install', event => event.waitUntil(

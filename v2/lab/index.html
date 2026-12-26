@@ -29,7 +29,6 @@ details{padding:20px 4vw}summary{cursor:pointer;font-weight:600}details p{max-wi
 .bases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
 fieldset{padding:0;margin:0;min-width:0}legend{font-weight:650;font-size:14px;padding:0;}
 .bases label{font-size:14px;gap:3px;margin-top:6px}.bases b{white-space:nowrap}
-#model{float:right;max-width:60%;text-align:right;}
 article b{font-size:14px}#swap{margin-top:5px}
 @media(max-width:390px){.bases{gap:10px}.bases label,legend,article b{font-size:12px}}
 @media(min-width:801px){article{position:sticky;top:0;height:min(100%,100svh)}}
@@ -200,17 +199,16 @@ aside{padding:10px 4vw 40px 2vw;scrollbar-width:thin}
 /* Keep the glass outside the canvas so even a zoomed drawing cannot sit underneath it. */
 main{grid-template-columns:minmax(0,1fr) minmax(390px,35%)}
 main article{
- display:grid;grid-template-areas:"caption caption" "stage data" "tools tools";
+ display:grid;grid-template-areas:"stage data" "tools tools";
  grid-template-columns:minmax(0,1fr) clamp(150px,12vw,186px);
- grid-template-rows:auto minmax(0,1fr) auto;gap:12px;
+ grid-template-rows:minmax(0,1fr) auto;gap:12px;
  padding:8px 1.4vw 22px 3.1vw;height:100svh;min-height:570px
 }
-article>b{grid-area:caption;align-self:start;font-weight:500;line-height:1.35}
 .stage{grid-area:stage;min-width:0;min-height:0;position:relative}
 .stage canvas{inset:0}
 #back{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 5px #000}
 .stage:has(#back:not([hidden])) canvas{height:calc(100% - 44px)}
-#diagramPanel,#motion{
+#diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra{
  border-radius:26px;border:1px solid #ffffff36;
  background:linear-gradient(145deg,#ffffff21,#ffffff08 52%,#ffffff12),#10212c55;
  -webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%);
@@ -256,8 +254,8 @@ article>b{grid-area:caption;align-self:start;font-weight:500;line-height:1.35}
 }
 @media(max-width:599px),(min-width:801px) and (max-width:1090px),(max-height:660px) and (min-width:801px){
  main article{
-  grid-template-areas:"caption" "stage" "data" "tools";
-  grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;
+  grid-template-areas:"stage" "data" "tools";
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
   padding:4px 2vw 14px;gap:9px
  }
  #diagramPanel{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 14px;max-height:none}
@@ -269,7 +267,7 @@ article>b{grid-area:caption;align-self:start;font-weight:500;line-height:1.35}
  #motion button,#angle{font-size:13px}
 }
 @media(max-width:599px){
- main article{height:auto;min-height:0;grid-template-rows:auto clamp(275px,37svh,420px) auto auto;padding:6px 3.5vw 20px}
+ main article{height:auto;min-height:0;grid-template-rows:clamp(275px,37svh,420px) auto auto;padding:6px 3.5vw 20px}
 }
 @media(max-width:500px),(min-width:801px) and (max-width:935px){
  #legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
@@ -285,10 +283,50 @@ article>b{grid-area:caption;align-self:start;font-weight:500;line-height:1.35}
  #compass{padding-left:6px}
  #motion{padding:4px}
 }
-@media(prefers-reduced-transparency:reduce){#diagramPanel,#motion{background:#23323b}}
+
+#fileBar{
+ gap:0;padding:4px;justify-content:center;border-radius:28px;
+ background-color:#10212c44
+}
+#fileBar button{font-weight:450;padding:0 18px;border-radius:22px;min-height:42px}
+#saveProject{position:relative}
+#saveProject:after{content:"";position:absolute;right:0;top:24%;height:52%;width:1px;background:#ffffff42}
+#shapeButton,#extra{
+ width:100%;margin:0 0 12px;padding:12px 19px;min-height:54px;
+ text-align:left;font:400 clamp(20px,1.7vw,28px)/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em
+}
+#shapeButton:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}
+#shapeButton:after{content:"";width:9px;height:9px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-right:4px}
+#shapeButton[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#shapeButton:disabled{opacity:.6}
+#shapeMenu{
+ position:fixed;inset:auto;margin:0;padding:6px;color:white;
+ background-color:#12222cc7;backdrop-filter:blur(32px) saturate(155%);-webkit-backdrop-filter:blur(32px) saturate(155%);
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fff6 transparent
+}
+#shapeMenu button{
+ display:flex;align-items:center;text-align:left;width:100%;line-height:1.25;
+ gap:10px;font-size:16px;font-weight:400;padding:10px 12px;border-radius:19px
+}
+#shapeMenu button:before{content:"";flex:0 0 16px}
+#shapeMenu button[aria-checked=true]:before{content:"✓"}
+#shapeMenu button[aria-checked=true]{background:#ffffff24}
+#shapeMenu button:focus-visible{outline-offset:-2px}
+#shapeMenu button:hover,#shapeButton:hover,#fileBar button:hover{text-decoration:none;background-color:#ffffff20}
+@media(max-width:980px){
+ header h1{max-width:none;text-align:right}
+ #fileBar{flex:0 1 420px;max-width:100%;margin-inline:auto}
+ #fileBar button{padding-inline:6px}
+}
+@media(max-width:520px){
+ header{row-gap:10px}
+ #fileBar{flex-basis:100%}
+ #fileBar button{padding-inline:2px;font-size:clamp(12px,3.55vw,15px)}
+}
+@media(prefers-reduced-transparency:reduce){#diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra{background:#23323b}}
 </style>
-<header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
-<main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть фигуру</button></div><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><b><span id="model"></span>● Центр масс</b><span hidden id="hint" role="status">Клик — вращать · Shift — ось Z</span>
+<header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
+<main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть фигуру</button></div><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><span hidden id="hint" role="status">Клик — вращать · Shift — ось Z</span>
 <div id="motion">
 <button id="moveCenter" aria-pressed="false" title="Перетащи фигуру. Можно также удерживать Ctrl.">Сдвиг</button>
 <button id="resetCenter" title="Вернуть центр без изменения ракурса и масштаба">Сброс<br>центра</button>
@@ -297,6 +335,8 @@ article>b{grid-area:caption;align-self:start;font-weight:500;line-height:1.35}
 <span id="angle"></span>
 </div></article>
 <aside>
+<button hidden type="button" id="shapeButton" aria-haspopup="menu" aria-expanded="false" aria-controls="shapeMenu" popovertarget="shapeMenu"></button>
+<div hidden id="shapeMenu" role="menu" aria-label="Шаблоны формы" popover="auto"></div>
 <select id="extra" aria-label="Шаблоны формы">
 <option value="0">Призма</option>
 <option value="1">Усечённая пирамида</option>
@@ -382,6 +422,63 @@ const kinds={
 }
 const extra=$('#extra'),options=$('#shapeOptions')
 for(const [id,[name]] of Object.entries(kinds))extra.add(new Option(tr(name),id))
+let projectShapeName=''
+const shapeButton=$('#shapeButton'),shapeMenu=$('#shapeMenu')
+if(typeof shapeMenu.showPopover==='function'){
+ extra.hidden=true
+ shapeButton.hidden=shapeMenu.hidden=false
+ const items=Array.from(extra.options).filter(opt=>!opt.disabled).map(opt=>{
+  const item=document.createElement('button')
+  item.type='button'
+  item.setAttribute('role','menuitemradio')
+  item.tabIndex=-1
+  item.onclick=()=>{
+   shapeMenu.hidePopover()
+   shapeButton.focus({preventScroll:true})
+   extra.value=opt.value
+   extra.onchange()
+  }
+  shapeMenu.append(item)
+  return {item,opt}
+ })
+ function positionMenu(){
+  if(!shapeMenu.matches(':popover-open'))return
+  const r=shapeButton.getBoundingClientRect()
+  if(r.bottom<0||r.top>innerHeight){shapeMenu.hidePopover();return}
+  const up=r.top>innerHeight-r.bottom
+  const available=(up?r.top:innerHeight-r.bottom)-20
+  Object.assign(shapeMenu.style,{
+   left:r.left+'px',width:r.width+'px',maxHeight:Math.min(460,available)+'px',
+   top:up?'auto':r.bottom+8+'px',bottom:up?innerHeight-r.top+8+'px':'auto'
+  })
+ }
+ shapeMenu.addEventListener('toggle',()=>{
+  const open=shapeMenu.matches(':popover-open')
+  shapeButton.setAttribute('aria-expanded',open)
+  if(!open)return
+  positionMenu()
+  for(const {item,opt} of items){
+   item.textContent=opt.text
+   item.setAttribute('aria-checked',String(opt.selected))
+  }
+  const current=items.find(({opt})=>opt.selected)||items[0]
+  current.item.focus({preventScroll:true})
+  shapeMenu.scrollTop=Math.max(0,current.item.offsetTop-shapeMenu.clientHeight/2+current.item.offsetHeight/2)
+ })
+ shapeButton.onkeydown=e=>{
+  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();shapeMenu.showPopover()}
+ }
+ shapeMenu.onkeydown=e=>{
+  if(e.key==='Tab'){shapeMenu.hidePopover();return}
+  const index=items.findIndex(({item})=>item===document.activeElement)
+  const next={ArrowDown:index+1,ArrowUp:index-1,Home:0,End:items.length-1}
+  if(!Object.hasOwn(next,e.key))return
+  e.preventDefault()
+  items[(next[e.key]+items.length)%items.length].item.focus()
+ }
+ addEventListener('resize',positionMenu)
+ addEventListener('scroll',positionMenu,true)
+}
 let spec=null,meshKey='',cachedMesh
 const isCircular=id=>['triangle','polygon','hyper','tube','dome'].includes(id)
 function checkSpec(obj,real){
@@ -701,6 +798,8 @@ function bindMeasure(field,range){
 fields.forEach((field,j)=>bindMeasure(field,inputs[j]))
 bindMeasure($('#bearing'),$('#direction'))
 function lock(locked){
+ shapeButton.disabled=locked
+ if(locked&&shapeMenu.hidePopover)shapeMenu.hidePopover()
  for(const el of [extra,...options.querySelectorAll('button,input,select')])el.disabled=locked
  for(const el of [...inputs,...fields,$('#bearing'),$('#real'),$('#small'),$('#swap'),go])el.disabled=locked
 }
@@ -958,11 +1057,13 @@ showCalculation(arm,z,calm)
 shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
 if(round)shape=A===C?3:C===0?5:4
 if(mesh)shape=-1
-$('#model').textContent=mesh?tr(kinds[spec.kind][0]):round?((S?tr('Наклонный '):'')+(shape===3?tr('цилиндр'):shape===5?tr('конус'):C>A?tr('расширяющийся усечённый конус'):tr('усечённый конус'))).replace(/^./,ch=>ch.toUpperCase()):shape===0?(S?tr('Наклонная призма'):tr('Прямая призма')):shape===2?tr('Пирамида'):shape===1?(C>A?tr('Расширяющаяся усечённая пирамида'):tr('Усечённая пирамида')):(!C||!D?tr('Клин'):tr('Призматоид'))
+projectShapeName=mesh?tr(kinds[spec.kind][0]):round?((S?tr('Наклонный '):'')+(shape===3?tr('цилиндр'):shape===5?tr('конус'):C>A?tr('расширяющийся усечённый конус'):tr('усечённый конус'))).replace(/^./,ch=>ch.toUpperCase()):shape===0?(S?tr('Наклонная призма'):tr('Прямая призма')):shape===2?tr('Пирамида'):shape===1?(C>A?tr('Расширяющаяся усечённая пирамида'):tr('Усечённая пирамида')):(!C||!D?tr('Клин'):tr('Призматоид'))
 syncFields()
 const heightLabel=tr('Высота ')+displayValue(inputs[0])+' '+unit
 if($('#heightSummary').textContent!==heightLabel)$('#heightSummary').textContent=heightLabel
 if(!spec)extra.value=shape<0?'':String(shape)
+const shapeLabel=extra.selectedOptions[0]?.text||projectShapeName
+if(shapeButton.textContent!==shapeLabel)shapeButton.textContent=shapeLabel
 $('#angle').textContent=tr('Наклон')+'\n'+fmt(T)+'°'
 $('#scale i').style.width=T/89*100+'%'
 $('#scale em').style.left=limit/89*100+'%'
@@ -1541,7 +1642,7 @@ $('#saveProject').onclick=()=>{
   const blob=new Blob([text],{type:'application/json;charset=utf-8'})
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob)
-  a.download=$('#model').textContent.trim()+' — '+displayValue(inputs[0])+' '+unit+'.json'
+  a.download=projectShapeName.trim()+' — '+displayValue(inputs[0])+' '+unit+'.json'
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   projectNote.textContent=tr('Файл JSON можно редактировать в текстовом редакторе и открыть здесь.')
