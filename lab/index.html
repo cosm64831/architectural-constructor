@@ -439,6 +439,7 @@ $('#swap').onclick=()=>{for(let [a,b] of [[inputs[1],inputs[2]],[inputs[3],input
 const fmt=n=>n.toFixed(1).replace('.',',')
 const cmNumber=new Intl.NumberFormat('ru-RU',{maximumSignificantDigits:5})
 let lastArm,lastHeight,lastLegend
+let draftLayout=null
 function showCalculation(arm,height,limit){
  if(arm===lastArm&&height===lastHeight)return
  lastArm=arm;lastHeight=height
@@ -560,6 +561,7 @@ $('#state').style.color=tipped?'#ad390e':'#126957'
 $('#info').textContent=returning?'Площадка плавно выравнивается.':tipped?(down?'Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.':'Фигура поворачивается вокруг края основания.'):speed?'До опрокидывания при этом наклоне — ещё '+fmt(Math.max(0,criticalSpeed-speed))+' м/с.':'Высота центра масс — '+fmt(z)+' '+unit+'. '+(near?'Вертикаль у края опоры.':'До края опоры — '+fmt(r-d)+' '+unit+'.')
 let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2;g.setTransform(2,0,0,2,0,0)}
 g.clearRect(0,0,w,h)
+if(!drafting||tipped)draftLayout=null
 scene(g,w,h,progress,drafting,tipped,zoom.value/100)
 renderReport=()=>{
  const page=document.createElement('canvas')
@@ -865,11 +867,33 @@ if(drafting&&!tipped){
  if((C||D)&&(A!==C||B!==D))span(C,D,H,S,true)
  if(S)dimension([0,H,0],[S,H,0],'s '+size(S))
  const halfHeight=Math.ceil(font/2)+2
+ // Track labels by symbol across camera frames, independently of the PDF.
+ const layoutKey=[w,h,round,!!speed,building,labels.map(l=>l.name.split(' ')[0]).join('|')].join(':')
+ const previous=live&&draftLayout?.key===layoutKey?draftLayout.positions:null
+ const positions=new Map()
  const placed=[]
  for(const {anchor,n,v,name,color=ink} of labels){
   const half=g.measureText(name).width/2+2
+  const id=name.split(' ')[0],prev=previous?.get(id)
   let best,score=Infinity
-  search:for(const offset of [17,-17,42,-42,70,-70,105,-105,145,-145])for(const shift of [0,27,-27,55,-55,90,-90,135,-135]){
+  if(prev){
+   // Keep the original offset. Try nearby free space before switching sides.
+   const tx=anchor[0]+prev.dx,ty=anchor[1]+prev.dy
+   const travel=Math.hypot(tx-prev.x,ty-prev.y)
+   const step=travel>180?1:Math.min(1,9/Math.max(1,travel))
+   const px=prev.x+(tx-prev.x)*step,py=prev.y+(ty-prev.y)*step
+   nearby:for(const radius of [0,3,6,10,15,21,28,36]){
+    for(let i=0;i<(radius?12:1);i++){
+     const x=Math.min(right-half,Math.max(half+5,px+radius*cos(i*PI/6)))
+     const y=Math.min(h-68,Math.max(48,py+radius*sin(i*PI/6)))
+     if(used.some(([l,t,r,b])=>l<x+half+2&&r>x-half-2&&t<y+halfHeight+2&&b>y-halfHeight-2))continue
+     const cost=radius+Math.hypot(x-prev.x,y-prev.y)*1.5
+     if(cost<score){score=cost;best={x,y,box:[x-half,y-halfHeight,x+half,y+halfHeight]}}
+    }
+    if(best&&(radius===0||radius>=score))break nearby
+   }
+  }
+  if(!best) search:for(const offset of [17,-17,42,-42,70,-70,105,-105,145,-145])for(const shift of [0,27,-27,55,-55,90,-90,135,-135]){
    const [px,py]=add(add(anchor,n,offset),v,shift)
    const x=Math.min(right-half,Math.max(half+5,px)),y=Math.min(h-68,Math.max(live?48:32,py))
    const box=[x-half,y-halfHeight,x+half,y+halfHeight]
@@ -886,6 +910,7 @@ if(drafting&&!tipped){
    }
   }
   const {x,y,box}=best;used.push(box)
+  positions.set(id,{x,y,dx:prev?.dx??x-anchor[0],dy:prev?.dy??y-anchor[1]})
   const dx=anchor[0]-x,dy=anchor[1]-y
   const factor=Math.max(Math.abs(dx)/half,Math.abs(dy)/halfHeight)
   if(factor>1){
@@ -894,8 +919,9 @@ if(drafting&&!tipped){
   }
   placed.push({x,y,name,color})
  }
+ if(live)draftLayout={key:layoutKey,positions}
  for(const {x,y,name,color} of placed){
-  g.fillStyle=color;g.fillText(name,x,y)
+  g.fillStyle=color;g.fillText(name,Math.round(x*2)/2,Math.round(y*2)/2)
  }
  g.restore()
 }
