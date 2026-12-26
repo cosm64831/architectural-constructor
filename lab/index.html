@@ -1012,7 +1012,7 @@ document.addEventListener('pointermove',e=>{
  const dt=Math.max(1,e.timeStamp-drag.time),mix=1-Math.exp(-dt/45)
  const delta=e.shiftKey?[0,0,-dx]:[dy,dx,0]
  for(let i=0;i<3;i++){
-  const step=-delta[i]*gain
+  const step=delta[i]*gain*(drag.follow?1:-1)
   target[i]+=step
   velocity[i]+=mix*(Math.max(-.55,Math.min(.55,step/dt))-velocity[i])
  }
