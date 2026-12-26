@@ -43,7 +43,6 @@ h1,h2{margin:0}
 #language button[aria-pressed=true],#language button:hover{opacity:1}
 #language:before{content:"/";order:1;margin:0 .45em}
 #language button:last-child{order:2}
-body.second #language{text-shadow:0 1px 5px #000;left:auto;right:5%;top:10px}
 @media(max-aspect-ratio:1/1){
  #intro{flex-direction:column;justify-content:flex-end;align-items:stretch;gap:0}
  #intro img{object-position:99% top}
