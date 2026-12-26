@@ -2,144 +2,140 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="theme-color" content="#091d34">
+<meta name="theme-color" content="#152322">
 <meta name="apple-mobile-web-app-title" content="Architectural designer">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(console.error)
 </script>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#142942;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums;scrollbar-color:#466185 #edf2f7}::selection{background:#ffcf74;color:#162636}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums;}
 header,label,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:18px 4vw}h1{font-size:clamp(17px,5.9vw,22px);line-height:1.13;letter-spacing:-.035em;margin:0}@media(min-width:600px){header h1{font-size:clamp(22px,3vw,36px)}}header span,footer{font:13px monospace;letter-spacing:.04em}
-main{display:grid;grid-template-columns:1fr minmax(390px,35%);border-block:1px solid #ccd5de}
-article{position:relative;background-color:#102743;background-image:linear-gradient(#609bc01a 1px,transparent 1px),linear-gradient(90deg,#609bc01a 1px,transparent 1px);background-size:32px 32px;color:#d9ecff}
+main{display:grid;grid-template-columns:1fr minmax(390px,35%);}
+article{position:relative;}
 canvas{width:100%;height:100%;position:absolute;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
-footer,article b{position:absolute;left:5%;right:5%;pointer-events:none}footer{bottom:20px}article b{top:18px;color:#ffd174;font-weight:500}
-aside{padding:28px 3vw}button{font:inherit;font-weight:500;font-size:14px;cursor:pointer;background:#edf2f8;border:none;color:inherit;padding:12px;border-radius:5px;min-height:44px}button:hover{background:#dae6f3}button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #ed9221;outline-offset:2px}
-nav button{flex:1;padding:9px 3px}nav:first-child button{background:white;border-radius:0;border-bottom:2px solid #d6dee7;align-self:stretch}nav:first-child button:is(.active,:hover){border-color:#1755bb;color:#124ba8;background:#eff5ff}
+footer,article b{position:absolute;left:5%;right:5%;pointer-events:none}footer{bottom:20px}article b{top:18px;font-weight:500}
+aside{padding:28px 3vw}button{font:inherit;font-weight:500;font-size:14px;cursor:pointer;padding:12px;min-height:44px}button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid white;outline-offset:2px}
+nav button{flex:1;padding:9px 3px}
 svg{display:block;margin:0 auto 6px;width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 #tiltActions{margin-bottom:18px}
-#go{background:#144fa8;color:white;flex:2}#go:hover{background:#103c7f}
-label{margin-top:16px}input{width:100%;height:26px;accent-color:#1755bb;margin:3px 0;cursor:pointer}
+#go{flex:2}
+label{margin-top:16px}input{width:100%;height:26px;margin:3px 0;cursor:pointer}
 #state{font-weight:650}#info{margin:5px 0 18px;font-size:14px;min-height:42px}
-details{padding:20px 4vw}summary{cursor:pointer;font-weight:600}details p{max-width:70ch}#scale{height:5px;background:#dfe6ef;position:relative;margin:10px 0 20px}#scale i{display:block;height:100%;background:#1755bb}#scale em{position:absolute;top:-5px;height:15px;width:3px;background:#a74707}
+details{padding:20px 4vw}summary{cursor:pointer;font-weight:600}details p{max-width:70ch}#scale{height:5px;position:relative;margin:10px 0 20px}#scale i{display:block;height:100%;}#scale em{position:absolute;top:-5px;height:15px;width:3px;}
 @media(max-width:800px){main{display:block}article{height:clamp(320px,44svh,500px)}aside{padding:18px}header span{font-size:11px}footer{font-size:11px}article b{font-size:13px}header{padding:14px 4vw}nav button{font-size:13px}}
 
 canvas{height:calc(100% - 93px);touch-action:none}footer{bottom:102px}
-#view{position:absolute;bottom:0;width:100%;padding:10px 4%;background:#102743;display:flex;align-items:center;gap:4%}
+#view{position:absolute;bottom:0;width:100%;padding:10px 4%;display:flex;align-items:center;gap:4%}
 #view .axis{flex:1;min-width:0}
 #view label{margin:0;gap:4px;justify-content:flex-start;font:600 14px system-ui}
-#view .axis input[type=text]{min-width:0;width:80px;height:32px;margin:0 0 0 auto;padding:2px 5px;text-align:right;font:16px system-ui;font-variant-numeric:tabular-nums;color:#e5f4ff;background:#19395c;border:1px solid #587b9e;border-radius:6px;cursor:text}
-#view input[type=text]:focus{outline:2px solid #ffcc72;outline-offset:1px}
+#view .axis input[type=text]{min-width:0;width:80px;height:32px;margin:0 0 0 auto;padding:2px 5px;text-align:right;font:16px system-ui;font-variant-numeric:tabular-nums;cursor:text}
+#view input[type=text]:focus{outline:2px solid white;outline-offset:1px}
 @media(max-width:480px){#view label{gap:2px}#view .axis input[type=text]{padding-inline:2px}article #view{gap:2%;padding-inline:3%}}
-#view input{display:block;accent-color:#83c7ff}
-#view button{background:#25456a;color:white;padding:8px}#view button:hover{background:#356292}
+#view input{display:block;}
+#view button{padding:8px}
 #prism button{width:100%;font-size:14px}#prism label{margin-top:8px}
 @media(max-width:800px){article{height:clamp(355px,51svh,510px)}#view{gap:3%}#view label{font-size:12px}#view button{font-size:12px}aside{padding-top:10px}}
 
 .bases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
-fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-weight:650;font-size:14px;padding:0;color:#144fa8}
+fieldset{padding:0;margin:0;min-width:0}legend{font-weight:650;font-size:14px;padding:0;}
 .bases label{font-size:14px;gap:3px;margin-top:6px}.bases b{white-space:nowrap}
-#model{float:right;max-width:60%;text-align:right;color:#e0f2ff}
+#model{float:right;max-width:60%;text-align:right;}
 article b{font-size:14px}#swap{margin-top:5px}
 @media(max-width:390px){.bases{gap:10px}.bases label,legend,article b{font-size:12px}}
 @media(min-width:801px){article{position:sticky;top:0;height:min(100%,100svh)}}
 aside :disabled{opacity:.55;cursor:default}
-#back{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ffd174;color:#102743;font-weight:650}
-#back:hover{background:#ffe3a7}article:has(#back:not([hidden])) footer{visibility:hidden}
+#back{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:650}
+article:has(#back:not([hidden])) footer{visibility:hidden}
 
-#motion{position:absolute;bottom:0;left:4%;right:4%;height:83px;border-top:1px solid #416080;padding-top:12px}
+#motion{position:absolute;bottom:0;left:4%;right:4%;height:83px;padding-top:12px}
 #motion label{display:block;min-width:0;margin:0;font-size:14px}
-#motion output{float:right;color:#aedaff;font-variant-numeric:tabular-nums}
-#motion input{display:block;accent-color:#ffd174;margin-top:6px}
+#motion output{float:right;font-variant-numeric:tabular-nums}
+#motion input{display:block;margin-top:6px}
 #view{bottom:83px}canvas{height:calc(100% - 176px)}footer{bottom:185px}#back{bottom:183px}
 @media(max-width:800px){article{height:clamp(445px,60svh,575px)}}
 @media(min-width:801px) and (max-height:540px){article{min-height:450px}}
-canvas{cursor:pointer}canvas.following{cursor:move;box-shadow:inset 0 0 0 2px #ffd174}
-canvas.following~footer #hint{color:#ffd174}
+canvas{cursor:pointer}canvas.following{cursor:move;}
+
 @media(pointer:coarse){footer{letter-spacing:0}}
-aside>nav:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-aside>nav:first-child button{font-size:clamp(12px,1vw,15px);line-height:1.2;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-wrap:anywhere}
-aside>nav:first-child svg{width:36px;height:36px}
 aside.round :is(#depth,#upperB,.measure:has(#value-depth),.measure:has(#value-upperB),#swap){display:none}
-@media(max-width:370px){aside>nav:first-child button{font-size:11px}}
 .measure,.measure>span{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .measure{margin-top:11px;flex-wrap:wrap}
-.measure>span{font-size:13px;color:#425875}
+.measure>span{font-size:13px;}
 aside .measure label,#prism .measure label{margin:0;cursor:text}
-.measure input{font:500 16px system-ui;font-variant-numeric:tabular-nums;width:76px;height:34px;padding:3px 6px;margin:0;text-align:right;color:#123e80;background:#f4f8ff;border:1px solid #b5c8de;border-radius:6px;cursor:text}
-.measure input:focus{outline:2px solid #1755bb;outline-offset:1px;background:white}
-#entryNote{font-size:13px;color:#a03112;margin:8px 0 0}
+.measure input{font:500 16px system-ui;font-variant-numeric:tabular-nums;width:76px;height:34px;padding:3px 6px;margin:0;text-align:right;cursor:text}
+.measure input:focus{outline:2px solid white;outline-offset:1px;}
+#entryNote{font-size:13px;margin:8px 0 0}
 #entryNote:empty{display:none}
 @media(max-width:390px){.measure input{width:67px;padding-inline:3px}.measure>span{font-size:12px}}
 #calculation{margin:4px 0 14px;padding:10px 0 12px}
-#equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 8px;font:18px/1.2 Georgia,serif;color:#124480}
+#equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 8px;font:18px/1.2 Georgia,serif;}
 #equation>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 #equation sub{font-size:.68em}
 .fraction{display:inline-grid;text-align:center;line-height:1.15}
 .fraction>span{padding:2px 4px}
 .fraction>span:first-child{border-bottom:1px solid currentColor}
-#calculation p{margin:8px 0 0;color:#415976;font-size:13px}
+#calculation p{margin:8px 0 0;font-size:13px}
 @media(max-width:375px){#equation{font-size:16px;column-gap:5px}}
 :is(#dimensions,#wind){padding:0;margin:0 0 12px}
-:is(#dimensions,#wind) summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px;color:#123e80;background:#edf4fc;border-radius:6px;font-size:15px}
+:is(#dimensions,#wind) summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px;font-size:15px}
 :is(#dimensions,#wind) summary::-webkit-details-marker{display:none}
-:is(#dimensions,#wind) summary:hover{background:#e2edfb}
-:is(#heightSummary,#windSummary){margin-left:auto;font-size:13px;font-weight:500;color:#36577c;text-align:right}
-:is(#dimensions,#wind) summary::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 5px}
+
+:is(#heightSummary,#windSummary){margin-left:auto;font-size:13px;font-weight:500;text-align:right}
+:is(#dimensions,#wind) summary::after{content:"";flex:none;width:8px;height:8px;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 5px}
 :is(#dimensions,#wind)[open] summary::after{transform:rotate(225deg);margin-top:4px}
-:is(#dimensions,#wind)[open] summary{background:#dcecff}
+
 @media(max-width:370px){:is(#dimensions,#wind) summary{font-size:14px;padding:10px 8px}:is(#heightSummary,#windSummary){font-size:12px}}
 
 #windStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-#windStats div{background:#e8f6f6;color:#10585d;padding:10px;border-radius:6px;font-size:13px}
+#windStats div{padding:10px;font-size:13px}
 #windStats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
-#wind p,#windCalc{font-size:13px;color:#415976;line-height:1.45;margin:8px 0}
-#wind summary svg{width:21px;color:#137781}
-#windCalc b{display:block;font-size:16px;color:#123e80}
-#modes{display:flex;gap:4px;padding:4px;background:#edf2f8;border-radius:9px;margin-top:12px}
+#wind p,#windCalc{font-size:13px;line-height:1.45;margin:8px 0}
+#wind summary svg{width:21px;}
+#windCalc b{display:block;font-size:16px;}
+#modes{display:flex;gap:4px;padding:4px;margin-top:12px}
 #modes button{flex:1;min-height:36px;padding:6px 3px}
-#modes [aria-pressed=true]{background:#1755bb;color:white}
+
 #windStats b{font-size:clamp(15px,1.3vw,19px);overflow-wrap:anywhere}
 #wind summary svg{margin:0;height:22px}
 #value-mass{width:96px}
 #motion{display:flex;align-items:flex-start;gap:5%}
 #motion label{flex:1}
-#draft{display:flex;gap:7px;align-items:center;color:#d9ecff;border:1px solid #6392b9;background:#19395c;padding:9px 13px}
+#draft{display:flex;gap:7px;align-items:center;padding:9px 13px}
 #draft svg{width:20px;height:20px;margin:0}
-#draft:hover{border-color:white}
-#draft[aria-pressed=true]{color:#102743;background:#aee6ff;border-color:#aee6ff}
+
+
 article:has(#draft[aria-pressed=true]) #angle{display:none}
 article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;text-align:right}
 @media(max-width:800px){article:has(#draft[aria-pressed=true]){height:clamp(530px,70svh,650px)}}
 #fileBar{display:flex;gap:8px;align-items:center}
-#saveProject{background:#1755bb;color:white}
-#saveProject:hover{background:#12438f}
-#projectNote{margin:0 4vw;font-size:14px;color:#234877}
+
+
+#projectNote{margin:0 4vw;font-size:14px;}
 #projectNote:not(:empty){padding-bottom:10px}
 @media(max-width:980px){header{flex-wrap:wrap}#fileBar{order:3;flex:1 0 100%}#fileBar button{flex:1}}
-#dial{position:absolute;top:58px;left:4%;color:#60f4e3;background:#102743dc;border:1px solid #47788d;padding:6px;border-radius:12px;touch-action:none;user-select:none;cursor:crosshair;font-size:12px}
+#dial{position:absolute;top:58px;left:4%;padding:6px;touch-action:none;user-select:none;cursor:crosshair;font-size:12px}
 #dial svg{width:64px;height:64px;margin:2px auto}
 #windNeedle{transform-origin:center}
 #dial:disabled{opacity:.5}
-#dial:hover{border-color:#60f4e3}
+
 @media(max-width:600px){#dial svg{width:46px;height:46px}#dial{top:48px;padding:3px}}
 #diagramPanel{position:absolute;right:3%;top:60px;display:grid;gap:10px;pointer-events:none}
-#compass{pointer-events:auto;background:#102743ed;border:1px solid #47788d;border-radius:12px;padding:5px;color:#60f4e3}
-#compass #dial{display:block;position:static;background:none;border:0;padding:0;width:100%}
-#compass label{margin:0;gap:2px;color:inherit;font-size:13px}
-#bearing{font:500 15px system-ui;color:white;background:#19395c;border:1px solid #6392b9;border-radius:5px;text-align:center;width:61px;height:32px;padding:0}
+#compass{pointer-events:auto;padding:5px;}
+#compass #dial{display:block;position:static;padding:0;width:100%}
+#compass label{margin:0;gap:2px;font-size:13px}
+#bearing{font:500 15px system-ui;text-align:center;width:61px;height:32px;padding:0}
 #compass[hidden]{display:none}
-#compass:focus-within{border-color:#60f4e3}
-#legend{display:grid;grid-template-columns:auto;gap:4px;padding:10px;background:#0b2039ee;border:1px solid #416080;border-radius:9px;font:13px/1.45 system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
+
+#legend{display:grid;grid-template-columns:auto;gap:4px;padding:10px;font:13px/1.45 system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
 #legend span{display:flex;align-items:center;gap:8px;justify-content:space-between}
-#legend i{font-style:normal;color:#ffd174;font-weight:650}
-#legend span:nth-child(n+6) i{color:#60f4e3}
+#legend i{font-style:normal;font-weight:650}
+
 #legend small{font-size:inherit}
-.keys{display:grid;grid-template-columns:max-content auto;gap:5px 10px;font-size:13px;color:#415976;margin:12px 0}
-.keys dt{font-weight:650;color:#123e80}
+.keys{display:grid;grid-template-columns:max-content auto;gap:5px 10px;font-size:13px;margin:12px 0}
+.keys dt{font-weight:650;}
 .keys dd{margin:0}
-#windCalc h3,#calculation h3{margin:0 0 8px;font-size:15px;color:#123e80}
+#windCalc h3,#calculation h3{margin:0 0 8px;font-size:15px;}
 #windCalc b{font:20px Georgia,serif;text-align:center}
 @media(max-width:1090px),(max-height:690px){
  article{--strip:162px;min-height:638px}
@@ -150,7 +146,7 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
  #compass{display:flex;align-items:center;justify-self:center;gap:14px;padding:4px 12px}
  #compass #dial{display:flex;align-items:center;gap:10px;width:auto}
  #dial svg{width:50px;height:50px;margin:0}
- #legend{grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 3%;gap:2px 3%;font-size:12px;border-radius:0}
+ #legend{grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 3%;gap:2px 3%;font-size:12px;}
  #legend span{gap:3px}
  canvas{height:calc(100% - 176px - var(--strip))}
  footer{bottom:calc(185px + var(--strip))}
@@ -163,14 +159,14 @@ article:has(#draft[aria-pressed=true]) footer{justify-content:flex-end;left:46%;
  #legend small{overflow-wrap:anywhere;line-height:1.05;text-align:right}
  #bearing{width:53px;font-size:14px}
 }
-#formulaHelp{font-size:clamp(23px,2vw,28px);font-weight:800;line-height:1.2;color:#123e80;margin:24px 0 16px}
+#formulaHelp{font-size:clamp(23px,2vw,28px);font-weight:800;line-height:1.2;margin:24px 0 16px}
 
-header{position:sticky;top:0;z-index:5;background:white}
+header{position:sticky;top:0;z-index:5;}
 @media(min-width:801px) and (min-height:620px){
  html,body{overflow:hidden;overscroll-behavior:none}
  body{display:flex;flex-direction:column;height:100vh;height:100dvh}
  header{flex:none}
- #projectNote:not(:empty){position:absolute;bottom:12px;left:12px;max-width:45vw;z-index:6;background:white;padding:10px 14px;border-radius:8px;margin:0;pointer-events:none}
+ #projectNote:not(:empty){position:absolute;bottom:12px;left:12px;max-width:45vw;z-index:6;padding:10px 14px;margin:0;pointer-events:none}
  main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
  main article{position:relative;height:auto;min-height:0}
  aside{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-anchor:none}
@@ -182,9 +178,9 @@ header{position:sticky;top:0;z-index:5;background:white}
 }
 #motion{gap:10px}
 #motion button{flex:none}
-#moveCenter,#resetCenter{padding:5px 9px;color:#d9ecff;background:#19395c;border:1px solid #6392b9;line-height:1.15}
-#moveCenter[aria-pressed=true]{background:#ffd174;color:#102743;border-color:#ffd174}
-#moveCenter:hover,#resetCenter:hover{border-color:white}
+#moveCenter,#resetCenter{padding:5px 9px;line-height:1.15}
+
+
 canvas.picking{cursor:crosshair}
 canvas.movingCenter{cursor:grabbing}
 @media(max-width:600px),(min-width:801px) and (max-width:980px){
@@ -194,33 +190,114 @@ canvas.movingCenter{cursor:grabbing}
  #motion #draft svg{display:none}
 }
 @media(max-width:390px){#motion output{float:none;display:block}#motion input{margin-top:0}}
-#extra,#shapeOptions select,#shapeOptions input[type=number]{border:1px solid #b6cadd;background:#f5f9ff;color:#133f79;padding:9px;border-radius:7px;font:inherit;min-width:0}
+#extra,#shapeOptions select,#shapeOptions input[type=number]{padding:9px;font:inherit;min-width:0}
 #extra{width:100%;margin:12px 0;font-size:15px;font-weight:600}
-#shapeOptions{font-size:14px;color:#234877;margin-bottom:12px}
+#shapeOptions{font-size:14px;margin-bottom:12px}
 #shapeOptions input[type=number]{width:94px}
-#shapeOptions details{padding:10px;border:1px solid #c7d7e9;border-radius:8px;margin:12px 0}
+#shapeOptions details{padding:10px;margin:12px 0}
 #shapeOptions details[open] summary{margin-bottom:10px}
 #shapeOptions label{margin:5px 0}
 #shapeOptions button,#shapeOptions select{width:100%}
-#partsNote{color:#a44015}
+
 aside.custom #prism,aside.custom .bases fieldset+fieldset,aside.assembly #dimensions,aside.assembly #mass,aside.assembly .measure:has(#value-mass),aside.dome #h,aside.dome .measure:has(#value-h){display:none}
 aside.custom .bases{grid-template-columns:1fr}
 
-#language{display:flex;flex:none;border:1px solid #b4c6dc;border-radius:8px;padding:2px;gap:2px}
-#language button{border:none;cursor:pointer;color:inherit;background:transparent;padding:0 10px;min-height:36px;font:600 13px system-ui;border-radius:5px}
-#language button[aria-pressed=true]{background:#144fa8;color:white}
-#language button:focus-visible{outline:3px solid #ee9628;outline-offset:2px}
+#language{display:flex;flex:none;padding:2px;gap:2px}
+#language button{cursor:pointer;padding:0 10px;min-height:36px;font:600 13px system-ui;}
+
+#language button:focus-visible{outline:3px solid white;outline-offset:2px}
 @media(max-width:520px){header h1{max-width:42vw;font-size:clamp(16px,4.7vw,21px)}#language button{padding:0 7px}header{gap:4px;padding:9px 3vw}header a{font-size:12px!important}}
+
+/* A single uninterrupted landscape behind the controls and drawing. */
+html{color-scheme:dark;background:#152322;scrollbar-color:#ffffff60 transparent}
+body{isolation:isolate;color:white;font-family:"Helvetica Neue",Arial,sans-serif;text-shadow:0 1px 5px #0007}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,transparent 30%,#06111240 56%,#061112a8 85%),
+ linear-gradient(#07111b99,#09141942 36%,#050f12ba 92%),url(alpine.jpg) 40% center/cover no-repeat
+}
+::selection{background:#ffffff55}
+button,select,input,fieldset{color:inherit;background:transparent;border:0;border-radius:0;text-shadow:inherit}
+button,select,a,summary{cursor:pointer;text-underline-offset:.32em;text-decoration-thickness:1px}
+button:hover:not(:disabled),a:hover,summary:hover,#back,#moveCenter[aria-pressed=true],#draft[aria-pressed=true]{text-decoration:underline}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:1px solid white;outline-offset:1px}
+a{text-decoration:none}
+option{background:#172420;color:white}
+header{position:relative;padding:2.8vh 3.1vw;gap:12px}
+header h1{font-weight:400;letter-spacing:-.045em;font-size:clamp(20px,2.4vw,40px)}
+#language{order:-1;align-items:center;padding:0;gap:0;font:400 clamp(14px,1.35vw,25px)/1 Arial,sans-serif}
+#language button{font:inherit;min-width:44px;min-height:44px;padding:0}
+#language:before{content:"/";order:1;margin:0 .45em}
+#language button:last-child{order:2}
+:is(#language,#modes) button[aria-pressed=false]:not(:hover){opacity:.64}
+#fileBar{gap:2vw}
+#fileBar button{padding-inline:0}
+#view,#motion{padding-inline:0;left:5%;right:5%;width:auto}
+#motion{gap:1.6vw}
+#view label,#motion label,footer{font-family:inherit;font-weight:400;letter-spacing:0}
+canvas{filter:drop-shadow(0 1px 3px #0008)}
+input[type=range]{
+ appearance:none;-webkit-appearance:none;accent-color:white;
+ background:linear-gradient(#ffffffaa,#ffffffaa) center/100% 1.5px no-repeat
+}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;border-radius:50%;background:white;height:13px;width:13px}
+input[type=range]::-moz-range-thumb{border:0;border-radius:50%;background:white;height:13px;width:13px}
+input:is([type=text],[type=number]):hover{box-shadow:0 1px #ffffff80}
+#scale{height:2px;background:#ffffff45}
+#scale i,#scale em{background:white}
+#scale em{width:2px;top:-6px}
+aside{padding:10px 4vw 40px 2vw;scrollbar-width:thin}
+#extra{font:400 clamp(22px,2vw,34px)/1.25 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;padding:6px 0;margin:0 0 10px;min-height:44px;text-overflow:ellipsis}
+#modes{align-items:center;gap:12px;margin:0 0 16px;padding:0}
+#modes button{flex:none;padding:0}
+#modes:before{content:"/";order:1;opacity:.6}
+#modes button:last-child{order:2}
+#tiltActions{justify-content:space-between}
+#tiltActions button{flex:none;font-size:16px}
+#go:after{content:"⟶";margin-left:.7em}
+:is(#dimensions,#wind) summary{padding-inline:0;font-weight:500;font-size:17px}
+:is(#dimensions,#wind) summary:after{border-style:solid;border-width:0 1px 1px 0}
+#formulaHelp{font-weight:400;letter-spacing:-.03em}
+#state{font-size:19px;font-weight:500}
+@media(max-width:980px){
+ header{padding:12px 4vw;gap:4px}
+ #fileBar{gap:12px}
+ #language{font-size:14px}
+ #language button{min-width:35px}
+ #language:before{margin:0 .2em}
+ #motion{gap:5px;left:2%;right:2%}
+}
+@media(max-width:800px){
+ article{position:relative}
+ aside{padding:10px 6vw 44px}
+ body:before{background:linear-gradient(#06121ca6,#08131570 30%,#041012bf 75%),url(alpine.jpg) 25% center/cover no-repeat}
+ header h1{font-size:clamp(16px,4.7vw,21px);text-align:center;max-width:40vw}
+ #view{left:3%;right:3%}
+ article #view{padding-inline:0}
+}
+@media(max-width:390px){
+ #view button,#motion button{padding-inline:2px}
+ #motion{gap:3px}
+ #tiltActions button{font-size:14px}
+}
 </style>
 <header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
-<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="#548198"/><path d="M32 3v6m0 46v6M3 32h6" stroke="#a3c6ec"/><path stroke="#ffd174" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
+<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
 <button id="moveCenter" aria-pressed="false" title="Перетащи фигуру. Можно также удерживать Ctrl.">Сдвиг</button>
 <button id="resetCenter" title="Вернуть центр без изменения ракурса и масштаба">Сброс<br>центра</button>
 <button id="draft" aria-pressed="false" title="Показать или скрыть силы, углы и размеры"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V2m18 7V2M3 5h18M6 3 3 5l3 2m12-4 3 2-3 2M3 12h18v9H3zM8 12v5m4-5v3m4-3v5"/></svg>Чертёж</button>
 </div></article>
-<aside><nav aria-label="Шаблоны формы"><button>Призма</button><button>Усечённая пирамида</button><button>Пирамида</button><button>Цилиндр</button><button>Усечённый конус</button><button>Конус</button></nav>
-<select id="extra" aria-label="Дополнительные фигуры"><option value="">Другие фигуры и составная модель</option></select>
+<aside>
+<select id="extra" aria-label="Шаблоны формы">
+<option value="0">Призма</option>
+<option value="1">Усечённая пирамида</option>
+<option value="2">Пирамида</option>
+<option value="3">Цилиндр</option>
+<option value="4">Усечённый конус</option>
+<option value="5">Конус</option>
+<option value="" disabled>Призматоид</option>
+</select>
 <div id="shapeOptions" hidden></div>
 <div id="modes" role="group" aria-label="Масштаб объекта"><button id="real">Здание · м, т</button><button id="small">Макет · см, г</button></div>
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
@@ -276,15 +353,7 @@ aside.custom .bases{grid-template-columns:1fr}
 </aside></main>
 <script src="../locale.js"></script>
 <script>
-const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),buttons=[...document.querySelectorAll('aside>nav:first-child button')],{sin,cos,atan,PI}=Math
-buttons.forEach((b,i)=>{
-if(i>=3){
- const a=[15,8,0][i-3]
- b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 40 40"><ellipse cx="20" cy="31" rx="15" ry="5"/><path d="M5 31 L'+(20-a)+' 8 M35 31 L'+(20+a)+' 8"/>'+(a?'<ellipse cx="20" cy="8" rx="'+a+'" ry="4"/>':'')+'</svg>')
- return
-}
-let x=[4,12,20][i]
-b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 40 40"><path d="M4 31 L20 38 36 31 20 25Z M4 31 L'+x+' 7 20 2 '+(40-x)+' 7 36 31 M'+x+' 7 20 13 '+(40-x)+' 7 M20 13V38"/></svg>')})
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
 const axisFields=[...document.querySelectorAll('#view input[type=text]')]
 const axes=[...document.querySelectorAll('#view input[type=range]')],rad=PI/180
 let building=true, unit=tr('м')
@@ -409,7 +478,7 @@ function setSpec(obj){
 }
 extra.onchange=()=>{
  const id=extra.value
- if(!id){buttons[0].click();return}
+ if(!Object.hasOwn(kinds,id)){selectBasicShape(Number(id));return}
  setSpec(id==='stack'?{kind:id,parts:[0,1,2].map(newPart)}:{kind:id,value:kinds[id][4]||0})
  if(id==='ellipse'&&inputs[1].value===inputs[2].value)inputs[2].value=Math.max(4,Math.round(+inputs[1].value*65)/100)
  update()
@@ -626,7 +695,7 @@ fields.forEach((field,j)=>bindMeasure(field,inputs[j]))
 bindMeasure($('#bearing'),$('#direction'))
 function lock(locked){
  for(const el of [extra,...options.querySelectorAll('button,input,select')])el.disabled=locked
- for(const el of [...inputs,...fields,$('#bearing'),...buttons,$('#real'),$('#small'),$('#swap'),go])el.disabled=locked
+ for(const el of [...inputs,...fields,$('#bearing'),$('#real'),$('#small'),$('#swap'),go])el.disabled=locked
 }
 function finishReturn(){
  cancelAnimationFrame(frame)
@@ -893,7 +962,7 @@ $('#model').textContent=mesh?tr(kinds[spec.kind][0]):round?((S?tr('Наклон�
 syncFields()
 const heightLabel=tr('Высота ')+displayValue(inputs[0])+' '+unit
 if($('#heightSummary').textContent!==heightLabel)$('#heightSummary').textContent=heightLabel
-buttons.forEach((b,j)=>(b.setAttribute("aria-pressed",shape===j),b.classList.toggle("active",shape===j)))
+if(!spec)extra.value=shape<0?'':String(shape)
 $('#angle').textContent=tr('Наклон ')+fmt(T)+'°'
 $('#scale i').style.width=T/89*100+'%'
 $('#scale em').style.left=limit/89*100+'%'
@@ -905,7 +974,6 @@ go.disabled=falling||returning||(!down&&limit>89)
 if(!tipped&&limit>89)go.textContent=tr('Предел выше 89°')
 let near=Math.abs(T-limit)<.05
 $('#state').textContent=returning?tr('Фигура поднимается'):down?tr('Фигура упала'):falling?tr('Потеря устойчивости'):near?tr('На границе устойчивости'):unstable?tr('Потеря устойчивости'):building?tr('Модель сохраняет равновесие'):tr('Башня устойчива')
-$('#state').style.color=tipped?'#ad390e':'#126957'
 $('#info').textContent=returning?tr('Площадка плавно выравнивается.'):tipped?(down?tr('Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.'):tr('Фигура поворачивается вокруг края основания.')):speed?tr('До опрокидывания при этом наклоне — ещё ')+fmt(Math.max(0,criticalSpeed-speed))+tr(' м/с.'):tr('Высота центра масс — ')+fmt(z)+' '+unit+'. '+(near?tr('Вертикаль у края опоры.'):tr('До края опоры — ')+fmt(r-d)+' '+unit+'.')
 let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2;g.setTransform(2,0,0,2,0,0)}
 g.clearRect(0,0,w,h)
@@ -955,8 +1023,8 @@ function line(points,color,fill,width=1.3){
  if(fill){g.closePath();g.fillStyle=fill;g.fill()}
  g.strokeStyle=color;g.lineWidth=width;g.stroke()
 }
-line(pad,'#a3c6ec','#25456a')
-for(let i=-4;i<=4;i++)for(let j of [-1,1])line([-1,1].map(m=>j>0?[m>0?pad[1][0]:pad[0][0],0,i*q*.3]:[i*r*.3,0,m>0?pad[2][2]:pad[0][2]]),'#577696',null,.65)
+line(pad,'#ffffffb0','#ffffff16')
+for(let i=-4;i<=4;i++)for(let j of [-1,1])line([-1,1].map(m=>j>0?[m>0?pad[1][0]:pad[0][0],0,i*q*.3]:[i*r*.3,0,m>0?pad[2][2]:pad[0][2]]),'#ffffff48',null,.65)
 if(mesh){
  const depth=([x,y,b])=>sin(pitch)*(y*cos(u)-x*sin(u))+cos(pitch)*((x*cos(u)+y*sin(u))*sin(yaw)+b*cos(yaw))
  const faces=mesh.faces.map(face=>{
@@ -968,10 +1036,10 @@ if(mesh){
   const a=xy(pts[0]),b=xy(pts[1])
   const light=Math.abs(b[1]-a[1])/(Math.hypot(b[0]-a[0],b[1]-a[1])||1)
   const cap=pts.every(p=>p[1]===pts[0][1])
-  line(pts,dense?'#b8e3ff88':'#c6e8ff',cap?'#85c5f7bc':'rgba('+Math.round(52+42*light)+','+Math.round(127+53*light)+',225,.65)',dense?0.65:1.2)
+  line(pts,dense?'#ffffff55':'#ffffff',cap?'#ffffff4a':'rgba(255,255,255,'+(.055+.19*light)+')',dense?0.65:1.2)
  }
 }else{
-line(base,'#d3eaff','#346dad')
+line(base,'#ffffff','#ffffff30')
 if(round){
  // Project the curved surface as the hull of the two circular rims.
  const points=base.concat(C?top:[top[0]]).map(p=>({p,v:xy(p)})).sort((a,b)=>a.v[0]-b.v[0]||a.v[1]-b.v[1])
@@ -990,19 +1058,19 @@ if(round){
  }
  const hull=halfHull(points).concat(halfHull(points.reverse()))
  const light=g.createLinearGradient(cx-scale*radius,0,cx+scale*radius,0)
- light.addColorStop(0,'#1c5cb7a6');light.addColorStop(.42,'#78caff99');light.addColorStop(1,'#19549fbb')
- line(hull,'#d7efff',light,1.6)
- for(let i=0;i<base.length;i+=12)line([base[i],top[i]],'#b5ddff55',null,.85)
+ light.addColorStop(0,'#ffffff12');light.addColorStop(.42,'#ffffff46');light.addColorStop(1,'#ffffff0a')
+ line(hull,'#ffffff',light,1.6)
+ for(let i=0;i<base.length;i+=12)line([base[i],top[i]],'#ffffff55',null,.85)
  for(let k=1;k<10;k++){
   const t=k/10
   const loop=base.map((p,i)=>p.map((v,j)=>v+(top[i][j]-v)*t))
-  line([...loop,loop[0]],'#c4e4ff88',null,.8)
+  line([...loop,loop[0]],'#ffffff54',null,.8)
  }
 }else{
-for(let i=0;i<4;i++){let j=(i+1)%4;line([base[i],base[j],top[j],top[i]],'#c5e6ff',i%2?'#337bcd88':'#66bfff60')
-for(let f=.1;f<.99;f+=.1)line([i,j].map(n=>base[n].map((v,l)=>v*(1-f)+top[n][l]*f)),'#c4e4ff88',null,.8)}
+for(let i=0;i<4;i++){let j=(i+1)%4;line([base[i],base[j],top[j],top[i]],'#ffffff',i%2?'#ffffff18':'#ffffff38')
+for(let f=.1;f<.99;f+=.1)line([i,j].map(n=>base[n].map((v,l)=>v*(1-f)+top[n][l]*f)),'#ffffff54',null,.8)}
 }
-if(!round||C)line(top,'#cceaff','#99d8ff99')
+if(!round||C)line(top,'#ffffff','#ffffff50')
 }
 if(speed&&!tipped&&!drafting){
  const t=pressureHeight/H
@@ -1011,7 +1079,7 @@ if(speed&&!tipped&&!drafting){
  const [x,y]=xy(mesh?mesh.windPoint:[S*t-distance*wx,pressureHeight,-distance*wy])
  const [dx,dy]=project([wx,0,wy])
  g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx))
- g.strokeStyle=g.fillStyle='#60f4e3';g.lineWidth=2.5;g.lineCap='round'
+ g.strokeStyle=g.fillStyle='#ffffff';g.lineWidth=2.5;g.lineCap='round'
  const length=30+Math.min(60,speed*2)
  if(Math.hypot(dx,dy)<.08){
   g.beginPath();g.arc(0,0,10,0,2*PI);g.stroke()
@@ -1027,16 +1095,16 @@ if(speed&&!tipped&&!drafting){
 const foot=[center[0]+center[1]*Math.tan(u),0,center[2]]
 if(tipped){
  const half=round?r*.4:nx?q:r
- line([-half,half].map(v=>[nx*supportRadius-ny*v,0,ny*supportRadius+nx*v]),'#ffd174',null,3)
+ line([-half,half].map(v=>[nx*supportRadius-ny*v,0,ny*supportRadius+nx*v]),'#ffffff',null,3)
 }
 if(!tipped||foot[0]<=pad[1][0]){
-g.setLineDash([6,5]);line([center,foot],'#ffd174',null,2.5);g.setLineDash([])
-line([[0,0,0],foot],'#ffbc44',null,3)
+g.setLineDash([6,5]);line([center,foot],'#ffffff',null,2.5);g.setLineDash([])
+line([[0,0,0],foot],'#ffffff',null,3)
 }
-for(let p of (tipped&&foot[0]>pad[1][0]?[center]:[center,foot])){g.beginPath();g.arc(...xy(p),p===center?8:5,0,PI*2);g.fillStyle='#ffa51b';g.fill();g.strokeStyle='white';g.lineWidth=2;g.stroke()}
+for(let p of (tipped&&foot[0]>pad[1][0]?[center]:[center,foot])){g.beginPath();g.arc(...xy(p),p===center?8:5,0,PI*2);g.fillStyle='#ffffff';g.fill();g.strokeStyle='white';g.lineWidth=2;g.stroke()}
 if(drafting&&!tipped){
  const small=w<520||h<400, font=small?8.25:9.75, gap=small?17:26
- const ink='#b5eaff', gold='#ffd174'
+ const ink='#ffffff', gold='#ffffff'
  g.save()
  g.font='600 '+font+'px system-ui'
  g.textAlign='center';g.textBaseline='middle'
@@ -1054,7 +1122,7 @@ if(drafting&&!tipped){
  const panel=live?$('#diagramPanel'):null
  const right=live?w-5:w-145
  if(panel&&panel.offsetTop<h)used.push([panel.offsetLeft-4,panel.offsetTop,w,panel.offsetTop+panel.offsetHeight])
- const teal='#60f4e3', coral='#ff997f', green='#a5f4a3', pink='#ffb6e2'
+ const teal='#ffffff', coral='#ffffff', green='#ffffff', pink='#ffffff'
  function tag(anchor,name,color,n=[1,0]){
   labels.push({anchor,name,color,n,v:[-n[1],n[0]]})
  }
@@ -1092,7 +1160,7 @@ if(drafting&&!tipped){
  g.save()
  g.beginPath();g.moveTo(...edgePoint)
  g.arc(...edgePoint,radius2D,startAngle,slope,sideSign<0)
- g.closePath();g.fillStyle='#ffd17442';g.fill()
+ g.closePath();g.fillStyle='#ffffff42';g.fill()
  g.setLineDash([3,3])
  stroke(edgePoint,ray(startAngle,radius2D+8),ink)
  stroke(edgePoint,ray(critical,radius2D+6),coral)
@@ -1148,7 +1216,7 @@ if(drafting&&!tipped){
   const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2]
   if(dot(n,[mid[0]-cx,mid[1]-cy])<0)n=n.map(x=>-x)
   const start=add(a,n,gap),end=add(b,n,gap)
-  for(const pt of [a,b])stroke(add(pt,n,3),add(pt,n,gap+5),'#a6d7f0aa')
+  for(const pt of [a,b])stroke(add(pt,n,3),add(pt,n,gap+5),'#ffffffaa')
   stroke(add(start,v,-4),add(end,v,4))
   for(const pt of [start,end])stroke(add(add(pt,n,-4),v,-3),add(add(pt,n,4),v,3))
   labels.push({anchor:add(mid,n,gap),n,v,name})
@@ -1237,10 +1305,10 @@ function update(){
   fall()
  }
 }
-buttons.forEach((b,i)=>b.onclick=()=>{setSpec(null);setRound(i>=3)
+function selectBasicShape(i){setSpec(null);setRound(i>=3)
 let ratio=[1,.5,0][i%3]
 for(let j of (round?[1]:[1,2]))inputs[j+2].value=(+inputs[j].value*ratio).toFixed(3)
-inputs[5].value=0;update()})
+inputs[5].value=0;update()}
 inputs.forEach(i=>i.oninput=()=>{
  if(!spec&&round&&shape===3&&i===inputs[1])inputs[3].value=i.value
  update()
@@ -1490,7 +1558,7 @@ function refreshLanguage(){
  inputs.slice(0,6).forEach(i=>$('#unit-'+i.id).textContent=unit)
  $('#name-mass').textContent=tr(building?'Масса здания':'Масса макета')
  $('#unit-mass').textContent=tr(building?'т':'г')
- for(const option of extra.options)if(option.value)option.textContent=tr(kinds[option.value][0])
+ for(const option of extra.options)if(Object.hasOwn(kinds,option.value))option.textContent=tr(kinds[option.value][0])
  setRound(round)
  $('#name-depth').textContent=tr('Ширина')
  if(spec){

@@ -1,7 +1,7 @@
 const prefix = 'designer-preview-'
-const version = prefix + '6'
+const version = prefix + '7'
 const root = self.registration.scope
-const assets = ['./','lab/','intro.css','facade.jpg','garden.jpg','locale.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
+const assets = ['./','lab/','lab/alpine.jpg','intro.css','facade.jpg','garden.jpg','locale.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 self.addEventListener('install', event => event.waitUntil(
   caches.open(version).then(cache => cache.addAll(assets.map(asset => new Request(new URL(asset, root), {cache: 'reload'})))).then(() => self.skipWaiting())
 ))
