@@ -196,9 +196,9 @@ canvas.movingCenter{cursor:grabbing}
 @media(max-width:390px){#motion output{float:none;display:block}#motion input{margin-top:0}}
 </style>
 <header><h1>Архитектурный конструктор</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><a href="../" style="color:inherit;font-size:14px;white-space:nowrap">← К началу</a></header><p id="projectNote" role="status"></p>
-<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание меняют центр вращения."></canvas><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="#548198"/><path d="M32 3v6m0 46v6M3 32h6" stroke="#a3c6ec"/><path stroke="#ffd174" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
+<main><article><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="#548198"/><path d="M32 3v6m0 46v6M3 32h6" stroke="#a3c6ec"/><path stroke="#ffd174" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><b><span id="model"></span>● Центр масс</b><footer><span id="hint" role="status">Клик — вращать · Shift — ось Z</span><span id="angle"></span></footer><button id="back" hidden>Вернуть фигуру</button><div id="view"><div class="axis"><label>Y<input type="text" aria-label="Угол Y в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="20">°</label><input aria-label="Поворот вокруг оси Y" type="range" min="-180" max="180" step="0.01" value="20"></div><div class="axis"><label>X<input type="text" aria-label="Угол X в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="26">°</label><input aria-label="Поворот вокруг оси X" type="range" min="-180" max="180" step="0.01" value="26"></div><div class="axis"><label>Z<input type="text" aria-label="Угол Z в градусах" autocomplete="off" spellcheck="false" title="От −180° до 180°" value="0">°</label><input aria-label="Поворот вокруг оси Z" type="range" min="-180" max="180" step="0.01" value="0"></div><button id="home">Сброс<br>вида</button></div><div id="motion">
 <label>Масштаб <output for="zoom"></output><input id="zoom" aria-label="Масштаб" type="range" min="25" max="300" value="100" title="Колесо мыши над башней меняет масштаб"></label>
-<button id="moveCenter" aria-pressed="false" title="Выбери точку и перетащи её. Можно также удерживать Ctrl.">Перенести<br>центр</button>
+<button id="moveCenter" aria-pressed="false" title="Перетащи фигуру. Можно также удерживать Ctrl.">Сдвиг</button>
 <button id="resetCenter" title="Вернуть центр без изменения ракурса и масштаба">Сброс<br>центра</button>
 <button id="draft" aria-pressed="false" title="Показать или скрыть силы, углы и размеры"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V2m18 7V2M3 5h18M6 3 3 5l3 2m12-4 3 2-3 2M3 12h18v9H3zM8 12v5m4-5v3m4-3v5"/></svg>Чертёж</button>
 </div></article>
@@ -393,7 +393,7 @@ try{
 const angles=axes.map(a=>+a.value),target=angles.slice(),velocity=[0,0,0]
 let cameraFrame=0,previousTime=0,drag=null
 const wrap=x=>Math.abs(x)<=180?x:((x+180)%360+360)%360-180
-let orbit=null,pickOrbit=null,picking=false
+let orbit=null,picking=false
 function chooseCenter(on){
  picking=on
  $('#moveCenter').setAttribute('aria-pressed',String(on))
@@ -404,7 +404,7 @@ $('#moveCenter').onclick=()=>{stopCamera();chooseCenter(!picking)}
 $('#resetCenter').onclick=()=>{stopCamera();chooseCenter(false);orbit=null;draftLayout=null;draw()}
 function cameraHint(active){
  c.classList.toggle('following',active)
- $('#hint').textContent=picking?'Перетащи точку на чертеже':active?'Esc — стоп · Колесо — масштаб':matchMedia('(pointer: coarse)').matches?'Веди пальцем для поворота':'Клик — вращать · Shift — ось Z'
+ $('#hint').textContent=picking?'Перетащи фигуру':active?'Esc — стоп · Колесо — масштаб':matchMedia('(pointer: coarse)').matches?'Веди пальцем для поворота':'Клик — вращать · Shift — ось Z'
 }
 cameraHint(false)
 function stopCamera(){
@@ -591,13 +591,6 @@ let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w
 g.clearRect(0,0,w,h)
 if(!drafting||tipped)draftLayout=null
 scene(g,w,h,progress,drafting,tipped,zoom.value/100)
-if(orbit){
- const x=w*orbit.x,y=h*orbit.y
- g.save();g.translate(x,y);g.strokeStyle='#fff';g.lineWidth=1.5
- g.shadowColor='#102743';g.shadowBlur=3
- g.beginPath();g.arc(0,0,6,0,2*PI);g.stroke()
- g.beginPath();g.moveTo(-10,0);g.lineTo(10,0);g.moveTo(0,-10);g.lineTo(0,10);g.stroke();g.restore()
-}
 function scene(g,w,h,progress,drafting,tipped,zoomFactor){
 function project([x,y,b]){
 let X=x*cos(u)+y*sin(u),Y=y*cos(u)-x*sin(u)
@@ -629,42 +622,13 @@ for(let point of pad){
 }
 // Fit a sphere once per geometry, independent of all camera rotations.
 const center=pivot([S*f,z,0])
-const radius=Math.max(Math.hypot(1.35*r+Math.abs(S*f),1.35*q,z),
- Math.hypot(C/2+Math.abs(S*(1-f)),D/2,H-z))
+const radius=Math.hypot(Math.abs(S)/2+Math.max(1.35*r,C/2),Math.max(1.35*q,D/2),H/2)
 const scale=Math.max(1,Math.min(h-(drafting?154:100),w-(drafting?128:36)))/(2*radius)*zoomFactor
-const focus=orbit?pivot(orbit.offset.map((v,i)=>[S*f,z,0][i]+v*radius)):center
+// Rotate around the midpoint between the two base centers, independently of mass.
+const focus=pivot([S/2,H/2,0])
 const origin=project(focus),screen=orbit?[orbit.x*w,orbit.y*h]:[w/2,h/2]
 function xy(p){return project(p).map((v,i)=>screen[i]+scale*(v-origin[i]))}
 const [cx,cy]=xy(center)
-// Orthographic picking: find the frontmost triangle under the pointer.
-// Off the solid, use the screen plane passing through the centroid.
-pickOrbit=(x,y)=>{
- const basis=[[1,0,0],[0,1,0],[0,0,1]].map(project)
- const depth=([x,y,b])=>sin(pitch)*(y*cos(u)-x*sin(u))+cos(pitch)*((x*cos(u)+y*sin(u))*sin(yaw)+b*cos(yaw))
- const point=basis.map(([a,b])=>(a*(x-cx)+b*(y-cy))/scale)
- let nearest=-Infinity,hit=point
- function triangle(a,b,c){
-  const [ax,ay]=xy(a),[bx,by]=xy(b),[cx,cy]=xy(c)
-  const det=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay)
-  if(Math.abs(det)<1e-8)return
-  const p=((x-ax)*(cy-ay)-(y-ay)*(cx-ax))/det
-  const q=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/det
-  if(p<0||q<0||p+q>1)return
-  const v=a.map((n,i)=>n+p*(b[i]-n)+q*(c[i]-n)-center[i])
-  const distance=depth(v)
-  if(distance>nearest){nearest=distance;hit=v}
- }
- for(let i=0;i<base.length;i++){
-  const j=(i+1)%base.length
-  triangle(base[i],base[j],top[j]);triangle(base[i],top[j],top[i])
-  triangle(base[0],base[i],base[j]);triangle(top[0],top[i],top[j])
- }
- // Undo the fall rotation for a point stored in the upright frame.
- const along=hit[0]*nx+hit[2]*ny
- const correction=along*(cos(angle)-1)-hit[1]*sin(angle)
- return [hit[0]+nx*correction,hit[1]*cos(angle)+along*sin(angle),hit[2]+ny*correction].map(v=>v/radius)
-}
-function line(ps,color,fill,width=1.3){g.beginPath();ps.forEach(p=>g.lineTo(...xy(p)));if(fill){g.closePath();g.fillStyle=fill;g.fill()}g.strokeStyle=color;g.lineWidth=width;g.stroke()}
 line(pad,'#a3c6ec','#25456a')
 for(let i=-4;i<=4;i++)for(let j of [-1,1])line([-1,1].map(m=>j>0?[m>0?pad[1][0]:pad[0][0],0,i*q*.3]:[i*r*.3,0,m>0?pad[2][2]:pad[0][2]]),'#577696',null,.65)
 line(base,'#d3eaff','#346dad')
@@ -999,17 +963,16 @@ function pointerOnDrawing(e){
 }
 function moveCenter(e){
  const [x,y]=pointerOnDrawing(e)
- orbit.x=x;orbit.y=y
+ orbit={x:Math.max(0,Math.min(1,x+drag.dx)),y:Math.max(0,Math.min(1,y+drag.dy))}
  draw()
 }
 c.oncontextmenu=e=>{if(e.ctrlKey||drag?.center)e.preventDefault()}
 c.onpointerdown=e=>{
  if(!e.isPrimary||drag?.center)return
- if(pickOrbit&&((e.ctrlKey&&(e.button===0||e.button===2))||(picking&&e.button===0))){
+ if((e.ctrlKey&&(e.button===0||e.button===2))||(picking&&e.button===0)){
   e.preventDefault();stopCamera()
   const [x,y]=pointerOnDrawing(e)
-  orbit={x,y,offset:pickOrbit(x*c.clientWidth,y*c.clientHeight)}
-  drag={id:e.pointerId,center:true}
+  drag={id:e.pointerId,center:true,dx:(orbit?.x??.5)-x,dy:(orbit?.y??.5)-y}
   c.classList.add('movingCenter')
   c.setPointerCapture(e.pointerId)
   draw();return
@@ -1103,8 +1066,7 @@ function parseProject(text){
   (!building&&p.режим!=='макет')||(!round&&g.сечение!=='прямоугольник')||
   p.единицы.размеры!==(building?'м':'см')||p.единицы.масса!==(building?'т':'г'))throw Error()
  const center=view.центр??null
- if(center!==null&&(![center.x,center.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1)||
-  !Array.isArray(center.offset)||center.offset.length!==3||!center.offset.every(n=>Number.isFinite(n)&&Math.abs(n)<=1000)))throw Error()
+ if(center!==null&&![center.x,center.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1))throw Error()
  const section=b=>round?[b.диаметр,b.диаметр]:[b.длина,b.ширина]
  return validateProject({version:3,building,round,
   values:[g.высота,...section(g.низ),...section(g.верх),g.сдвиг_верха,
@@ -1144,7 +1106,7 @@ function applyProject(state){
  $('#draft').setAttribute('aria-pressed',drafting)
  selectMode(state.building,false,true)
  state.angles.forEach((v,i)=>angles[i]=target[i]=v)
- orbit=state.version===3?state.center??null:null
+ orbit=state.version===3&&state.center?{x:state.center.x,y:state.center.y}:null
  setZoom(state.zoom)
  draw()
 }
