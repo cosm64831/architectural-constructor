@@ -174,7 +174,6 @@ aside{padding:10px 4vw 40px 2vw;scrollbar-width:thin}
 #modes button:last-child{order:2}
 #tiltActions{justify-content:space-between}
 #tiltActions button{flex:none;font-size:16px}
-#go:after{content:"⟶";margin-left:.7em}
 :is(#dimensions,#wind) summary{padding-inline:0;font-weight:500;font-size:17px}
 :is(#dimensions,#wind) summary:after{border-style:solid;border-width:0 1px 1px 0}
 #formulaHelp{font-weight:400;letter-spacing:-.03em}
@@ -416,7 +415,7 @@ details[data-folding]{overflow:clip;overflow-clip-margin:10px;clip-path:inset(0 
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
 <p role="status" id="entryNote"></p><div id="scale" aria-hidden="true"><i></i><em></em></div>
 <div id="state" role="status"></div><p id="info"></p>
-<nav id="tiltActions" aria-label="Управление наклоном"><button id="go">Найти предел</button><button id="reset">Сбросить</button></nav>
+<nav id="tiltActions" aria-label="Управление наклоном"><button id="go">Найти предел</button></nav>
 </div>
 <div class="glassPanel" id="settingsPanel">
 <details id="dimensions">
@@ -1620,7 +1619,6 @@ inputs.forEach(i=>i.oninput=()=>{
  if(!spec&&round&&shape===3&&i===inputs[1])inputs[3].value=i.value
  update()
 })
-$('#reset').onclick=()=>selectMode(building,true)
 go.onclick=()=>{
  if(phase==='down'){restore();return}
  cancelAnimationFrame(frame)
