@@ -67,8 +67,7 @@ h1,h2{margin:0}
 #theory{
  position:relative;isolation:isolate;display:grid;grid-template-columns:43.25% 1fr;
  min-height:100vh;min-height:100dvh;
- background:radial-gradient(ellipse at 71% 48%,#07100fc2, #0b151555 54%,#08101033),
-            url(garden.jpg) 70% 55% / cover no-repeat
+ background:70% 55% / cover no-repeat
 }
 #theory:after{background:linear-gradient(#090e14 12%,transparent 92%);opacity:var(--shade,0)}
 #theory section{
