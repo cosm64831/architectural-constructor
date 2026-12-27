@@ -57,6 +57,13 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
  .editing #workspace{transform:none;filter:none}
  .editing #theory,.editing #language{transform:translateX(-20vw) scale(1.03);filter:blur(16px)}
 }
+@media (prefers-reduced-motion:no-preference) and (pointer:coarse){
+ #workspace,#theory,#language{
+  transition:transform .94s cubic-bezier(.32,0,.16,1),opacity .82s ease-in-out,filter .8s ease-in-out
+ }
+ #workspace{transform:translate3d(8vw,0,0);filter:none}
+ .editing #theory,.editing #language{transform:translate3d(-9vw,0,0);filter:blur(5px)}
+}
 </style>
 <div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div>
 <div id="pages">
@@ -117,8 +124,21 @@ function stopSlide(){
 function slideTo(target){
  stopSlide()
  if(mobile.matches){
-   target.focus({preventScroll:true})
-   pages.scrollTo({top:target.offsetTop,behavior:reducedMotion.matches?'auto':'smooth'})
+   const from=pages.scrollTop, distance=target.offsetTop-from
+   const duration=reducedMotion.matches?0:980*Math.min(1,Math.sqrt(Math.abs(distance)/pages.clientHeight))
+   let start
+   function glide(now){
+     start??=now
+     const t=duration?Math.min(1,(now-start)/duration):1
+     // Zero velocity and acceleration at both ends, independent of refresh rate.
+     pages.scrollTop=from+distance*t*t*t*(10+t*(6*t-15))
+     if(t<1)frame=requestAnimationFrame(glide)
+     else{
+       pages.scrollTop=target.offsetTop
+       target.focus({preventScroll:true})
+     }
+   }
+   frame=requestAnimationFrame(glide)
    return
  }
  const from=scrollY, delta=target.offsetTop-from
@@ -142,6 +162,10 @@ for(const link of document.querySelectorAll('a[href^="#"]')){
    if(location.hash!==link.hash)history.pushState(null,'',link.hash)
    slideTo($(link.hash))
  }
+}
+// Hand scrolling back to the user immediately on direct interaction.
+for(const event of ['touchstart','wheel','pointerdown','keydown']){
+ pages.addEventListener(event,()=>{if(mobile.matches)stopSlide()},{passive:true})
 }
 addEventListener('scroll',syncScene,{passive:true})
 mobile.addEventListener('change',()=>{
