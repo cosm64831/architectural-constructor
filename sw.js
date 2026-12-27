@@ -1,7 +1,7 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '32'
+const version = prefix + '33'
 const root = self.registration.scope
-const assets = ['./','lab/','lab/alpine.jpg','intro.css','facade.jpg','garden-light.jpg','locale.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
+const assets = ['./','lab/','lab/alpine.jpg','intro.css','facade.jpg','garden-light.jpg','locale.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png']
 self.addEventListener('install', event => event.waitUntil(
   caches.open(version).then(cache => cache.addAll(assets.map(asset => new Request(new URL(asset, root), {cache: 'reload'})))).then(() => self.skipWaiting())
 ))
@@ -20,7 +20,7 @@ self.addEventListener('fetch', event => {
   const cacheWrite=[]
   const responsePromise=(async () => {
     const cache = await caches.open(version)
-    const image=key.endsWith('.jpg')||key.endsWith('.png')
+    const image=key.endsWith('.jpg')
     if(image){
       const cached=await cache.match(key)
       if(cached)return cached
