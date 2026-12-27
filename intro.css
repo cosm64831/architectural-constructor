@@ -170,3 +170,37 @@ figcaption{min-height:60px;text-align:center}
  html,html.sliding,#pages{overflow:hidden;scroll-snap-type:none;overscroll-behavior:none}
  #intro,#theory{height:100dvh;overflow:auto;overscroll-behavior:contain}
 }
+
+/* Safari samples fixed, opaque edges for the browser controls. */
+.browserEdge{display:none}
+@media (display-mode:browser) and (pointer:coarse){
+ html:not(.standalone){
+  --sky:#162537;--ground:#14171d
+ }
+ html.gardenScene:not(.standalone){--sky:#22332f;--ground:#101c1b}
+ html.editing:not(.standalone){--sky:#384957;--ground:#061410}
+ html:not(.standalone) .browserEdge{
+  display:block;position:fixed;left:0;right:0;height:14px;
+  z-index:9;pointer-events:none
+ }
+ .sky{top:-8px;background-color:var(--sky)}
+ .ground{bottom:-8px;background-color:var(--ground)}
+ .browserEdge:after{
+  content:"";position:absolute;inset-inline:0;height:clamp(18px,4svh,40px);
+  background:currentColor
+ }
+ .sky:after{top:100%;color:var(--sky);mask-image:linear-gradient(black,transparent)}
+ .ground:after{bottom:100%;color:var(--ground);mask-image:linear-gradient(transparent,black)}
+ @media(prefers-reduced-motion:no-preference){
+  .browserEdge,.browserEdge:after{transition:background-color .4s ease,color .4s ease}
+ }
+ @media(orientation:portrait){
+  html:not(.standalone) #intro section,html:not(.standalone) #theory section{
+   -webkit-backdrop-filter:none;backdrop-filter:none;position:relative
+  }
+  html:not(.standalone) #intro img{height:125%;mask-image:linear-gradient(black 80%,transparent)}
+  html:not(.standalone) #intro section{background:linear-gradient(#10141ad1,#14171d 60%)}
+  html:not(.standalone) #theory #garden{height:130%;mask-image:linear-gradient(black 77%,transparent)}
+  html:not(.standalone) #theory section{background:linear-gradient(#0d1820e6,#101c1b 36%)}
+ }
+}

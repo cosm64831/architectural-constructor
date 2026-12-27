@@ -13,7 +13,7 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css?v=27">
+<link rel="stylesheet" href="intro.css?v=29">
 
 <style>
 html{overflow-x:clip;color-scheme:dark;background-color:#090e14}
@@ -65,6 +65,8 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
  .editing #theory,.editing #language{transform:translate3d(-9vw,0,0);filter:blur(5px)}
 }
 </style>
+<div class="browserEdge sky" aria-hidden="true"></div>
+<div class="browserEdge ground" aria-hidden="true"></div>
 <div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div>
 <div id="pages">
 <main id="intro" tabindex="-1">
@@ -107,6 +109,11 @@ if(garden.complete)revealGarden()
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const pages=$('#pages')
 const mobile=matchMedia('(pointer:coarse), (max-width:760px)')
+// Keep browser tint in sync with manual swipes as well as button navigation.
+const edgeObserver=new IntersectionObserver(([entry])=>{
+ document.documentElement.classList.toggle('gardenScene',entry.intersectionRatio<.5)
+},{root:pages,threshold:.5})
+edgeObserver.observe(intro)
 let frame
 function onTheory(){
  return theory.getBoundingClientRect().top<innerHeight/2
