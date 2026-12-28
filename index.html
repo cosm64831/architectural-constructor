@@ -26,20 +26,20 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{up
 html{overflow-x:clip;color-scheme:dark;background-color:#090e14}
 html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 @media (pointer:coarse),(max-width:760px){
- html,body{height:100%;overflow:hidden;overscroll-behavior:none}
- #pages{overscroll-behavior:none}
+ /* WKWebView must be able to pan the document directly. */
+ html:not(.editing){height:auto;overflow:visible;overflow-x:clip;scroll-snap-type:none}
+ body{height:auto;overflow:visible}
+ html.editing body{overflow:hidden}
+ html.editing{overscroll-behavior:none}
  body #workspace{height:var(--app-height,100%);bottom:auto}
- body #pages{
-  top:0;left:0;right:0;bottom:auto;height:var(--page-height,100%);
-  overflow-y:auto;-webkit-overflow-scrolling:touch;
-  scroll-padding-bottom:calc(20px + var(--safe-bottom))
- }
+ body #pages{position:static;height:auto;overflow:visible;overscroll-behavior:auto}
+ html.editing #pages{overflow:hidden}
  html.editing,html.editing body{background-color:#071510}
  html.standalone,html.standalone body{
-  position:relative;height:var(--app-height,100vh);min-height:100vh;
+  position:relative;min-height:100vh;
   background-color:#090e14
  }
- html.standalone.editing,html.standalone.editing body{background-color:#071510}
+ html.standalone.editing,html.standalone.editing body{height:var(--app-height,100vh);background-color:#071510}
  html.standalone body #workspace{
   position:absolute;top:0;height:100%;min-height:100vh
  }
@@ -56,7 +56,7 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 #theory input{touch-action:pan-y pinch-zoom}
 /* Only the outer viewport is height-constrained. Let both screens grow with text. */
 @media (pointer:coarse),(max-width:760px){
- #pages>main{height:auto;min-height:100%;max-height:none}
+ #pages>main{height:auto;min-height:var(--page-height,100vh);min-height:100svh;max-height:none}
  #pages section,#pages figure{min-width:0}
  #pages section>*{flex-shrink:0}
  #pages .cta{overflow-wrap:anywhere;max-width:100%}
@@ -164,12 +164,11 @@ function revealGarden(){
 garden.addEventListener('load',revealGarden)
 if(garden.complete)revealGarden()
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
-const pages=$('#pages')
 const mobile=matchMedia('(pointer:coarse), (max-width:760px)')
 // Keep browser tint in sync with manual swipes as well as button navigation.
 const edgeObserver=new IntersectionObserver(([entry])=>{
  document.documentElement.classList.toggle('gardenScene',entry.intersectionRatio<.5)
-},{root:pages,threshold:.5})
+},{root:null,threshold:.5})
 edgeObserver.observe(intro)
 let frame
 function onTheory(){
@@ -187,27 +186,9 @@ function stopSlide(){
 }
 function slideTo(target){
  stopSlide()
- if(mobile.matches){
-   const from=pages.scrollTop, distance=target.offsetTop-from
-   const duration=reducedMotion.matches?0:760*Math.min(1,Math.sqrt(Math.abs(distance)/pages.clientHeight))
-   let start
-   function glide(now){
-     start??=now
-     const t=duration&&!reducedMotion.matches?Math.min(1,(now-start)/duration):1
-     // Zero velocity and acceleration at both ends, independent of refresh rate.
-     pages.scrollTop=from+distance*t*t*t*(10+t*(6*t-15))
-     if(t<1)frame=requestAnimationFrame(glide)
-     else{
-       pages.scrollTop=target.offsetTop
-       target.focus({preventScroll:true})
-     }
-   }
-   frame=requestAnimationFrame(glide)
-   return
- }
  const from=scrollY, delta=target.offsetTop-from
  const start=performance.now()
- const duration=820*Math.min(1,Math.sqrt(Math.abs(delta)/innerHeight))
+ const duration=(mobile.matches?760:820)*Math.min(1,Math.sqrt(Math.abs(delta)/innerHeight))
  document.documentElement.classList.add('sliding')
  function move(now){
    const t=reducedMotion.matches||!duration?1:Math.min(1,Math.max(0,(now-start)/duration))
@@ -230,7 +211,7 @@ for(const link of document.querySelectorAll('a[href^="#"]')){
 }
 // Hand scrolling back to the user immediately on direct interaction.
 for(const event of ['touchstart','wheel','pointerdown','keydown']){
- pages.addEventListener(event,()=>{if(mobile.matches)stopSlide()},{passive:true})
+ window.addEventListener(event,()=>{if(mobile.matches)stopSlide()},{passive:true})
 }
 addEventListener('scroll',syncScene,{passive:true})
 mobile.addEventListener('change',()=>{
@@ -335,7 +316,7 @@ function enterEditor(){
  pending=false
  launch.removeAttribute('aria-busy')
  stopSlide()
- theoryScroll=Math.max(0,pages.scrollTop-theory.offsetTop)
+ theoryScroll=Math.max(0,scrollY-theory.offsetTop)
  if(location.hash!=='#editor')history.pushState(null,'','#editor')
  workspace.contentWindow.changeLanguage(root.lang)
  for(const node of [intro,theory,$('#language')])node.inert=true
@@ -423,10 +404,9 @@ addEventListener('hashchange',()=>{
  restoreScene()
  if(!mobile.matches){alignDesktop();return}
  if(location.hash==='#editor')return
- // Browser history restores the document scroll, but not the inner viewport.
- if(leavingEditor)pages.scrollTop=theory.offsetTop+theoryScroll
- else if(location.hash==='#theory')pages.scrollTop=theory.offsetTop
- else if(!location.hash||location.hash==='#intro')pages.scrollTop=0
+ if(leavingEditor)scrollTo(0,theory.offsetTop+theoryScroll)
+ else if(location.hash==='#theory')scrollTo(0,theory.offsetTop)
+ else if(!location.hash||location.hash==='#intro')scrollTo(0,0)
 })
 if(location.hash==='#editor'){
  theory.scrollIntoView()
@@ -463,7 +443,7 @@ function cancelPendingEditor(){
  if(pending&&location.hash!=='#editor'&&!onTheory())restoreScene()
 }
 addEventListener('scroll',cancelPendingEditor,{passive:true})
-pages.addEventListener('scroll',cancelPendingEditor,{passive:true})
+
 </script>
 </html>
 
