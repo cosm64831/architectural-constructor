@@ -268,6 +268,17 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  const quiet=matchMedia('(prefers-reduced-motion: reduce)')
  const style=document.createElement('style')
  style.textContent=`
+ :is(button,summary,.cta),:is(button,summary,.cta) *{-webkit-tap-highlight-color:transparent}
+ #dial{border-radius:18px}
+ .cta{border-radius:16px}
+ :is(button,summary,.cta)[data-lit]{
+  background-color:rgba(255,255,255,.23)!important;
+  opacity:1!important
+ }
+ #glassOpen[data-lit]{background-color:rgba(255,255,255,.32)!important}
+ @media(prefers-reduced-motion:no-preference){
+  :where(button,summary):not(:where([data-lit])){transition-property:background-color,opacity;transition-duration:.25s,.22s}
+ }
  #glassOpen,#glassDrawer button{
   display:flex;align-items:center;justify-content:center;border:0;color:inherit;
   background:none;cursor:pointer;margin:0;padding:0;text-decoration:none;text-shadow:none
@@ -325,15 +336,38 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   #motion.pulse:before{animation:glassWave .48s ease-out}
   @keyframes glassWave{0%,100%{transform:translateX(-50%) scaleY(0)}32%{transform:translateX(-50%) scaleY(1)}}
   #language:before,#modes:after{
-   width:auto;transform:none;transition:left .37s cubic-bezier(.22,.8,.22,1),right .37s cubic-bezier(.22,.8,.22,1) .09s
+   width:auto;transform:none;transition:left .58s cubic-bezier(.22,.8,.22,1),right .58s cubic-bezier(.22,.8,.22,1) .13s
   }
   #language:before{left:3px;right:calc(50% + 2px)}
-  html[lang=en] #language:before{left:calc(50% + 2px);right:3px;transform:none;transition-delay:.09s,0s}
+  html[lang=en] #language:before{left:calc(50% + 2px);right:3px;transform:none;transition-delay:.13s,0s}
   #modes:after{left:4px;right:calc(25% + 2px)}
-  #modes:has(#small[aria-pressed=true]):after{left:calc(25% + 2px);right:4px;transform:none;transition-delay:.09s,0s}
+  #modes:has(#small[aria-pressed=true]):after{left:calc(25% + 2px);right:4px;transform:none;transition-delay:.13s,0s}
  }
  `
  document.head.append(style)
+ // Give even a short tap a visible response on the entire rounded control.
+ let held
+ const releases=new WeakMap()
+ function release(){
+  if(!held)return
+  const node=held
+  held=null
+  releases.set(node,setTimeout(()=>node.removeAttribute('data-lit'),quiet.matches?0:105))
+ }
+ function light(e){
+  const node=e.target.closest('button:not(:disabled),summary,.cta')
+  if(!node)return
+  release()
+  clearTimeout(releases.get(node))
+  held=node
+  node.setAttribute('data-lit','')
+ }
+ document.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)light(e)},true)
+ for(const type of ['pointerup','pointercancel','dragstart','keyup'])document.addEventListener(type,release,true)
+ window.addEventListener('blur',release)
+ document.addEventListener('keydown',e=>{
+  if(!e.repeat&&(e.key==='Enter'||e.key===' '))light(e)
+ },true)
  const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
  const open=document.createElement('button')
  open.id='glassOpen'
@@ -360,11 +394,16 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  translate()
  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  let exiting=false
+ let sliding
  function slide(out){
   if(quiet.matches||!drawer.animate)return
-  return drawer.animate([{transform:'translateX(-110%)'},{transform:'translateX(0)'}],{
-   duration:out?210:380,easing:out?'cubic-bezier(.45,0,.85,.45)':'cubic-bezier(.18,.82,.21,1)',direction:out?'reverse':'normal'
+  const hidden='translateX(calc(-100% - 96px))'
+  const start=out?getComputedStyle(drawer).transform:hidden
+  sliding?.cancel()
+  sliding=drawer.animate([{transform:start},{transform:out?hidden:'translateX(0)'}],{
+   duration:out?510:620,easing:'cubic-bezier(.32,0,.18,1)',fill:'both'
   })
+  return sliding
  }
  open.onclick=()=>{
   const current=lab?2:onTheory()?1:0
@@ -377,6 +416,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   exiting=true
   try{await slide(true)?.finished}catch{}
   drawer.close()
+  sliding?.cancel()
   exiting=false
   if(index===undefined)return
   const id=sections[index]
