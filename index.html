@@ -20,7 +20,7 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css?v=35">
+<link rel="stylesheet" href="intro.css?v=36">
 
 <style>
 html{overflow-x:clip;color-scheme:dark;background-color:#090e14}
@@ -79,7 +79,7 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 <main id="intro" tabindex="-1">
 <img src="facade.jpg" alt="" fetchpriority="high">
 <section><h1 lang="en">Architectural<br>designer</h1>
-<a class="cta" href="#theory">Продолжить <span aria-hidden="true"></span></a></section>
+<a class="cta" href="#theory">Продолжить</a></section>
 </main>
 <main id="theory" tabindex="-1">
 <img id="garden" src="garden-light.jpg" alt="" loading="eager" decoding="async" fetchpriority="high">
@@ -88,7 +88,7 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 <p>Наклони площадку под однородной башней. Считаем, что основание не скользит.</p>
 <label for="tilt">Наклон площадки <output id="deg">12°</output></label>
 <input type="range" min="0" max="20" value="12" id="tilt">
-<a class="cta" href="lab/index.html">Открыть генератор <span aria-hidden="true"></span></a></section>
+<a class="cta" href="lab/index.html">Открыть генератор</a></section>
 <figure><svg id="trial" viewBox="0 0 480 405" role="img" aria-label="Положение отвеса относительно основания в момент наклона">
 <g transform="translate(220 320)"><g id="plane">
 <path d="M-200 0H340" stroke="white" stroke-width="2"/>
