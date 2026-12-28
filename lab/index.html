@@ -388,8 +388,9 @@ main article{
 #info{margin-bottom:8px;min-height:0}
 #tiltActions{margin:0 -8px;flex-wrap:wrap;gap:2px}
 #settingsPanel{padding-block:6px}
-#settingsPanel details{margin:0}
-#settingsPanel summary{margin-inline:-9px;padding:14px 9px;min-height:48px;border-radius:18px}
+/* Keep the entire rounded hit area inside the folding clip, including in Safari. */
+#settingsPanel details{--row-edge:9px;margin:0 calc(-1 * var(--row-edge));padding-inline:var(--row-edge)}
+#settingsPanel summary{margin-inline:calc(-1 * var(--row-edge));padding:14px var(--row-edge);min-height:48px;border-radius:18px}
 #settingsPanel details[open]{padding-bottom:10px}
 #settingsPanel details[open] summary{background:#ffffff0b}
 aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
