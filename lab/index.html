@@ -308,7 +308,12 @@ main article{
 #shapeMenu{
  position:fixed;inset:auto;margin:0;padding:6px;color:white;
  background-color:#12222c64;backdrop-filter:blur(32px) saturate(155%);-webkit-backdrop-filter:blur(32px) saturate(155%);
- overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fff6 transparent
+ overflow-y:auto;overscroll-behavior-y:none;scrollbar-width:thin;scrollbar-color:#fff6 transparent
+}
+/* Fade only the edges with more content beyond them. */
+#shapeMenu,#diagramPanel,aside{
+ mask-image:linear-gradient(to bottom,#0007,#000 var(--fade-start,0px),
+   #000 calc(100% - var(--fade-end,0px)),#0007)
 }
 #shapeMenu button{
  display:flex;align-items:center;text-align:left;width:100%;line-height:1.25;
@@ -418,8 +423,7 @@ body:after{
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  body{position:relative;padding:0;background-color:#071510}
  body::before{position:absolute;inset:0}
- #editorScroll{scrollbar-width:none}
- #editorScroll::-webkit-scrollbar{display:none}
+ #editorScroll{scrollbar-width:thin}
  @media(display-mode:standalone){
   html,body{min-height:100vh}
  }
@@ -582,6 +586,19 @@ $('aside').addEventListener('click',event=>{
  setExpanded(panel,!(folds.get(panel)?.open??panel.open))
 })
 const shapeButton=$('#shapeButton'),shapeMenu=$('#shapeMenu')
+const sidebar=$('aside'),editorScroll=$('#editorScroll')
+function updateEdges(box){
+ const top=box.scrollTop
+ box.style.setProperty('--fade-start',top>1?'16px':'0px')
+ box.style.setProperty('--fade-end',box.scrollHeight-box.clientHeight-top>1?'16px':'0px')
+}
+for(const box of [shapeMenu,$('#diagramPanel'),sidebar]){
+ const refresh=()=>updateEdges(box)
+ box.addEventListener('scroll',refresh,{passive:true})
+ const resize=new ResizeObserver(refresh)
+ resize.observe(box)
+ for(const child of box.children)resize.observe(child)
+}
 if(typeof shapeMenu.showPopover==='function'){
  extra.hidden=true
  shapeButton.hidden=shapeMenu.hidden=false
@@ -599,6 +616,36 @@ if(typeof shapeMenu.showPopover==='function'){
   shapeMenu.append(item)
   return {item,opt}
  })
+ // The fixed popover has no native scroll parent in the top layer.
+ function forwardScroll(delta){
+  const page=editorScroll.clientHeight?editorScroll:sidebar
+  page.scrollTop+=delta
+ }
+ shapeMenu.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||!e.cancelable||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
+  const dy=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?shapeMenu.clientHeight:1)
+  const top=shapeMenu.scrollTop
+  const limit=shapeMenu.scrollHeight-shapeMenu.clientHeight
+  const target=Math.max(0,Math.min(limit,top+dy))
+  e.preventDefault()
+  shapeMenu.scrollTop=target
+  if(top+dy!==target)forwardScroll(top+dy-target)
+ },{passive:false})
+ // Keep native touch momentum inside the menu. Only pass movement at an edge.
+ let finger=null
+ shapeMenu.addEventListener('touchstart',e=>{
+  finger=e.touches.length===1?e.touches[0]:null
+ },{passive:true})
+ shapeMenu.addEventListener('touchmove',e=>{
+  const prev=finger
+  if(!prev||e.touches.length!==1){finger=null;return}
+  finger=e.touches[0]
+  const dy=prev.clientY-finger.clientY
+  if(Math.abs(dy)<=Math.abs(prev.clientX-finger.clientX))return
+  const top=shapeMenu.scrollTop
+  const limit=shapeMenu.scrollHeight-shapeMenu.clientHeight
+  if(dy<0?top<=0:top>=limit-0.5)forwardScroll(dy)
+ },{passive:true})
  function positionMenu(){
   if(!shapeMenu.matches(':popover-open'))return
   const r=shapeButton.getBoundingClientRect()
@@ -626,6 +673,7 @@ if(typeof shapeMenu.showPopover==='function'){
    item.textContent=opt.text
    item.setAttribute('aria-checked',String(opt.selected))
   }
+  updateEdges(shapeMenu)
   const current=items.find(({opt})=>opt.selected)||items[0]
   current.item.focus({preventScroll:true})
   shapeMenu.scrollTop=Math.max(0,current.item.offsetTop-shapeMenu.clientHeight/2+current.item.offsetHeight/2)
