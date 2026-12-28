@@ -54,6 +54,8 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 #entryNote{font-size:13px;margin:8px 0 0}
 #entryNote:empty{display:none}
 @media(max-width:390px){.measure input{width:67px;padding-inline:3px}.measure>span{font-size:12px}}
+#formulaPanel summary{justify-content:space-between}
+#formulaPanel #windCalc{margin-top:14px}
 #calculation{margin:4px 0 14px;padding:10px 0 12px}
 #equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 8px;font:18px/1.2 Georgia,serif;}
 #equation>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -63,15 +65,15 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 .fraction>span:first-child{border-bottom:1px solid currentColor}
 #calculation p{margin:8px 0 0;font-size:13px}
 @media(max-width:375px){#equation{font-size:16px;column-gap:5px}}
-:is(#dimensions,#wind){padding:0;margin:0 0 12px}
-:is(#dimensions,#wind) summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px;font-size:15px}
-:is(#dimensions,#wind) summary::-webkit-details-marker{display:none}
+:is(#dimensions,#wind,#formulas){padding:0;margin:0 0 12px}
+:is(#dimensions,#wind,#formulas) summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px;font-size:15px}
+:is(#dimensions,#wind,#formulas) summary::-webkit-details-marker{display:none}
 
 :is(#heightSummary,#windSummary){margin-left:auto;font-size:13px;font-weight:500;text-align:right}
-:is(#dimensions,#wind) summary::after{content:"";flex:none;width:8px;height:8px;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 5px}
-:is(#dimensions,#wind)[open] summary::after{transform:rotate(225deg);margin-top:4px}
+:is(#dimensions,#wind,#formulas) summary::after{content:"";flex:none;width:8px;height:8px;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 5px}
+:is(#dimensions,#wind,#formulas)[open] summary::after{transform:rotate(225deg);margin-top:4px}
 
-@media(max-width:370px){:is(#dimensions,#wind) summary{font-size:14px;padding:10px 8px}:is(#heightSummary,#windSummary){font-size:12px}}
+@media(max-width:370px){:is(#dimensions,#wind,#formulas) summary{font-size:14px;padding:10px 8px}:is(#heightSummary,#windSummary){font-size:12px}}
 
 #windStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 #windStats div{padding:10px;font-size:13px}
@@ -106,7 +108,6 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 .keys dd{margin:0}
 #windCalc h3,#calculation h3{margin:0 0 8px;font-size:15px;}
 #windCalc b{font:20px Georgia,serif;text-align:center}
-#formulaHelp{font-size:clamp(23px,2vw,28px);font-weight:800;line-height:1.2;margin:24px 0 16px}
 
 header{position:sticky;top:0;z-index:5;}
 @media(min-width:801px) and (min-height:620px){
@@ -192,9 +193,8 @@ aside{padding:10px 4vw 40px 2vw;scrollbar-width:thin}
 
 #tiltActions{justify-content:space-between}
 #tiltActions button{flex:none;font-size:16px}
-:is(#dimensions,#wind) summary{padding-inline:0;font-weight:500;font-size:17px}
-:is(#dimensions,#wind) summary:after{border-style:solid;border-width:0 1px 1px 0}
-#formulaHelp{font-weight:400;letter-spacing:-.03em}
+:is(#dimensions,#wind,#formulas) summary{padding-inline:0;font-weight:500;font-size:17px}
+:is(#dimensions,#wind,#formulas) summary:after{border-style:solid;border-width:0 1px 1px 0}
 #t{margin-bottom:12px}
 #state{font-size:19px;font-weight:500}
 @media(max-width:980px){
@@ -385,14 +385,13 @@ main article{
 }
 #info{margin-bottom:8px;min-height:0}
 #tiltActions{margin:0 -8px;flex-wrap:wrap;gap:2px}
-#settingsPanel{padding-block:6px}
+:is(#settingsPanel,#formulaPanel){padding-block:6px}
 /* Keep the entire rounded hit area inside the folding clip, including in Safari. */
-#settingsPanel details{--row-edge:9px;margin:0 calc(-1 * var(--row-edge));padding-inline:var(--row-edge)}
-#settingsPanel summary{margin-inline:calc(-1 * var(--row-edge));padding:14px var(--row-edge);min-height:48px;border-radius:18px}
-#settingsPanel details[open]{padding-bottom:10px}
-#settingsPanel details[open] summary{background:#ffffff0b}
+:is(#settingsPanel,#formulaPanel) details{--row-edge:9px;margin:0 calc(-1 * var(--row-edge));padding-inline:var(--row-edge)}
+:is(#settingsPanel,#formulaPanel) summary{margin-inline:calc(-1 * var(--row-edge));padding:14px var(--row-edge);min-height:48px;border-radius:18px}
+:is(#settingsPanel,#formulaPanel) details[open]{padding-bottom:10px}
+:is(#settingsPanel,#formulaPanel) details[open] summary{background:#ffffff0b}
 aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
-#formulaHelp{margin:0 0 17px}
 #calculation{margin:15px 0 0;padding:16px 0 0;border-top:1px solid #ffffff26}
 #calculation dl{margin-bottom:0}
 .keys dd{min-width:0;overflow-wrap:anywhere}
@@ -400,12 +399,12 @@ aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
 #language button,#swap,#back,#shapeOptions button,#shapeOptions summary{border-radius:18px}
 @media(hover:hover){
  :is(#language,#tiltActions,#shapeOptions) button:not(:disabled):hover,
- #settingsPanel details summary:hover,#shapeOptions summary:hover,#swap:hover,#back:hover{background:#ffffff1c}
+ :is(#settingsPanel,#formulaPanel) details summary:hover,#shapeOptions summary:hover,#swap:hover,#back:hover{background:#ffffff1c}
 }
 @media(max-width:800px){aside{padding-inline:4vw}}
 @media(max-width:599px){aside{padding-inline:3.5vw}}
 @container(max-width:310px){
- #settingsPanel summary, #tiltActions button, #dimensions summary, #wind summary{font-size:14px;gap:5px}
+ :is(#settingsPanel,#formulaPanel) summary, #tiltActions button, #dimensions summary, #wind summary{font-size:14px;gap:5px}
  #heightSummary,#windSummary{font-size:12px}
  #modes button{padding-inline:7px;font-size:13px}
  .bases{gap:10px}
@@ -416,12 +415,12 @@ aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
 }
 /* Reveal the list from the edge nearest its trigger. */
 @media(prefers-reduced-motion:no-preference){
- #shapeButton:after,#settingsPanel summary:after{
+ #shapeButton:after,:is(#settingsPanel,#formulaPanel) summary:after{
   transition:transform .52s cubic-bezier(.22,.75,.22,1),margin-top .52s ease
  }
- #settingsPanel summary{transition:background-color .2s ease}
- #settingsPanel details[data-closing] summary:after{transform:rotate(45deg);margin-top:-4px}
- #settingsPanel details[data-closing] summary{background:transparent}
+ :is(#settingsPanel,#formulaPanel) summary{transition:background-color .2s ease}
+ :is(#settingsPanel,#formulaPanel) details[data-closing] summary:after{transform:rotate(45deg);margin-top:-4px}
+ :is(#settingsPanel,#formulaPanel) details[data-closing] summary{background:transparent}
 }
 #shapeMenu[inert]{pointer-events:none}
 details[data-folding]{overflow:clip;overflow-clip-margin:10px;clip-path:inset(0 -10px)}
@@ -503,8 +502,8 @@ body:after{
 <p>Ветер действует параллельно площадке. Масса при смене формы сохраняется. Скольжение, грунт, деформации и порывы не учитываются. Пороги силы и скорости зависят от наклона, порог наклона — от ветра.</p>
 </details>
 </div>
-<section class="glassPanel" aria-labelledby="formulaHelp">
-<h2 id="formulaHelp">Справка по формулам</h2>
+<div class="glassPanel" id="formulaPanel">
+<details id="formulas"><summary id="formulaHelp">Справка по формулам</summary>
 <p id="shapeMethod" hidden>Для сложных форм используется приближённый расчёт по сечениям. Секции считаются жёстко соединёнными. Устойчивость оценивается по общей опоре без проверки прочности соединений.</p>
 <div id="windCalc">
 <h3>Предел с учетом ветра</h3>
@@ -535,7 +534,7 @@ body:after{
 <dt>arctg</dt><dd>Арктангенс возвращает угол, тангенс которого равен d / hц.</dd>
 </dl>
 </div>
-</section>
+</details></div>
 </aside></main></div>
 <script src="../locale.js"></script>
 <script>
