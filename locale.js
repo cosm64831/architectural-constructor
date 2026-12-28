@@ -331,13 +331,13 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  #glassDrawer[open]{display:flex;flex-direction:column;gap:4px}
  #glassDrawer::backdrop{background:transparent}
  #glassDrawer .glassHead{display:flex;align-items:flex-start;gap:6px;padding:0 0 8px 12px;flex:none}
-  #glassDrawer .glassHead button{flex:none;margin-left:auto;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff42}
+ #glassDrawer .glassHead button{flex:none;margin-left:auto;width:44px;height:44px;box-shadow:none;background:transparent!important}
+ #glassDrawer .glassHead strong:focus{outline:none}
  #glassDrawer .glassHead button svg{width:18px;height:18px}
  #glassDrawer strong{margin:4px 0 0;font:400 clamp(20px,7.25vw,30px)/1.04 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.045em}
  #glassDrawer>button{font:inherit;text-shadow:inherit;gap:14px;text-align:left;justify-content:flex-start;min-height:48px;padding:0 14px;border-radius:20px;flex:none}
- @media(hover:hover){#glassDrawer button:hover{background:#ffffff12}}
+ @media(hover:hover){#glassDrawer>button:hover{background:#ffffff12}}
  #glassDrawer>button[aria-current]{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff38,inset 0 1px 1px #ffffff24}
- #glassDrawer [aria-current]:after{content:"";width:6px;height:6px;border-radius:100%;background:currentColor;margin-left:auto}
  #glassDrawer button:focus-visible{outline:2px solid white;outline-offset:1px}
  @media(max-height:520px){#glassDrawer strong{font-size:21px;margin:0}#glassDrawer>button{min-height:44px}}
  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#glassDrawer{background:#141414df}}
@@ -390,7 +390,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  drawer.id='glassDrawer'
  const sections=['intro','theory','editor']
  const paths=['M3 10 12 3l9 7v11h-7v-7h-4v7H3Z','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14','M12 2 22 7.5v10L12 23 2 17.5v-10ZM2 7.5 12 13l10-5.5M12 13v10']
- drawer.innerHTML='<div class="glassHead"><strong>Architectural <br>designer</strong><button autofocus>'+icon('M5 5l14 14M19 5 5 19')+'</button></div>'+paths.map(d=>'<button>'+icon(d)+'<span></span></button>').join('')
+ drawer.innerHTML='<div class="glassHead"><strong tabindex="-1" autofocus>Architectural <br>designer</strong><button>'+icon('M5 5l14 14M19 5 5 19')+'</button></div>'+paths.map(d=>'<button>'+icon(d)+'<span></span></button>').join('')
  document.body.append(drawer)
  const close=drawer.querySelector('button')
  const choices=drawer.querySelectorAll(':scope>button')
