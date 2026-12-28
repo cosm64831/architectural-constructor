@@ -20,7 +20,7 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css?v=34">
+<link rel="stylesheet" href="intro.css?v=35">
 
 <style>
 html{overflow-x:clip;color-scheme:dark;background-color:#090e14}
@@ -219,7 +219,6 @@ function pose(angle,turn){
 }
 function showAngle(angle){
  $('#deg').value=angle+'°'
- tilt.style.setProperty('--level',angle/tilt.max*100+'%')
 }
 function update(){
  if(tilt.disabled)return
