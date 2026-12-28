@@ -337,7 +337,7 @@ main article{
 #shapeMenu button[aria-checked=true]:before{content:"✓"}
 #shapeMenu button[aria-checked=true]{background:#ffffff24}
 #shapeMenu button:focus-visible{outline-offset:-2px}
-#shapeMenu button:hover,#shapeButton:hover,#fileBar button:hover{text-decoration:none;background-color:#ffffff20}
+@media(hover:hover){#shapeMenu button:hover,#shapeButton:hover,#fileBar button:hover{text-decoration:none;background-color:#ffffff20}}
 @media(max-width:980px){
  header h1{max-width:none;text-align:right}
  #fileBar{flex:0 1 420px;max-width:100%;margin-inline:auto}
@@ -355,7 +355,7 @@ main article{
 #stabilityPanel{padding-block:12px 9px}
 #modes button,#tiltActions button{border-radius:18px;padding-inline:10px}
 #modes{
- --slide:.4s cubic-bezier(.22,.8,.22,1);
+ --slide:.62s cubic-bezier(.22,.8,.22,1);
  grid-template-columns:3fr 1fr;padding:4px;border-radius:28px;
  background:#06152140;box-shadow:inset 0 0 0 1px #ffffff24
 }
@@ -418,29 +418,13 @@ aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
 /* Reveal the list from the edge nearest its trigger. */
 @media(prefers-reduced-motion:no-preference){
  #shapeButton:after,#settingsPanel summary:after{
-  transition:transform .32s cubic-bezier(.22,.75,.22,1),margin-top .32s ease
+  transition:transform .52s cubic-bezier(.22,.75,.22,1),margin-top .52s ease
  }
  #settingsPanel summary{transition:background-color .2s ease}
  #settingsPanel details[data-closing] summary:after{transform:rotate(45deg);margin-top:-4px}
  #settingsPanel details[data-closing] summary{background:transparent}
- @supports (transition-behavior:allow-discrete){
-  #shapeMenu{
-   --fold:inset(0 0 96% 0 round 24px);
-   opacity:0;clip-path:var(--fold);pointer-events:none;
-   transition:clip-path .23s ease-in,opacity .19s ease-in,
-    display .23s allow-discrete,overlay .23s allow-discrete
-  }
-  #shapeMenu[data-up]{--fold:inset(96% 0 0 0 round 24px)}
-  #shapeMenu:popover-open{
-   opacity:1;clip-path:inset(0 round 24px);pointer-events:auto;
-   transition:clip-path .36s cubic-bezier(.2,.8,.24,1),opacity .22s ease-out,
-    display .36s allow-discrete,overlay .36s allow-discrete
-  }
-  @starting-style{
-   #shapeMenu:popover-open{opacity:0;clip-path:var(--fold)}
-  }
- }
 }
+#shapeMenu[inert]{pointer-events:none}
 details[data-folding]{overflow:clip;overflow-clip-margin:10px;clip-path:inset(0 -10px)}
 html{
  --top:max(env(safe-area-inset-top,0px),var(--outer-top,0px));
@@ -484,8 +468,8 @@ body:after{
 <span id="angle"></span>
 </div></article>
 <aside>
-<button hidden type="button" id="shapeButton" aria-haspopup="menu" aria-expanded="false" aria-controls="shapeMenu" popovertarget="shapeMenu"></button>
-<div hidden id="shapeMenu" role="menu" aria-label="Шаблоны формы" popover="auto"></div>
+<button hidden type="button" id="shapeButton" aria-haspopup="menu" aria-expanded="false" aria-controls="shapeMenu"></button>
+<div hidden id="shapeMenu" role="menu" aria-label="Шаблоны формы" popover="manual"></div>
 <select id="extra" aria-label="Шаблоны формы">
 <option value="0">Призма</option>
 <option value="1">Усечённая пирамида</option>
@@ -603,11 +587,12 @@ function setExpanded(panel,open,animate=true){
  panel.toggleAttribute('data-closing',!open)
  panel.setAttribute('data-folding','')
  const animation=panel.animate([{height:from+'px'},{height:to+'px'}],{
-  duration:open?340:270,easing:'cubic-bezier(.25,.78,.25,1)'
+  duration:open?560:510,easing:'cubic-bezier(.35,0,.18,1)',fill:'both'
  })
  folds.set(panel,{animation,open})
  animation.onfinish=()=>{
   if(folds.get(panel)?.animation!==animation)return
+  animation.cancel()
   panel.open=open
   panel.removeAttribute('data-folding')
   panel.removeAttribute('data-closing')
@@ -635,6 +620,7 @@ for(const box of [shapeMenu,$('#diagramPanel'),sidebar]){
  resize.observe(box)
  for(const child of box.children)resize.observe(child)
 }
+let closeShapes=()=>{}
 if(typeof shapeMenu.showPopover==='function'){
  extra.hidden=true
  shapeButton.hidden=shapeMenu.hidden=false
@@ -644,7 +630,7 @@ if(typeof shapeMenu.showPopover==='function'){
   item.setAttribute('role','menuitemradio')
   item.tabIndex=-1
   item.onclick=()=>{
-   shapeMenu.hidePopover()
+   closeShapes()
    shapeButton.focus({preventScroll:true})
    extra.value=opt.value
    extra.onchange()
@@ -683,9 +669,9 @@ if(typeof shapeMenu.showPopover==='function'){
   if(dy<0?top<=0:top>=limit-0.5)forwardScroll(dy)
  },{passive:true})
  function positionMenu(){
-  if(!shapeMenu.matches(':popover-open'))return
+  if(!expanded)return
   const r=shapeButton.getBoundingClientRect()
-  if(r.bottom<0||r.top>innerHeight){shapeMenu.hidePopover();return}
+  if(r.bottom<0||r.top>innerHeight){closeShapes();return}
   const up=r.top>innerHeight-r.bottom
   shapeMenu.toggleAttribute('data-up',up)
   const available=(up?r.top:innerHeight-r.bottom)-20
@@ -694,31 +680,75 @@ if(typeof shapeMenu.showPopover==='function'){
    top:up?'auto':r.bottom+8+'px',bottom:up?innerHeight-r.top+8+'px':'auto'
   })
  }
- shapeMenu.addEventListener('beforetoggle',event=>{
-  if(event.newState==='open'){
-   const r=shapeButton.getBoundingClientRect()
-   shapeMenu.toggleAttribute('data-up',r.top>innerHeight-r.bottom)
+ // Keep the native top layer until the last frame, including on Safari.
+ let expanded=false, reveal
+ function animateList(show){
+  const old=reveal
+  const style=getComputedStyle(shapeMenu)
+  const edge=shapeMenu.hasAttribute('data-up')?'96% 0% 0% 0%':'0% 0% 96% 0%'
+  const folded={clipPath:'inset('+edge+' round 24px)',opacity:0}
+  const full={clipPath:'inset(0% 0% 0% 0% round 24px)',opacity:1}
+  const start=old?{clipPath:style.clipPath,opacity:style.opacity}:show?folded:full
+  old?.cancel()
+  reveal=null
+  if(reduceMotion.matches||!shapeMenu.animate){
+   if(!show)shapeMenu.hidePopover()
+   return
   }
- })
- shapeMenu.addEventListener('toggle',()=>{
-  const open=shapeMenu.matches(':popover-open')
-  shapeButton.setAttribute('aria-expanded',open)
-  if(!open)return
+  const anim=shapeMenu.animate([start,show?full:folded],{
+   duration:show?580:510,easing:'cubic-bezier(.32,0,.2,1)',fill:'both'
+  })
+  reveal=anim
+  anim.onfinish=()=>{
+   if(reveal!==anim)return
+   if(!expanded)shapeMenu.hidePopover()
+   anim.cancel()
+   reveal=null
+  }
+ }
+ closeShapes=()=>{
+  if(!expanded)return
+  expanded=false
+  shapeButton.setAttribute('aria-expanded','false')
+  shapeMenu.inert=true
+  animateList(false)
+ }
+ function openShapes(){
+  if(expanded||shapeButton.disabled)return
+  expanded=true
+  shapeMenu.inert=false
+  shapeButton.setAttribute('aria-expanded','true')
+  if(!shapeMenu.matches(':popover-open'))shapeMenu.showPopover()
   positionMenu()
+  if(!expanded)return
   for(const {item,opt} of items){
    item.textContent=opt.text
    item.setAttribute('aria-checked',String(opt.selected))
   }
-  updateEdges(shapeMenu)
   const current=items.find(({opt})=>opt.selected)||items[0]
   current.item.focus({preventScroll:true})
   shapeMenu.scrollTop=Math.max(0,current.item.offsetTop-shapeMenu.clientHeight/2+current.item.offsetHeight/2)
- })
+  updateEdges(shapeMenu)
+  animateList(true)
+ }
+ shapeButton.onclick=()=>expanded?closeShapes():openShapes()
+ function dismissOutside(e){
+  if(expanded&&!shapeButton.contains(e.target)&&!shapeMenu.contains(e.target))closeShapes()
+ }
+ document.addEventListener('pointerdown',dismissOutside,true)
+ document.addEventListener('focusin',dismissOutside)
+ document.addEventListener('keydown',e=>{
+  if(!expanded||e.key!=='Escape')return
+  e.preventDefault()
+  e.stopPropagation()
+  closeShapes()
+  shapeButton.focus({preventScroll:true})
+ },true)
  shapeButton.onkeydown=e=>{
-  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();shapeMenu.showPopover()}
+  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openShapes()}
  }
  shapeMenu.onkeydown=e=>{
-  if(e.key==='Tab'){shapeMenu.hidePopover();return}
+  if(e.key==='Tab'){closeShapes();shapeButton.focus({preventScroll:true});return}
   const index=items.findIndex(({item})=>item===document.activeElement)
   const next={ArrowDown:index+1,ArrowUp:index-1,Home:0,End:items.length-1}
   if(!Object.hasOwn(next,e.key))return
@@ -1132,7 +1162,7 @@ fields.forEach((field,j)=>bindMeasure(field,inputs[j]))
 bindMeasure($('#bearing'),$('#direction'))
 function lock(locked){
  shapeButton.disabled=locked
- if(locked&&shapeMenu.hidePopover)shapeMenu.hidePopover()
+ if(locked)closeShapes()
  for(const el of [extra,...options.querySelectorAll('button,input,select')])el.disabled=locked
  for(const el of [...inputs,...fields,$('#bearing'),$('#real'),$('#small'),$('#swap'),go])el.disabled=locked
 }
