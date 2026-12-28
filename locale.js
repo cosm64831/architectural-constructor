@@ -614,7 +614,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   const dt=Math.max(1,Math.min(64,now-m.last))
   m.last=now
   if(m.pointer===null)m.to=m.position()
-  m.x+=(m.to-m.x)*(1-Math.exp(-dt/(m.pointer===null?54:28)))
+  m.x+=(m.to-m.x)*(1-Math.exp(-dt/(m.pointer===null?108:56)))
   if(Math.abs(m.to-m.x)<.1){
    if(m.pointer===null)return stop()
    m.x=m.to
