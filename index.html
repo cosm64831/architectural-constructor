@@ -28,14 +28,19 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 @media (pointer:coarse),(max-width:760px){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  #pages{overscroll-behavior:none}
- body #workspace,body #pages{height:var(--app-height,100dvh);bottom:auto}
+ body #workspace{height:var(--app-height,100%);bottom:auto}
+ body #pages{
+  top:0;left:0;right:0;bottom:auto;height:var(--page-height,100%);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  scroll-padding-bottom:calc(20px + var(--safe-bottom))
+ }
  html.editing,html.editing body{background-color:#071510}
  html.standalone,html.standalone body{
   position:relative;height:var(--app-height,100vh);min-height:100vh;
   background-color:#090e14
  }
  html.standalone.editing,html.standalone.editing body{background-color:#071510}
- html.standalone body :is(#workspace,#pages){
+ html.standalone body #workspace{
   position:absolute;top:0;height:100%;min-height:100vh
  }
 }
@@ -48,7 +53,52 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 #garden.loaded{opacity:1}
 #theory:before{content:"";z-index:-1;background:radial-gradient(ellipse at 71% 48%,#07100fc2,#0b151555 54%,#08101033)}
 @media(max-aspect-ratio:1/1),(max-width:760px){#garden{grid-row:1 / 2;object-position:55% center}#theory:before{grid-row:1 / 2;background:linear-gradient(#09131e77,transparent 46%),radial-gradient(ellipse at 50% 56%,#06110f85,#09151222)}}
-#theory input{touch-action:none}
+#theory input{touch-action:pan-y pinch-zoom}
+/* Only the outer viewport is height-constrained. Let both screens grow with text. */
+@media (pointer:coarse),(max-width:760px){
+ #pages>main{height:auto;min-height:100%;max-height:none}
+ #pages section,#pages figure{min-width:0}
+ #pages section>*{flex-shrink:0}
+ #pages .cta{overflow-wrap:anywhere;max-width:100%}
+ #pages #theory section{
+  padding-bottom:52px;
+  padding-bottom:calc(48px + var(--safe-bottom))
+ }
+ #pages #intro section{padding-bottom:max(48px,calc(22px + var(--safe-bottom)))}
+ #theory figure svg{height:clamp(170px,26vh,420px);height:clamp(170px,26svh,420px)}
+}
+@media (max-aspect-ratio:1/1),(max-width:760px){
+ #theory{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto}
+ #theory section{grid-row:2;grid-column:1;overflow-wrap:anywhere}
+ #theory figure{grid-column:1;grid-row:1;padding-top:calc(64px + var(--safe-top))}
+ #theory label{flex-wrap:wrap}
+ #intro h1{overflow-wrap:anywhere}
+}
+@media (max-width:430px) and (max-height:830px), (max-width:760px) and (max-height:540px){
+ #pages #theory section{padding-top:18px}
+ #theory figure svg{height:clamp(138px,22vh,182px);height:clamp(138px,22svh,182px)}
+ #theory figcaption{min-height:0}
+ #theory #restore{margin-block:4px}
+ #theory h2{font-size:clamp(29px,8.6vw,36px)}
+ #theory p{margin-top:10px;line-height:1.4}
+ #theory label{margin-top:12px}
+ #theory input{margin-bottom:4px}
+ #pages #theory .cta{margin-top:8px}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ #pages #intro section,#pages #theory section{
+  padding-left:max(5vw,calc(var(--safe-left) + 16px));
+  padding-right:max(5vw,calc(var(--safe-right) + 16px))
+ }
+ #pages #intro .cta,#pages #theory .cta{left:0}
+ #pages #intro section{padding-top:calc(74px + var(--safe-top))}
+ #intro h1{font-size:5vw;overflow-wrap:anywhere}
+}
+@media (pointer:coarse) and (orientation:landscape) and (min-width:761px){
+ #pages #intro section,#pages #theory section{padding-right:3vw}
+ #pages #theory section{padding-top:calc(74px + var(--safe-top))}
+ #theory figure svg{height:clamp(176px,58vh,480px)}
+}
 #workspace{
  position:fixed;inset:0;z-index:5;width:100%;height:100%;border:0;
  background:#152322;opacity:0;pointer-events:none
@@ -334,11 +384,17 @@ workspace.src=launch.href+'?v=35'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){
+ // Measure Safari's unobscured height, without resizing the layout during pinch zoom.
+ const viewport=window.visualViewport
+ if(!viewport||Math.abs(viewport.scale-1)<.01){
+  const height=Math.floor(Math.min(innerHeight,viewport?.height||innerHeight))
+  if(height>0)root.style.setProperty('--page-height',height+'px')
+ }
  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches
  const gap=screen.height-innerHeight
  const full=standalone&&Math.abs(screen.width-innerWidth)<2&&gap>=0&&gap<=100
  root.classList.toggle('standalone',standalone)
- root.style.setProperty('--app-height',full?screen.height+'px':standalone?'100vh':'100dvh')
+ root.style.setProperty('--app-height',full?screen.height+'px':standalone?'100vh':'var(--page-height,100%)')
 }
 fitApp()
 function syncInsets(){
@@ -354,6 +410,7 @@ workspace.addEventListener('load',syncInsets)
 addEventListener('resize',syncInsets)
 addEventListener('pageshow',syncInsets)
 window.visualViewport?.addEventListener('resize',syncInsets)
+addEventListener('orientationchange',()=>requestAnimationFrame(syncInsets))
 document.body.append(workspace)
 launch.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
