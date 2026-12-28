@@ -41,8 +41,22 @@ h1,h2{margin:0}
 }
 #language button{text-shadow:inherit;font:inherit;border:0;background:none;color:inherit;min-width:44px;min-height:44px;cursor:pointer;opacity:.68}
 #language button[aria-pressed=true],#language button:hover{opacity:1}
-#language:before{content:"/";order:1;margin:0 .45em}
-#language button:last-child{order:2}
+#language{
+ isolation:isolate;display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:4px;
+ border-radius:999px;background:#0c192955;box-shadow:inset 0 0 0 1px #ffffff30;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+#language button{padding:0;min-width:44px;border-radius:999px}
+#language:before{
+ content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 5px);
+ border-radius:inherit;background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff26;
+ pointer-events:none;z-index:-1
+}
+html[lang=en] #language:before{transform:translateX(calc(100% + 4px))}
+@media(prefers-reduced-motion:no-preference){
+ #language:before{transition:transform .36s cubic-bezier(.22,.8,.22,1)}
+ #language button{transition:opacity .22s}
+}
 @media(max-aspect-ratio:1/1){
  #intro{flex-direction:column;justify-content:flex-end;align-items:stretch;gap:0}
  #intro img{object-position:99% top}
@@ -166,7 +180,7 @@ figcaption{min-height:60px;text-align:center}
 }
 
 /* Desktop navigation is button-driven. Short windows scroll within each screen. */
-@media (pointer:fine){
+@media (pointer:fine) and (min-width:761px){
  html,html.sliding,#pages{overflow:hidden;scroll-snap-type:none;overscroll-behavior:none}
  #intro,#theory{height:100dvh;overflow:auto;overscroll-behavior:contain}
 }
