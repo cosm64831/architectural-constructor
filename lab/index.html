@@ -77,7 +77,7 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 #wind p,#windCalc{font-size:13px;line-height:1.45;margin:8px 0}
 #wind summary svg{width:21px;}
 #windCalc b{display:block;font-size:16px;}
-#modes{display:grid;grid-template-columns:1fr 16px 1fr;position:relative;isolation:isolate}
+#modes{display:grid;position:relative;isolation:isolate}
 #modes button{min-width:0;min-height:36px;overflow-wrap:anywhere}
 
 #windStats b{font-size:clamp(15px,1.3vw,19px);overflow-wrap:anywhere}
@@ -157,8 +157,23 @@ header{position:relative;padding:2.8vh 3.1vw;gap:12px}
 header h1{font-weight:400;letter-spacing:-.045em;font-size:clamp(20px,2.4vw,40px)}
 #language{order:-1;align-items:center;padding:0;gap:0;font:400 clamp(14px,1.35vw,25px)/1 Arial,sans-serif}
 #language button{font:inherit;min-width:44px;min-height:44px;padding:0}
-#language:before{content:"/";order:1;margin:0 .45em}
-#language button:last-child{order:2}
+#language{position:relative}
+#language{
+ isolation:isolate;display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:4px;
+ border-radius:999px;background:#0c192955;box-shadow:inset 0 0 0 1px #ffffff30;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+#language button{padding:0;min-width:44px;border-radius:999px}
+#language:before{
+ content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 5px);
+ border-radius:inherit;background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff26;
+ pointer-events:none;z-index:-1
+}
+html[lang=en] #language:before{transform:translateX(calc(100% + 4px))}
+@media(prefers-reduced-motion:no-preference){
+ #language:before{transition:transform .36s cubic-bezier(.22,.8,.22,1)}
+ #language button{transition:opacity .22s}
+}
 :is(#language,#modes) button[aria-pressed=false]:not(:hover){opacity:.64}
 #fileBar{gap:2vw}
 #fileBar button{padding-inline:0}
@@ -177,8 +192,7 @@ aside{padding:10px 4vw 40px 2vw;scrollbar-width:thin}
 #extra{font:400 clamp(22px,2vw,34px)/1.25 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;padding:6px 0;margin:0 0 10px;min-height:44px;text-overflow:ellipsis}
 #modes{align-items:stretch;margin:0 0 8px;padding:0}
 #modes button{padding:4px 0}
-#modes:before{content:"/";order:1;opacity:.6;place-self:center}
-#modes button:last-child{order:2}
+
 #tiltActions{justify-content:space-between}
 #tiltActions button{flex:none;font-size:16px}
 :is(#dimensions,#wind) summary{padding-inline:0;font-weight:500;font-size:17px}
@@ -189,8 +203,8 @@ aside{padding:10px 4vw 40px 2vw;scrollbar-width:thin}
  header{padding:12px 4vw;gap:4px}
  #fileBar{gap:12px}
  #language{font-size:14px}
- #language button{min-width:35px}
- #language:before{margin:0 .2em}
+
+
 }
 @media(max-width:800px){
  article{position:relative}
@@ -340,14 +354,30 @@ main article{
 .glassPanel:last-child{margin-bottom:0}
 #stabilityPanel{padding-block:12px 9px}
 #modes button,#tiltActions button{border-radius:18px;padding-inline:10px}
-#modes:after{
- content:"";position:absolute;inset:0 auto 0 0;width:calc(50% - 8px);z-index:-1;
- border-radius:18px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff29
+#modes{
+ --slide:.4s cubic-bezier(.22,.8,.22,1);
+ grid-template-columns:3fr 1fr;padding:4px;border-radius:28px;
+ background:#06152140;box-shadow:inset 0 0 0 1px #ffffff24
 }
-#modes:has(#small[aria-pressed=true]):after{transform:translateX(calc(100% + 16px))}
+#modes:has(#small[aria-pressed=true]){grid-template-columns:1fr 3fr}
+#modes:after{
+ content:"";position:absolute;inset:4px auto 4px 4px;width:calc(75% - 6px);z-index:-1;
+ border-radius:24px;background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff29
+}
+#modes:has(#small[aria-pressed=true]):after{transform:translateX(33.333333%)}
+#modes button{
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ border-radius:24px;font-weight:400;overflow:hidden;text-decoration:none
+}
+#modes svg{flex:none;width:20px;height:20px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linejoin:round}
+#modes span{white-space:nowrap;max-width:0;opacity:0;overflow:hidden}
+#modes [aria-pressed=true] span{max-width:10em;margin-left:8px;opacity:1}
 @media(prefers-reduced-motion:no-preference){
- #modes:after{transition:transform .36s cubic-bezier(.22,.8,.22,1)}
- #modes button{transition:opacity .26s ease}
+ #modes{transition:grid-template-columns var(--slide)}
+ #modes:after{transition:transform var(--slide)}
+ #modes button{transition:opacity .22s}
+ #modes span{transition:max-width var(--slide),margin-left var(--slide),opacity .14s}
+ #modes [aria-pressed=true] span{transition-delay:0s,0s,.1s}
 }
 #info{margin-bottom:8px;min-height:0}
 #tiltActions{margin:0 -8px;flex-wrap:wrap;gap:2px}
@@ -461,7 +491,7 @@ body:after{
 </select>
 <div id="shapeOptions" hidden></div>
 <div class="glassPanel" id="stabilityPanel">
-<div id="modes" role="group" aria-label="Масштаб объекта"><button id="real">Здание · м, т</button><button id="small">Макет · см, г</button></div>
+<div id="modes" role="group" aria-label="Масштаб объекта"><button id="real" title="Здание · м, т" aria-label="Здание · м, т"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V3h11v18M15 9h5v12M2 21h20M7 7h2m2 0h1M7 11h2m2 0h1M8 21v-6h3v6"/></svg><span>Здание · м, т</span></button><button id="small" title="Макет · см, г" aria-label="Макет · см, г"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 7.5v10L12 23 2 17.5v-10ZM2 7.5 12 13l10-5.5M12 13v10"/></svg><span>Макет · см, г</span></button></div>
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="89" step=".1" value="12">
 <p role="status" id="entryNote"></p><div id="scale" aria-hidden="true"><i></i><em></em></div>
 <div id="state" role="status"></div><p id="info"></p>
