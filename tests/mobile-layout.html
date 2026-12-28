@@ -18,14 +18,31 @@ const sizes=[[375,610],[375,605],[375,812],[375,635],[375,724],[375,667],[320,46
 const layout=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
 frame.onload=async()=>{
  const doc=frame.contentDocument,pages=doc.querySelector('#pages')
+ const view=frame.contentWindow
  const intro=doc.querySelector('#intro'),theory=doc.querySelector('#theory')
  if(location.search==='?manual'){
   frame.height=605
   frame.style.transform='scale('+Math.min(1,(innerWidth-40)/375)+')'
   return
  }
+ // Simulate a home-screen launch in this test frame only.
+ function installed(){
+  Object.defineProperty(view.navigator,'standalone',{value:true,configurable:true})
+  view.dispatchEvent(new view.Event('resize'))
+ }
+ if(location.search==='?app'){
+  frame.width=402
+  frame.height=874
+  await layout()
+  installed()
+  doc.documentElement.style.setProperty('--safe-top','62px')
+  doc.documentElement.style.setProperty('--safe-bottom','34px')
+  return
+ }
  let failures=0
- for(const [w,h,factor=1] of sizes){
+ const cases=location.search==='?quick'?[[375,605],[375,635,1.4]]:sizes
+ for(const [w,h,factor=1,app=false] of [...cases,[402,874,1,true],[375,812,1,true],[375,605,1.4,true]]){
+  if(app)installed()
   frame.width=w
   frame.height=h
   frame.style.transform='scale('+Math.min(1,(innerWidth-40)/w)+')'
@@ -36,7 +53,7 @@ frame.onload=async()=>{
   const heights=[]
   for(const section of [intro,theory]){
    const button=section.querySelector('a')
-   const view=frame.contentWindow,root=doc.scrollingElement
+   const root=app?pages:doc.scrollingElement
    const mobile=view.matchMedia('(pointer:coarse), (max-width:760px)').matches
    if(mobile){
     root.scrollTop=section===intro?Math.max(0,section.offsetHeight-h):root.scrollHeight
@@ -45,16 +62,17 @@ frame.onload=async()=>{
    const b=button.getBoundingClientRect()
    const hit=doc.elementFromPoint(b.x+b.width/2,b.y+b.height/2)
    const native=!mobile||(!/hidden|clip/.test(view.getComputedStyle(root).overflowY)
-    &&view.getComputedStyle(pages).overflowY==='visible'
+    &&view.getComputedStyle(pages).overflowY===(app?'auto':'visible')
+    &&(!app||pages.clientHeight===h&&intro.offsetHeight>=h&&doc.scrollingElement.scrollTop===0)
     &&view.getComputedStyle(theory).touchAction!=='none')
    const ok=native&&b.left>=0&&b.right<=w+1&&b.top>=0&&b.bottom<=h+1&&hit&&button.contains(hit)
    heights.push(ok?Math.round(h-b.bottom):'FAIL')
    if(!ok)failures++
   }
-  log.textContent+=w+' × '+h+(factor>1?' (+40%)':'')+'  '+heights.join(' / ')+'\n'
+  log.textContent+=(app?"App ":"")+w+' × '+h+(factor>1?' (+40%)':'')+'  '+heights.join(' / ')+'\n'
  }
  log.textContent+='Ошибок: '+failures
 }
-frame.src='../?mobile=37'
+frame.src='../?mobile=38'
 </script>
 </html>
