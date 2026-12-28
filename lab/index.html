@@ -384,6 +384,8 @@ main article{
  #modes [aria-pressed=true] span{transition:opacity .22s ease-in .12s}
 }
 #info{margin-bottom:8px;min-height:0}
+#info:empty{display:none}
+#info:empty + #tiltActions{margin-top:6px}
 #tiltActions{margin:0 -8px;flex-wrap:wrap;gap:2px}
 :is(#settingsPanel,#formulaPanel){padding-block:6px}
 /* Keep the entire rounded hit area inside the folding clip, including in Safari. */
@@ -536,7 +538,7 @@ body:after{
 </div>
 </details></div>
 </aside></main></div>
-<script src="../locale.js"></script>
+<script src="../locale.js?v=40"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
 const initialAngles=[20,26,0],rad=PI/180
@@ -1466,8 +1468,8 @@ back.textContent=tr('Вернуть ')+(mesh?tr('фигуру'):round?(shape===3
 go.textContent=returning?tr('Возврат…'):down?back.textContent:falling?tr('Падение…'):tr('Найти предел')
 go.disabled=falling||returning
 let near=Math.abs(T-limit)<.05
-$('#state').textContent=returning?tr('Фигура поднимается'):down?tr('Фигура упала'):falling?tr('Потеря устойчивости'):near?tr('На границе устойчивости'):unstable?tr('Потеря устойчивости'):building?tr('Модель сохраняет равновесие'):tr('Башня устойчива')
-$('#info').textContent=returning?tr('Площадка плавно выравнивается.'):tipped?(down?tr('Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.'):tr('Фигура поворачивается вокруг края основания.')):speed?tr('До опрокидывания при этом наклоне — ещё ')+fmt(Math.max(0,criticalSpeed-speed))+tr(' м/с.'):tr('Высота центра масс — ')+fmt(z)+' '+unit+'. '+(near?tr('Вертикаль у края опоры.'):tr('До края опоры — ')+fmt(r-d)+' '+unit+'.')
+$('#state').textContent=returning?tr('Фигура поднимается'):down?tr('Фигура упала'):falling?tr('Потеря устойчивости'):near?tr('На границе устойчивости'):unstable?tr('Потеря устойчивости'):building?tr('Здание устойчиво'):tr('Модель устойчива')
+$('#info').textContent=returning?tr('Площадка плавно выравнивается.'):tipped?(down?tr('Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.'):tr('Фигура поворачивается вокруг края основания.')):speed?tr('До опрокидывания при этом наклоне — ещё ')+fmt(Math.max(0,criticalSpeed-speed))+tr(' м/с.'):near?tr('Вертикаль у края опоры.') : ''
 let w=c.clientWidth,h=c.clientHeight;if(c.width!==w*2||c.height!==h*2){c.width=w*2;c.height=h*2;g.setTransform(2,0,0,2,0,0)}
 g.clearRect(0,0,w,h)
 if(!drafting||tipped)draftLayout=null
