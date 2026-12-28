@@ -269,6 +269,26 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  const style=document.createElement('style')
  style.textContent=`
  :is(button,summary,.cta),:is(button,summary,.cta) *{-webkit-tap-highlight-color:transparent}
+ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;
+ width:26px;height:22px;border:1px solid #ffffffc9;border-radius:999px;
+ background:linear-gradient(145deg,#ffffff8a,#ffffff22 46%,#ffffff45),#24404c73;
+ -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
+ box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #ffffff38,0 2px 6px #00101b66;}
+ @media(prefers-reduced-motion:no-preference){
+  input[type=range]::-webkit-slider-thumb{transition:transform .22s ease,background-color .22s}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.1);background-color:#ffffff45}
+ }
+ @media(prefers-reduced-transparency:reduce){input[type=range]::-webkit-slider-thumb{background:white}}
+ input[type=range]::-moz-range-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;
+ width:26px;height:22px;border:1px solid #ffffffc9;border-radius:999px;
+ background:linear-gradient(145deg,#ffffff8a,#ffffff22 46%,#ffffff45),#24404c73;
+ -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
+ box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #ffffff38,0 2px 6px #00101b66;}
+ @media(prefers-reduced-motion:no-preference){
+  input[type=range]::-moz-range-thumb{transition:transform .22s ease,background-color .22s}
+  input[type=range]:active::-moz-range-thumb{transform:scale(1.1);background-color:#ffffff45}
+ }
+ @media(prefers-reduced-transparency:reduce){input[type=range]::-moz-range-thumb{background:white}}
  #dial{border-radius:18px}
  .cta{border-radius:16px}
  :is(button,summary,.cta)[data-lit]{
@@ -296,7 +316,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   body>#glassOpen{top:max(2vh,var(--safe-top));left:max(5vw,var(--safe-left))}
   body>#language{left:calc(max(5vw,var(--safe-left)) + 56px)}
  }
- #glassOpen svg,#glassDrawer svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ #glassOpen svg,#glassDrawer svg{display:block;margin:0;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
  #glassDrawer{
   --edge-top:max(10px,env(safe-area-inset-top));
   position:fixed;inset:var(--edge-top) auto auto max(10px,env(safe-area-inset-left));
@@ -310,17 +330,16 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  }
  #glassDrawer[open]{display:flex;flex-direction:column;gap:4px}
  #glassDrawer::backdrop{background:transparent}
- #glassDrawer .glassHead{display:flex;justify-content:space-between;align-items:center;padding-left:12px;flex:none}
- #glassDrawer .glassHead svg{width:28px;height:28px;stroke-width:2}
- #glassDrawer .glassHead button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff42}
+ #glassDrawer .glassHead{display:flex;align-items:flex-start;gap:6px;padding:0 0 8px 12px;flex:none}
+  #glassDrawer .glassHead button{flex:none;margin-left:auto;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff42}
  #glassDrawer .glassHead button svg{width:18px;height:18px}
- #glassDrawer strong{margin:12px 12px 16px;font:400 clamp(27px,8vw,36px)/1.04 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.045em}
- #glassDrawer>button{font:inherit;text-shadow:inherit;gap:14px;justify-content:flex-start;min-height:48px;padding:0 14px;border-radius:20px;flex:none}
+ #glassDrawer strong{margin:4px 0 0;font:400 clamp(20px,7.25vw,30px)/1.04 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.045em}
+ #glassDrawer>button{font:inherit;text-shadow:inherit;gap:14px;text-align:left;justify-content:flex-start;min-height:48px;padding:0 14px;border-radius:20px;flex:none}
  @media(hover:hover){#glassDrawer button:hover{background:#ffffff12}}
  #glassDrawer>button[aria-current]{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff38,inset 0 1px 1px #ffffff24}
  #glassDrawer [aria-current]:after{content:"";width:6px;height:6px;border-radius:100%;background:currentColor;margin-left:auto}
  #glassDrawer button:focus-visible{outline:2px solid white;outline-offset:1px}
- @media(max-height:520px){#glassDrawer strong{font-size:23px;margin:4px 10px}#glassDrawer br{display:none}#glassDrawer>button{min-height:44px}}
+ @media(max-height:520px){#glassDrawer strong{font-size:21px;margin:0}#glassDrawer>button{min-height:44px}}
  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#glassDrawer{background:#141414df}}
  @media(prefers-reduced-transparency:reduce){#glassDrawer,#glassOpen{background:#222;backdrop-filter:none;-webkit-backdrop-filter:none}}
  #motion{position:relative;isolation:isolate;border-radius:32px;background-color:#10223148}
@@ -365,13 +384,13 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  open.id='glassOpen'
  open.setAttribute('aria-haspopup','dialog')
  open.setAttribute('aria-controls','glassDrawer')
- open.innerHTML=icon('M4 7h16M4 12h16M4 17h11')
+ open.innerHTML=icon('M4 7h16M4 12h16M4 17h16')
  languageBar.before(open)
  const drawer=document.createElement('dialog')
  drawer.id='glassDrawer'
  const sections=['intro','theory','editor']
  const paths=['M3 10 12 3l9 7v11h-7v-7h-4v7H3Z','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14','M12 2 22 7.5v10L12 23 2 17.5v-10ZM2 7.5 12 13l10-5.5M12 13v10']
- drawer.innerHTML='<div class="glassHead">'+icon('M4 18 12 6M12 18 20 6')+'<button autofocus>'+icon('M5 5l14 14M19 5 5 19')+'</button></div><strong>Architectural <br>designer</strong>'+paths.map(d=>'<button>'+icon(d)+'<span></span></button>').join('')
+ drawer.innerHTML='<div class="glassHead"><strong>Architectural <br>designer</strong><button autofocus>'+icon('M5 5l14 14M19 5 5 19')+'</button></div>'+paths.map(d=>'<button>'+icon(d)+'<span></span></button>').join('')
  document.body.append(drawer)
  const close=drawer.querySelector('button')
  const choices=drawer.querySelectorAll(':scope>button')
