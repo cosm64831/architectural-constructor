@@ -287,28 +287,31 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  }
  #glassOpen svg,#glassDrawer svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
  #glassDrawer{
-  position:fixed;inset:max(10px,env(safe-area-inset-top)) auto max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
-  margin:0;padding:16px;width:min(350px,80vw);max-width:none;max-height:none;height:calc(100% - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
-  color:#18212a;background:#f3f4f0bd;border:1px solid #ffffffab;border-radius:32px;
-  box-shadow:0 18px 60px #0513273d,inset 1px 1px 2px #fff9;
-  -webkit-backdrop-filter:blur(26px) saturate(1.25);backdrop-filter:blur(26px) saturate(1.25);
-  font:400 16px/1.35 'Helvetica Neue',Arial,sans-serif;text-shadow:none;overscroll-behavior:contain
+  --edge-top:max(10px,env(safe-area-inset-top));
+  position:fixed;inset:var(--edge-top) auto auto max(10px,env(safe-area-inset-left));
+  box-sizing:border-box;margin:0;padding:12px;width:min(320px,80vw);max-width:none;
+  height:fit-content;max-height:calc(100% - var(--edge-top) - max(10px,env(safe-area-inset-bottom)));
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  color:white;background:transparent;border:1px solid #ffffff38;border-radius:30px;
+  box-shadow:0 12px 36px #0003,inset 0 1px 1px #ffffff61,inset 0 -1px 1px #ffffff24;
+  -webkit-backdrop-filter:blur(22px) brightness(.66);backdrop-filter:blur(22px) brightness(.66);
+  font:400 16px/1.35 'Helvetica Neue',Arial,sans-serif;text-shadow:0 1px 4px #0006
  }
- #glassDrawer[open]{display:flex;flex-direction:column;gap:6px}
- #glassDrawer::backdrop{background:#06112240}
+ #glassDrawer[open]{display:flex;flex-direction:column;gap:4px}
+ #glassDrawer::backdrop{background:transparent}
  #glassDrawer .glassHead{display:flex;justify-content:space-between;align-items:center;padding-left:12px;flex:none}
  #glassDrawer .glassHead svg{width:28px;height:28px;stroke-width:2}
- #glassDrawer .glassHead button{width:44px;height:44px;border-radius:50%;background:#ffffff69}
+ #glassDrawer .glassHead button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff42}
  #glassDrawer .glassHead button svg{width:18px;height:18px}
- #glassDrawer strong{margin:clamp(14px,5vh,54px) 10px 22px;font:400 clamp(30px,8.5vw,42px)/1 Georgia,serif;letter-spacing:-.045em}
- #glassDrawer>button{font:inherit;gap:14px;justify-content:flex-start;min-height:52px;padding:0 14px;border-radius:17px}
- #glassDrawer button:hover{background:#ffffff57}
- #glassDrawer [aria-current]{background:#ffffffab;box-shadow:0 2px 8px #1823350a}
+ #glassDrawer strong{margin:12px 12px 16px;font:400 clamp(27px,8vw,36px)/1.04 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.045em}
+ #glassDrawer>button{font:inherit;text-shadow:inherit;gap:14px;justify-content:flex-start;min-height:48px;padding:0 14px;border-radius:20px;flex:none}
+ @media(hover:hover){#glassDrawer button:hover{background:#ffffff12}}
+ #glassDrawer>button[aria-current]{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff38,inset 0 1px 1px #ffffff24}
  #glassDrawer [aria-current]:after{content:"";width:6px;height:6px;border-radius:100%;background:currentColor;margin-left:auto}
- #glassDrawer button:focus-visible{outline:2px solid #27465e}
- #glassDrawer .glassImage{margin-top:auto;min-height:90px;height:23%;border-radius:20px;background:75% center/cover no-repeat;box-shadow:inset 0 0 0 1px #fff6}
- @media(max-height:520px){#glassDrawer .glassImage{display:none}#glassDrawer strong{font-size:25px;margin:4px 10px}#glassDrawer br{display:none}#glassDrawer>button{min-height:44px}}
- @media(prefers-reduced-transparency:reduce){#glassDrawer{background:#e6e8e7}#glassOpen{background:#243441}}
+ #glassDrawer button:focus-visible{outline:2px solid white;outline-offset:1px}
+ @media(max-height:520px){#glassDrawer strong{font-size:23px;margin:4px 10px}#glassDrawer br{display:none}#glassDrawer>button{min-height:44px}}
+ @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#glassDrawer{background:#141414df}}
+ @media(prefers-reduced-transparency:reduce){#glassDrawer,#glassOpen{background:#222;backdrop-filter:none;-webkit-backdrop-filter:none}}
  #motion{position:relative;isolation:isolate;border-radius:32px;background-color:#10223148}
  #motion button{position:relative;border-radius:24px}
  #motion button[aria-pressed=true]{background:#ffffff38}
@@ -342,7 +345,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  drawer.id='glassDrawer'
  const sections=['intro','theory','editor']
  const paths=['M3 10 12 3l9 7v11h-7v-7h-4v7H3Z','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14','M12 2 22 7.5v10L12 23 2 17.5v-10ZM2 7.5 12 13l10-5.5M12 13v10']
- drawer.innerHTML='<div class="glassHead">'+icon('M4 18 12 6M12 18 20 6')+'<button autofocus>'+icon('M5 5l14 14M19 5 5 19')+'</button></div><strong>Architectural <br>designer</strong>'+paths.map(d=>'<button>'+icon(d)+'<span></span></button>').join('')+'<div class="glassImage"></div>'
+ drawer.innerHTML='<div class="glassHead">'+icon('M4 18 12 6M12 18 20 6')+'<button autofocus>'+icon('M5 5l14 14M19 5 5 19')+'</button></div><strong>Architectural <br>designer</strong>'+paths.map(d=>'<button>'+icon(d)+'<span></span></button>').join('')
  document.body.append(drawer)
  const close=drawer.querySelector('button')
  const choices=drawer.querySelectorAll(':scope>button')
@@ -366,10 +369,6 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  open.onclick=()=>{
   const current=lab?2:onTheory()?1:0
   choices.forEach((button,i)=>i===current?button.setAttribute('aria-current','page'):button.removeAttribute('aria-current'))
-  const preview=drawer.querySelector('.glassImage')
-  const photo=lab?null:document.querySelector(current===1?'#garden':'#intro img')
-  preview.style.backgroundImage='url("'+(photo?.currentSrc||photo?.src||'alpine.jpg')+'")'
-  preview.style.backgroundPosition=current===1?'center':'75% center'
   drawer.showModal()
   slide(false)
  }
