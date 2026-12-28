@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка мобильной вёрстки</title>
+<style>
+body{color:#fff;background:#101c22;font:16px/1.5 system-ui;margin:20px}
+iframe{border:0;display:block;transform-origin:0 0}
+pre{white-space:pre-wrap;font:14px/1.5 monospace}
+</style>
+<h1>Проверка мобильной вёрстки</h1>
+<pre aria-live="polite"></pre>
+<iframe title="Architectural designer" width="375" height="812"></iframe>
+<script>
+const frame=document.querySelector('iframe'),log=document.querySelector('pre')
+const sizes=[[375,812],[375,635],[375,724],[375,667],[320,460],[320,568],[360,640],[390,664],[393,852],[414,896],[430,932],[568,320],[667,375],[740,360],[812,375],[375,635,1.4],[375,812]]
+const layout=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+frame.onload=async()=>{
+ const doc=frame.contentDocument,pages=doc.querySelector('#pages')
+ const intro=doc.querySelector('#intro'),theory=doc.querySelector('#theory')
+ let failures=0
+ for(const [w,h,factor=1] of sizes){
+  frame.width=w
+  frame.height=h
+  frame.style.transform='scale('+Math.min(1,(innerWidth-40)/w)+')'
+  doc.documentElement.style.setProperty('--safe-top',w<h?'44px':'0px')
+  doc.documentElement.style.setProperty('--safe-bottom',w<h?'34px':'21px')
+  for(const p of theory.querySelectorAll('p'))p.style.fontSize=16*factor+'px'
+  await layout()
+  const heights=[]
+  for(const section of [intro,theory]){
+   const button=section.querySelector('a')
+   button.scrollIntoView({block:'end',behavior:'instant'})
+   await layout()
+   const b=button.getBoundingClientRect()
+   const hit=doc.elementFromPoint(b.x+b.width/2,b.y+b.height/2)
+   const ok=b.left>=0&&b.right<=w+1&&b.top>=0&&b.bottom<=h+1&&hit&&button.contains(hit)
+   heights.push(ok?Math.round(h-b.bottom):'FAIL')
+   if(!ok)failures++
+  }
+  log.textContent+=w+' × '+h+(factor>1?' (+40%)':'')+'  '+heights.join(' / ')+'\n'
+ }
+ log.textContent+='Ошибок: '+failures
+}
+frame.src='../'
+</script>
+</html>
