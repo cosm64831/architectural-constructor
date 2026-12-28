@@ -306,7 +306,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  #glassDrawer [aria-current]{background:#ffffffab;box-shadow:0 2px 8px #1823350a}
  #glassDrawer [aria-current]:after{content:"";width:6px;height:6px;border-radius:100%;background:currentColor;margin-left:auto}
  #glassDrawer button:focus-visible{outline:2px solid #27465e}
- #glassDrawer .glassImage{margin-top:auto;min-height:90px;height:23%;border-radius:20px;background:url(${lab?'alpine.jpg':'facade.jpg'}) 75% center/cover;box-shadow:inset 0 0 0 1px #fff6}
+ #glassDrawer .glassImage{margin-top:auto;min-height:90px;height:23%;border-radius:20px;background:75% center/cover no-repeat;box-shadow:inset 0 0 0 1px #fff6}
  @media(max-height:520px){#glassDrawer .glassImage{display:none}#glassDrawer strong{font-size:25px;margin:4px 10px}#glassDrawer br{display:none}#glassDrawer>button{min-height:44px}}
  @media(prefers-reduced-transparency:reduce){#glassDrawer{background:#e6e8e7}#glassOpen{background:#243441}}
  #motion{position:relative;isolation:isolate;border-radius:32px;background-color:#10223148}
@@ -366,6 +366,10 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  open.onclick=()=>{
   const current=lab?2:onTheory()?1:0
   choices.forEach((button,i)=>i===current?button.setAttribute('aria-current','page'):button.removeAttribute('aria-current'))
+  const preview=drawer.querySelector('.glassImage')
+  const photo=lab?null:document.querySelector(current===1?'#garden':'#intro img')
+  preview.style.backgroundImage='url("'+(photo?.currentSrc||photo?.src||'alpine.jpg')+'")'
+  preview.style.backgroundPosition=current===1?'center':'75% center'
   drawer.showModal()
   slide(false)
  }
