@@ -27,13 +27,27 @@ h1,h2{margin:0}
  backdrop-filter:blur(2.1vw) saturate(.72);
 }
 #intro h1{font:400 5.85vw/1.03 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.046em}
-.cta{
- display:flex;align-items:center;width:fit-content;padding:0;gap:1.75vw;
- background:none;color:white;font:400 clamp(18px,1.98vw,46px)/1.2 "Helvetica Neue",Arial,sans-serif;
- letter-spacing:-.025em;margin-top:min(5.5vw,10vh)
+#pages .cta{
+ display:flex;align-self:center;align-items:center;justify-content:center;flex:none;
+ width:min(100%,clamp(218px,18vw,340px));min-height:52px;padding:13px 18px;
+ margin-top:clamp(24px,5vh,64px);border-radius:999px;border:1px solid #ffffff4d;
+ font:400 clamp(18px,1.4vw,26px)/1.25 "Helvetica Neue",Arial,sans-serif;
+ text-align:center;letter-spacing:-.02em;color:white;text-shadow:0 1px 4px #0005;
+ background:linear-gradient(155deg,#ffffff1f,transparent 55%,#ffffff0d),#ffffff0f;
+ -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+ box-shadow:inset 0 1px 1px #ffffff4a,inset 0 -1px 2px #ffffff14,0 5px 16px #0002
 }
-.cta span{position:relative;width:13vw;height:1.5px;background:currentColor;transform-origin:left}
-.cta span:after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-block:.21em solid transparent;border-left:.35em solid}
+@media(orientation:landscape){
+ #intro .cta{position:relative;left:-2.45vw}
+}
+@media(orientation:landscape) and (min-width:761px){
+ #theory .cta{position:relative;left:-.45vw}
+}
+@media(hover:hover){#pages .cta:hover{background-color:#ffffff26}}
+@media(prefers-reduced-motion:no-preference){
+ #pages .cta{transition:background-color .28s ease,transform .24s ease}
+ #pages .cta:active{transform:scale(.97)}
+}
 .cta:focus-visible,#language button:focus-visible{outline:2px solid white;outline-offset:6px}
 #language{
  position:fixed;top:4.7vh;left:3.1vw;z-index:2;display:flex;align-items:center;
@@ -66,16 +80,13 @@ html[lang=en] #language:before{transform:translateX(calc(100% + 4px))}
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
  }
  #intro h1{font-size:min(13.5vw,9vh)}
- .cta{font-size:clamp(20px,4vw,27px);gap:6vw;margin-top:4vh}
- .cta span{width:26vw}
+ #pages .cta{margin-top:4vh}
  #language{left:5vw;top:max(2vh,env(safe-area-inset-top));text-shadow:0 1px 5px #000}
  #language button{text-shadow:inherit}
 }
 @media(prefers-reduced-motion:no-preference){
  #intro img{animation:drift 18s cubic-bezier(.22,.6,.35,1) both}
  @keyframes drift{from{transform:scale(1.05) translateX(4.5%)}to{transform:scale(1.05) translateX(0)}}
- .cta span{transition:transform .35s ease}
- .cta:is(:hover,:focus-visible) span{transform:scaleX(1.19)}
 }
 
 #theory{
@@ -99,8 +110,7 @@ input{
 input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;background:white;border-radius:50%}
 input::-moz-range-thumb{width:15px;height:15px;background:white;border:none;border-radius:50%}
 output{font-variant-numeric:tabular-nums}
-#theory .cta{margin-top:3vh;width:100%;white-space:nowrap;gap:1.55vw;font-size:clamp(16px,1.9vw,42px)}
-#theory .cta span{flex:1;max-width:13vw}
+#pages #theory .cta{margin-top:3vh}
 #restore{font:400 18px "Helvetica Neue",Arial,sans-serif;color:white;background:none;border:0;cursor:pointer;min-height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
 #result{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 figure svg{filter:drop-shadow(0 1px 3px #0009)}
@@ -117,8 +127,7 @@ figcaption{min-height:60px;text-align:center}
  p{font-size:16px;margin-top:12px;max-width:none}
  label{margin-top:16px}
  input{margin-bottom:10px}
- #theory .cta{margin-top:1vh;font-size:clamp(18px,5.1vw,27px);gap:5vw}
- #theory .cta span{max-width:26vw}
+ #pages #theory .cta{margin-top:1vh}
 }
 
 /* Keep touch scrolling inside one stable viewport, independent of Safari's toolbar. */
