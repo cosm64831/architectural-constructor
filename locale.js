@@ -326,15 +326,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  #motion{position:relative;isolation:isolate;border-radius:32px;background-color:#10223148}
  #motion button{position:relative;border-radius:24px}
  #motion button[aria-pressed=true]{background:#ffffff38}
- #motion:before{
-  content:"";position:absolute;pointer-events:none;top:-9px;left:var(--tap,10%);
-  width:24%;height:26px;transform:translateX(-50%) scaleY(0);transform-origin:50% 100%;
-  background:linear-gradient(#ffffff54,transparent 90%);border-radius:50% 50% 0 0/100% 100% 0 0;
-  mask-image:linear-gradient(90deg,transparent,#000 35% 65%,transparent)
- }
  @media(prefers-reduced-motion:no-preference){
-  #motion.pulse:before{animation:glassWave .48s ease-out}
-  @keyframes glassWave{0%,100%{transform:translateX(-50%) scaleY(0)}32%{transform:translateX(-50%) scaleY(1)}}
   #language:before,#modes:after{
    width:auto;transform:none;transition:left .58s cubic-bezier(.22,.8,.22,1),right .58s cubic-bezier(.22,.8,.22,1) .13s
   }
@@ -449,10 +441,6 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  bar.addEventListener('click',e=>{
   const target=e.target.closest('button')
   if(!target||quiet.matches||!target.animate)return
-  bar.style.setProperty('--tap',target.offsetLeft+target.offsetWidth/2+'px')
-  bar.classList.remove('pulse')
-  void bar.offsetWidth
-  bar.classList.add('pulse')
   for(const button of bar.querySelectorAll('button')){
    const amount=button===target?7:Math.abs(button.offsetLeft-target.offsetLeft)<target.offsetWidth*1.5?2:0
    button.getAnimations().filter(a=>a.id==='glassLift').forEach(a=>a.cancel())
