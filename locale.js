@@ -261,3 +261,159 @@ languageBar.onclick=event=>{
   changeLanguage(lang)
 }
 window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(readLanguage())})
+
+// Shared glass navigation for the introduction and the embedded editor.
+;(()=>{
+ const lab=!!document.getElementById('editorScroll')
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+ const style=document.createElement('style')
+ style.textContent=`
+ #glassOpen,#glassDrawer button{
+  display:flex;align-items:center;justify-content:center;border:0;color:inherit;
+  background:none;cursor:pointer;margin:0;padding:0;text-decoration:none;text-shadow:none
+ }
+ #glassOpen{
+  width:46px;height:46px;flex:none;border-radius:50%;order:-2;
+  color:white;background:#12223562;box-shadow:inset 0 0 0 1px #ffffff57;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
+ }
+ body>#glassOpen{position:fixed;z-index:3;left:max(3.1vw,var(--safe-left));top:max(4.7vh,var(--safe-top))}
+ body>#language{left:calc(max(3.1vw,var(--safe-left)) + 56px)}
+ .editing body>#glassOpen{display:none}
+ header>#language{margin-right:auto}
+ @media(max-aspect-ratio:1/1),(max-width:760px){
+  body>#glassOpen{top:max(2vh,var(--safe-top));left:max(5vw,var(--safe-left))}
+  body>#language{left:calc(max(5vw,var(--safe-left)) + 56px)}
+ }
+ #glassOpen svg,#glassDrawer svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ #glassDrawer{
+  position:fixed;inset:max(10px,env(safe-area-inset-top)) auto max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  margin:0;padding:16px;width:min(350px,80vw);max-width:none;max-height:none;height:calc(100% - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+  color:#18212a;background:#f3f4f0bd;border:1px solid #ffffffab;border-radius:32px;
+  box-shadow:0 18px 60px #0513273d,inset 1px 1px 2px #fff9;
+  -webkit-backdrop-filter:blur(26px) saturate(1.25);backdrop-filter:blur(26px) saturate(1.25);
+  font:400 16px/1.35 'Helvetica Neue',Arial,sans-serif;text-shadow:none;overscroll-behavior:contain
+ }
+ #glassDrawer[open]{display:flex;flex-direction:column;gap:6px}
+ #glassDrawer::backdrop{background:#06112240}
+ #glassDrawer .glassHead{display:flex;justify-content:space-between;align-items:center;padding-left:12px;flex:none}
+ #glassDrawer .glassHead svg{width:28px;height:28px;stroke-width:2}
+ #glassDrawer .glassHead button{width:44px;height:44px;border-radius:50%;background:#ffffff69}
+ #glassDrawer .glassHead button svg{width:18px;height:18px}
+ #glassDrawer strong{margin:clamp(14px,5vh,54px) 10px 22px;font:400 clamp(30px,8.5vw,42px)/1 Georgia,serif;letter-spacing:-.045em}
+ #glassDrawer>button{font:inherit;gap:14px;justify-content:flex-start;min-height:52px;padding:0 14px;border-radius:17px}
+ #glassDrawer button:hover{background:#ffffff57}
+ #glassDrawer [aria-current]{background:#ffffffab;box-shadow:0 2px 8px #1823350a}
+ #glassDrawer [aria-current]:after{content:"";width:6px;height:6px;border-radius:100%;background:currentColor;margin-left:auto}
+ #glassDrawer button:focus-visible{outline:2px solid #27465e}
+ #glassDrawer .glassImage{margin-top:auto;min-height:90px;height:23%;border-radius:20px;background:url(${lab?'alpine.jpg':'facade.jpg'}) 75% center/cover;box-shadow:inset 0 0 0 1px #fff6}
+ @media(max-height:520px){#glassDrawer .glassImage{display:none}#glassDrawer strong{font-size:25px;margin:4px 10px}#glassDrawer br{display:none}#glassDrawer>button{min-height:44px}}
+ @media(prefers-reduced-transparency:reduce){#glassDrawer{background:#e6e8e7}#glassOpen{background:#243441}}
+ #motion{position:relative;isolation:isolate;border-radius:32px;background-color:#10223148}
+ #motion button{position:relative;border-radius:24px}
+ #motion button[aria-pressed=true]{background:#ffffff38}
+ #motion:before{
+  content:"";position:absolute;pointer-events:none;top:-9px;left:var(--tap,10%);
+  width:24%;height:26px;transform:translateX(-50%) scaleY(0);transform-origin:50% 100%;
+  background:linear-gradient(#ffffff54,transparent 90%);border-radius:50% 50% 0 0/100% 100% 0 0;
+  mask-image:linear-gradient(90deg,transparent,#000 35% 65%,transparent)
+ }
+ @media(prefers-reduced-motion:no-preference){
+  #motion.pulse:before{animation:glassWave .48s ease-out}
+  @keyframes glassWave{0%,100%{transform:translateX(-50%) scaleY(0)}32%{transform:translateX(-50%) scaleY(1)}}
+  #language:before,#modes:after{
+   width:auto;transform:none;transition:left .37s cubic-bezier(.22,.8,.22,1),right .37s cubic-bezier(.22,.8,.22,1) .09s
+  }
+  #language:before{left:3px;right:calc(50% + 2px)}
+  html[lang=en] #language:before{left:calc(50% + 2px);right:3px;transform:none;transition-delay:.09s,0s}
+  #modes:after{left:4px;right:calc(25% + 2px)}
+  #modes:has(#small[aria-pressed=true]):after{left:calc(25% + 2px);right:4px;transform:none;transition-delay:.09s,0s}
+ }
+ `
+ document.head.append(style)
+ const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
+ const open=document.createElement('button')
+ open.id='glassOpen'
+ open.setAttribute('aria-haspopup','dialog')
+ open.setAttribute('aria-controls','glassDrawer')
+ open.innerHTML=icon('M4 7h16M4 12h16M4 17h11')
+ languageBar.before(open)
+ const drawer=document.createElement('dialog')
+ drawer.id='glassDrawer'
+ const sections=['intro','theory','editor']
+ const paths=['M3 10 12 3l9 7v11h-7v-7h-4v7H3Z','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14','M12 2 22 7.5v10L12 23 2 17.5v-10ZM2 7.5 12 13l10-5.5M12 13v10']
+ drawer.innerHTML='<div class="glassHead">'+icon('M4 18 12 6M12 18 20 6')+'<button autofocus>'+icon('M5 5l14 14M19 5 5 19')+'</button></div><strong>Architectural <br>designer</strong>'+paths.map(d=>'<button>'+icon(d)+'<span></span></button>').join('')+'<div class="glassImage"></div>'
+ document.body.append(drawer)
+ const close=drawer.querySelector('button')
+ const choices=drawer.querySelectorAll(':scope>button')
+ function translate(){
+  const name=english?'Menu':'Меню'
+  open.setAttribute('aria-label',name)
+  drawer.setAttribute('aria-label',name)
+  close.setAttribute('aria-label',english?'Close':'Закрыть')
+  const labels=english?['Home','Stability','Designer']:['Главная','Устойчивость','Конструктор']
+  choices.forEach((button,i)=>button.querySelector('span').textContent=labels[i])
+ }
+ translate()
+ new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ let exiting=false
+ function slide(out){
+  if(quiet.matches||!drawer.animate)return
+  return drawer.animate([{transform:'translateX(-110%)'},{transform:'translateX(0)'}],{
+   duration:out?210:380,easing:out?'cubic-bezier(.45,0,.85,.45)':'cubic-bezier(.18,.82,.21,1)',direction:out?'reverse':'normal'
+  })
+ }
+ open.onclick=()=>{
+  const current=lab?2:onTheory()?1:0
+  choices.forEach((button,i)=>i===current?button.setAttribute('aria-current','page'):button.removeAttribute('aria-current'))
+  drawer.showModal()
+  slide(false)
+ }
+ async function dismiss(index){
+  if(exiting||!drawer.open)return
+  exiting=true
+  try{await slide(true)?.finished}catch{}
+  drawer.close()
+  exiting=false
+  if(index===undefined)return
+  const id=sections[index]
+  if(lab){
+   if(id==='editor')return
+   if(window.frameElement?.id==='workspace')parent.glassNavigate(id)
+   else location.assign('../#'+id)
+  }else window.glassNavigate(id)
+ }
+ if(!lab)window.glassNavigate=id=>{
+  if(!sections.includes(id))return
+  stopSlide()
+  if(id==='editor'){requestEditor();return}
+  if(location.hash!=='#'+id)history.pushState(null,'','#'+id)
+  restoreScene()
+  slideTo(document.getElementById(id))
+ }
+ choices.forEach((button,i)=>button.onclick=()=>dismiss(i))
+ close.onclick=()=>dismiss()
+ drawer.oncancel=e=>{e.preventDefault();dismiss()}
+ drawer.onkeydown=e=>e.stopPropagation()
+ drawer.onclick=e=>{
+  if(e.target!==drawer)return
+  const r=drawer.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()
+ }
+ window.addEventListener('hashchange',()=>{if(drawer.open)drawer.close()})
+ const bar=document.getElementById('motion')
+ if(!bar)return
+ bar.addEventListener('click',e=>{
+  const target=e.target.closest('button')
+  if(!target||quiet.matches||!target.animate)return
+  bar.style.setProperty('--tap',target.offsetLeft+target.offsetWidth/2+'px')
+  bar.classList.remove('pulse')
+  void bar.offsetWidth
+  bar.classList.add('pulse')
+  for(const button of bar.querySelectorAll('button')){
+   const amount=button===target?7:Math.abs(button.offsetLeft-target.offsetLeft)<target.offsetWidth*1.5?2:0
+   button.getAnimations().filter(a=>a.id==='glassLift').forEach(a=>a.cancel())
+   if(amount)button.animate([{transform:'translateY(0)'},{transform:'translateY(-'+amount+'px)',offset:.32},{transform:'translateY(0)'}],{id:'glassLift',duration:480,easing:'ease-out'})
+  }
+ })
+})()
