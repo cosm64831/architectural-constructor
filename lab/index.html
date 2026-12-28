@@ -71,7 +71,7 @@ aside .measure label,#prism .measure label{margin:0;cursor:text}
 
 :is(#heightSummary,#windSummary){margin-left:auto;font-size:13px;font-weight:500;text-align:right}
 :is(#dimensions,#wind,#formulas) summary::after{content:"";flex:none;width:8px;height:8px;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 5px}
-:is(#dimensions,#wind,#formulas)[open] summary::after{transform:rotate(225deg);margin-top:4px}
+:is(#dimensions,#wind,#formulas)[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 
 @media(max-width:370px){:is(#dimensions,#wind,#formulas) summary{font-size:14px;padding:10px 8px}:is(#heightSummary,#windSummary){font-size:12px}}
 
@@ -128,11 +128,11 @@ canvas.movingCenter{cursor:grabbing}
 #shapeOptions{font-size:14px;margin-bottom:12px}
 #shapeOptions input[type=number]{width:94px}
 #shapeOptions details{padding:10px;margin:12px 0}
-#shapeOptions details[open] summary{margin-bottom:10px}
+#shapeOptions details[open]>summary{margin-bottom:10px}
 #shapeOptions label{margin:5px 0}
 #shapeOptions button,#shapeOptions select{width:100%}
 
-aside.custom #prism,aside.custom .bases fieldset+fieldset,aside.assembly #dimensions,aside.assembly #mass,aside.assembly .measure:has(#value-mass),aside.dome #h,aside.dome .measure:has(#value-h){display:none}
+aside.custom #prism,aside.custom .bases fieldset+fieldset,aside.assembly #dimensions>.bases,aside.assembly #dimensions>.measure,aside.assembly #h,aside.assembly #mass,aside.assembly .measure:has(#value-mass),aside.dome #h,aside.dome .measure:has(#value-h){display:none}
 aside.custom .bases{grid-template-columns:1fr}
 
 #language{display:flex;flex:none;padding:2px;gap:2px}
@@ -390,8 +390,8 @@ main article{
 :is(#settingsPanel,#formulaPanel) details{--row-edge:9px;margin:0 calc(-1 * var(--row-edge));padding-inline:var(--row-edge)}
 :is(#settingsPanel,#formulaPanel) summary{margin-inline:calc(-1 * var(--row-edge));padding:14px var(--row-edge);min-height:48px;border-radius:18px}
 :is(#settingsPanel,#formulaPanel) details[open]{padding-bottom:10px}
-:is(#settingsPanel,#formulaPanel) details[open] summary{background:#ffffff0b}
-aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
+:is(#settingsPanel,#formulaPanel) details[open]>summary{background:#ffffff0b}
+#wind{border-top:1px solid #ffffff26}
 #calculation{margin:15px 0 0;padding:16px 0 0;border-top:1px solid #ffffff26}
 #calculation dl{margin-bottom:0}
 .keys dd{min-width:0;overflow-wrap:anywhere}
@@ -419,8 +419,8 @@ aside:not(.assembly) #wind{border-top:1px solid #ffffff26}
   transition:transform .52s cubic-bezier(.22,.75,.22,1),margin-top .52s ease
  }
  :is(#settingsPanel,#formulaPanel) summary{transition:background-color .2s ease}
- :is(#settingsPanel,#formulaPanel) details[data-closing] summary:after{transform:rotate(45deg);margin-top:-4px}
- :is(#settingsPanel,#formulaPanel) details[data-closing] summary{background:transparent}
+ :is(#settingsPanel,#formulaPanel) details[data-closing]>summary:after{transform:rotate(45deg);margin-top:-4px}
+ :is(#settingsPanel,#formulaPanel) details[data-closing]>summary{background:transparent}
 }
 #shapeMenu[inert]{pointer-events:none}
 details[data-folding]{overflow:clip;overflow-clip-margin:10px;clip-path:inset(0 -10px)}
@@ -477,7 +477,6 @@ body:after{
 <option value="5">Конус</option>
 <option value="" disabled>Призматоид</option>
 </select>
-<div id="shapeOptions" hidden></div>
 <div class="glassPanel" id="stabilityPanel">
 <div id="modes" role="group" aria-label="Масштаб объекта"><button id="real" title="Здание · м, т" aria-label="Здание · м, т"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V3h11v18M15 9h5v12M2 21h20M7 7h2m2 0h1M7 11h2m2 0h1M8 21v-6h3v6"/></svg><span>Здание · м, т</span></button><button id="small" title="Макет · см, г" aria-label="Макет · см, г"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 7.5v10L12 23 2 17.5v-10ZM2 7.5 12 13l10-5.5M12 13v10"/></svg><span>Макет · см, г</span></button></div>
 <div class="measure"><label id="name-t" for="value-t">Наклон площадки</label><span><input id="value-t" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-t unit-t"><span id="unit-t">°</span></span></div><input id="t" aria-labelledby="name-t unit-t" type="range" min="0" max="90" step=".1" value="12">
@@ -488,6 +487,7 @@ body:after{
 <div class="glassPanel" id="settingsPanel">
 <details id="dimensions">
 <summary>Размеры башни<span id="heightSummary"></span></summary>
+<div id="shapeOptions" hidden></div>
 <div class="bases"><fieldset><legend>Нижнее основание</legend><div class="measure"><label id="name-a" for="value-a">Длина</label><span><input id="value-a" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-a unit-a"><span id="unit-a">см</span></span></div><input id="a" aria-labelledby="name-a unit-a" type="range" min="4" max="40" step=".01" value="12"><div class="measure"><label id="name-depth" for="value-depth">Ширина</label><span><input id="value-depth" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-depth unit-depth"><span id="unit-depth">см</span></span></div><input id="depth" aria-labelledby="name-depth unit-depth" type="range" min="4" max="40" step=".01" value="8"></fieldset><fieldset><legend>Верхнее основание</legend><div class="measure"><label id="name-upperA" for="value-upperA">Длина</label><span><input id="value-upperA" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperA unit-upperA"><span id="unit-upperA">см</span></span></div><input id="upperA" aria-labelledby="name-upperA unit-upperA" type="range" min="0" max="40" step=".005" value="12"><div class="measure"><label id="name-upperB" for="value-upperB">Ширина</label><span><input id="value-upperB" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperB unit-upperB"><span id="unit-upperB">см</span></span></div><input id="upperB" aria-labelledby="name-upperB unit-upperB" type="range" min="0" max="40" step=".005" value="8"></fieldset></div><div id="prism"><div class="measure"><label id="name-shift" for="value-shift">Сдвиг верха по длине</label><span><input id="value-shift" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-shift unit-shift"><span id="unit-shift">см</span></span></div><input id="shift" aria-labelledby="name-shift unit-shift" type="range" min="-11" max="11" step=".01" value="0">
 <button id="swap">Поменять длину и ширину местами</button></div>
 <div class="measure"><label id="name-h" for="value-h">Высота</label><span><input id="value-h" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-h unit-h"><span id="unit-h">см</span></span></div><input id="h" aria-labelledby="name-h unit-h" type="range" min="4" max="60" step=".01" value="30">
@@ -936,6 +936,48 @@ extra.onchange=()=>{
 }
 
 // Horizontal sections supply both the surface and the integrals of volume and wind silhouette.
+// Project the mesh into the tipping plane. Only the outermost point at
+// each height can touch the platform during the first half-turn.
+function rollingPath(mesh,nx,ny){
+ const levels=new Map()
+ for(const [x,y,b] of mesh.points){
+  const d=x*nx+b*ny
+  if(!levels.has(y)||d>levels.get(y))levels.set(y,d)
+ }
+ const hull=[]
+ for(const [y,d] of [...levels].sort((a,b)=>a[0]-b[0])){
+  // Successive supporting segments must have increasing rotation angles.
+  while(hull.length>1){
+   const a=hull.at(-2),b=hull.at(-1)
+   if((b.d-a.d)*(y-b.y)>(d-b.d)*(b.y-a.y)+1e-10)break
+   hull.pop()
+  }
+  hull.push({d,y})
+ }
+ const mass=mesh.x*nx+mesh.b*ny
+ let travel=0
+ for(let i=0;i<hull.length-1;i++){
+  const a=hull[i],b=hull[i+1],dx=b.d-a.d,dy=b.y-a.y
+  a.angle=Math.atan2(dy,dx)
+  a.distance=hull[0].d+travel
+  const length=Math.hypot(dx,dy)
+  travel+=length
+  // Roll past a short protrusion if the mass still lies beyond its far end.
+  // A rounded cap can run all the way to the final segment.
+  if((mass-b.d)*dx+(mesh.y-b.y)*dy<=1e-9)break
+ }
+ const segments=hull.filter(p=>p.angle!==undefined)
+ return {segments,travel,angle:segments.at(-1).angle}
+}
+function rollingPose(path,progress){
+ const angle=progress*path.angle
+ const p=path.segments.find(s=>s.angle>=angle)||path.segments.at(-1)
+ // At every hand-off both pivots map to the same supporting line, so
+ // neither translation nor rotation jumps, including on the return trip.
+ const c=cos(angle),s=sin(angle)
+ return {c,s,dx:p.distance-p.d*c-p.y*s,dy:p.d*s-p.y*c}
+}
+
 function makeMesh(spec,A,B,H,wx,wy){
  const {kind:k,value:v}=spec,r=A/2,q=B/2
  const rect=(a,b)=>[[-a,-b],[a,-b],[a,b],[-a,b]]
@@ -1436,28 +1478,54 @@ let X=x*cos(u)+y*sin(u),Y=y*cos(u)-x*sin(u)
 let U=X*cos(yaw)-b*sin(yaw),V=-cos(pitch)*Y+sin(pitch)*(X*sin(yaw)+b*cos(yaw))
 return [U*cos(roll)-V*sin(roll),U*sin(roll)+V*cos(roll)]}
 let ring=(a,b,y,x=0)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*a,y,j*b])
-// Local coordinates: the downhill edge x=r stays fixed throughout the fall.
+// Ordinary frusta pivot on one edge. Meshes can change pivots as they roll.
 const [nx,ny]=edge
 const supportRadius=mesh?Math.max(...mesh.points.filter(p=>p[1]===0).map(p=>p[0]*nx+p[2]*ny)):round?r:r*Math.abs(nx)+q*Math.abs(ny)
 const reach=S*nx+(round?C/2:(C*Math.abs(nx)+D*Math.abs(ny))/2)-supportRadius
-const angle=progress*(mesh?Math.min(...mesh.points.filter(p=>p[1]>0).map(([x,y,b])=>Math.atan2(y,x*nx+b*ny-supportRadius))):Math.atan2(H,reach))
+let path=null
+if(mesh&&tipped){
+ if(!mesh.roll||mesh.roll.nx!==nx||mesh.roll.ny!==ny)
+  mesh.roll={nx,ny,...rollingPath(mesh,nx,ny)}
+ path=mesh.roll
+}
+const angle=progress*Math.atan2(H,reach)
+const {c:ca,s:sa,dx,dy}=path?rollingPose(path,progress):{
+ c:cos(angle),s:sin(angle),dx:supportRadius*(1-cos(angle)),dy:supportRadius*sin(angle)
+}
 function pivot([x,y,b]){
- const dist=x*nx+b*ny-supportRadius
- const move=dist*(cos(angle)-1)+y*sin(angle)
- return [x+nx*move,y*cos(angle)-dist*sin(angle),b+ny*move]
+ const d=x*nx+b*ny
+ const move=d*(ca-1)+y*sa+dx
+ return [x+nx*move,y*ca-d*sa+dy,b+ny*move]
 }
 function rim(a,b,y,x=0){
  if(!round)return ring(a,b,y,x).map(pivot)
- return Array.from({length:96},(_,i)=>pivot([x+a*cos(i*PI/48),y,a*sin(i*PI/48)]))
+ // Include the exact downhill tangent even for oblique wind.
+ const start=tipped?Math.atan2(ny,nx):0
+ return Array.from({length:96},(_,i)=>pivot([x+a*cos(start+i*PI/48),y,a*sin(start+i*PI/48)]))
 }
 const base=rim(r,q,0),top=rim(C/2,D/2,H,S)
 let pad=ring(r*1.35,q*1.35,0)
-let extension=progress*Math.hypot(H,reach)
+let extension=progress*(path?Math.max(H,path.travel):Math.hypot(H,reach))
 for(let point of pad){
  if(point[0]*nx>0)point[0]+=extension*nx
  if(point[2]*ny>0)point[2]+=extension*ny
  point[0]+=Math.sign(point[0])*progress*Math.max(0,C/2-r)*1.35
  point[2]+=Math.sign(point[2])*progress*Math.max(0,D/2-q)*1.35
+}
+// Widen the grid for overhanging or offset sections, also for diagonal falls.
+if(path){
+ const bounds=[pad[0][0],pad[1][0],pad[0][2],pad[2][2]]
+ for(const vertex of mesh.points){
+  const [x,y,b]=pivot(vertex)
+  const blend=Math.max(0,1-Math.max(0,y)/(H*.2))
+  const margin=blend*blend*(3-2*blend)
+  bounds[0]=Math.min(bounds[0],(x-r*.2)*margin);bounds[1]=Math.max(bounds[1],(x+r*.2)*margin)
+  bounds[2]=Math.min(bounds[2],(b-q*.2)*margin);bounds[3]=Math.max(bounds[3],(b+q*.2)*margin)
+ }
+ for(const point of pad){
+  point[0]=bounds[+(point[0]>0)]
+  point[2]=bounds[2+(point[2]>0)]
+ }
 }
 // Fit a sphere once per geometry, independent of all camera rotations.
 const center=pivot([gx,z,gb])
@@ -1545,7 +1613,7 @@ if(speed&&!tipped&&!drafting){
  g.restore()
 }
 const foot=[center[0]+center[1]*Math.tan(u),0,center[2]]
-if(tipped){
+if(tipped&&!path){
  const half=round?r*.4:nx?q:r
  line([-half,half].map(v=>[nx*supportRadius-ny*v,0,ny*supportRadius+nx*v]),'#ffffff',null,3)
 }
