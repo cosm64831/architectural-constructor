@@ -59,6 +59,11 @@ const translations = {
   "Найти предел": "Find limit",
   "Сбросить": "Reset",
   "Размеры башни": "Tower dimensions",
+  "Размеры": "Dimensions",
+  "Основные фигуры": "Basic shapes",
+  "Призмы и профили": "Prisms and profiles",
+  "Тела вращения и цилиндры": "Solids of revolution and cylinders",
+  "Сложные формы": "Complex shapes",
   "Нижнее основание": "Base",
   "Длина": "Length",
   "см": "cm",
@@ -302,17 +307,17 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   background:none;cursor:pointer;margin:0;padding:0;text-decoration:none;text-shadow:none
  }
  #glassOpen{
-  width:46px;height:46px;flex:none;border-radius:50%;order:-2;
+  width:50px;height:50px;flex:none;border-radius:50%;order:-2;
   color:white;background:#12223562;box-shadow:inset 0 0 0 1px #ffffff57;
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
  }
  body>#glassOpen{position:fixed;z-index:3;left:max(3.1vw,var(--safe-left));top:max(4.7vh,var(--safe-top))}
- body>#language{left:calc(max(3.1vw,var(--safe-left)) + 56px)}
+ body>#language{left:calc(max(3.1vw,var(--safe-left)) + 58px)}
  .editing body>#glassOpen{display:none}
  header>#language{margin-right:auto}
  @media(max-aspect-ratio:1/1),(max-width:760px){
   body>#glassOpen{top:max(2vh,var(--safe-top));left:max(5vw,var(--safe-left))}
-  body>#language{left:calc(max(5vw,var(--safe-left)) + 56px)}
+  body>#language{left:calc(max(5vw,var(--safe-left)) + 58px)}
  }
  #glassOpen svg,#glassDrawer svg{display:block;margin:0;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
  #glassDrawer{
@@ -333,7 +338,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  #glassDrawer .glassHead strong:focus{outline:none}
  #glassDrawer .glassHead button svg{width:18px;height:18px}
  #glassDrawer strong{margin:4px 0 0;font:400 clamp(20px,7.25vw,30px)/1.04 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.045em}
- #glassDrawer>button{font:inherit;text-shadow:inherit;gap:14px;text-align:left;justify-content:flex-start;min-height:48px;padding:0 14px;border-radius:20px;flex:none}
+ #glassDrawer>button{font:inherit;text-shadow:inherit;gap:16px;text-align:left;justify-content:flex-start;min-height:52px;padding:0 16px;border-radius:20px;flex:none}
  @media(hover:hover){#glassDrawer>button:hover{background:#ffffff12}}
  #glassDrawer>button[aria-current]{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff38,inset 0 1px 1px #ffffff24}
  #glassDrawer button:focus-visible{outline:2px solid white;outline-offset:1px}
