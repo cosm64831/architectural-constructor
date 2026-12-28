@@ -460,3 +460,118 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   }
  })
 })()
+
+// Keep native touch inertia. On Apple devices the scroll view also supplies the spring.
+;(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const apple=/Mac|iPhone|iPad|iPod/.test(navigator.platform)
+ const direct='canvas,#dial,#shapeMenu,input,select,textarea,dialog'
+ for(const box of document.querySelectorAll('#pages,#intro,#theory,#editorScroll,aside,#diagramPanel')){
+  let released=-Infinity,top=0
+  let frame=0,goal=null,position=0,last=0,previous=0,pull=0,finger=null
+  const limit=()=>box.scrollHeight-box.clientHeight
+  const active=()=>box.clientHeight>0&&limit()>1&&/auto|scroll/.test(getComputedStyle(box).overflowY)
+  function configure(){
+   reset()
+   box.style.overscrollBehaviorY=apple&&!reduced.matches?'contain':'none'
+  }
+  function paint(value){
+   if(value===pull)return
+   pull=value
+   for(const child of box.children){
+    if(child.id!=='shapeMenu'&&child.tagName!=='IMG')
+     child.style.translate=value?'0 '+value.toFixed(2)+'px':''
+   }
+  }
+  function reset(){
+   cancelAnimationFrame(frame)
+   frame=0
+   released=-Infinity
+   goal=finger=null
+   paint(0)
+  }
+  function start(){
+   if(frame)return
+   last=performance.now()
+   frame=requestAnimationFrame(step)
+  }
+  function step(now){
+   frame=0
+   const dt=Math.min(64,Math.max(1,now-last))
+   last=now
+   if(goal!==null){
+    if(Math.abs(box.scrollTop-previous)>1||!active())return reset()
+    const max=limit()
+    const target=Math.min(max,Math.max(0,goal))
+    position+=(target-position)*(1-Math.exp(-dt/85))
+    if(Math.abs(target-position)<.55)position=target
+    box.scrollTop=position
+    previous=box.scrollTop
+    if(position===target)goal=null
+   }
+   if(pull&&finger===null){
+    const next=pull*Math.exp(-dt/102)
+    paint(Math.abs(next)<.15?0:next)
+   }
+   if(goal!==null||pull&&finger===null)frame=requestAnimationFrame(step)
+  }
+  function stretch(distance){
+   const cap=Math.min(74,box.clientHeight*.14)
+   paint(Math.sign(distance)*cap*(1-Math.exp(-Math.abs(distance)*.36/cap)))
+  }
+  if(!apple)box.addEventListener('wheel',e=>{
+   if(e.defaultPrevented||e.target.closest(direct)||!active())return
+   const mode=e.deltaMode
+   if(reduced.matches||!e.cancelable||e.ctrlKey||e.metaKey||e.shiftKey||
+      Math.abs(e.deltaX)>=Math.abs(e.deltaY))return reset()
+   // Preserve fine trackpad deltas and OS momentum.
+   if(!mode&&(Math.abs(e.deltaY)<40||!Number.isInteger(e.deltaY)))return reset()
+   e.preventDefault()
+   const dy=e.deltaY*(mode===1?18:mode===2?box.clientHeight:1)
+   if(goal===null||Math.sign(goal-position)!==Math.sign(dy)){
+    position=previous=goal=box.scrollTop
+    if(pull*dy>0)paint(0)
+   }
+   const max=limit()
+   goal=Math.max(0,Math.min(max,goal+dy))
+   if(position===goal)stretch(-dy+pull*3)
+   start()
+  },{passive:false})
+  if(!apple){
+   box.addEventListener('touchstart',e=>{
+    reset()
+    if(e.touches.length===1&&!reduced.matches&&!e.target.closest(direct)&&active())
+     finger=e.touches[0].clientY
+   },{passive:true})
+   box.addEventListener('touchmove',e=>{
+    if(finger===null)return
+    if(e.touches.length!==1)return reset()
+    const dy=e.touches[0].clientY-finger
+    if(box.scrollTop<=0&&dy>0||box.scrollTop>=limit()-1&&dy<0)stretch(dy)
+    else{finger=e.touches[0].clientY;paint(0)}
+   },{passive:true})
+   for(const event of ['touchend','touchcancel'])box.addEventListener(event,()=>{
+    if(finger!==null&&!pull){
+     top=box.scrollTop
+     released=performance.now()
+    }
+    finger=null
+    if(pull)start()
+   },{passive:true})
+   // A flick can reach the edge after the finger has lifted.
+   box.addEventListener('scroll',()=>{
+    if(performance.now()-released>850||goal!==null)return
+    const delta=box.scrollTop-top
+    top=box.scrollTop
+    if((top<=0&&delta<-3)||(top>=limit()-1&&delta>3)){
+     released=-Infinity
+     stretch(-delta*1.6)
+     start()
+    }
+   },{passive:true})
+  }
+  for(const event of ['pointerdown','keydown','resize','pagehide'])window.addEventListener(event,reset,{passive:true})
+  reduced.addEventListener('change',configure)
+  configure()
+ }
+})()
