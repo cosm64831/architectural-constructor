@@ -87,7 +87,7 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 <p>Представь, что из центра масс башни свисает отвес. Пока его линия проходит внутри основания, башня стоит. Когда линия выйдет за край, башня начнёт опрокидываться.</p>
 <p>Наклони площадку под однородной башней. Считаем, что основание не скользит.</p>
 <label for="tilt">Наклон площадки <output id="deg">12°</output></label>
-<input type="range" min="0" max="40" value="12" id="tilt">
+<input type="range" min="0" max="20" value="12" id="tilt">
 <a class="cta" href="lab/index.html">Открыть генератор <span aria-hidden="true"></span></a></section>
 <figure><svg id="trial" viewBox="0 0 480 405" role="img" aria-label="Положение отвеса относительно основания в момент наклона">
 <g transform="translate(220 320)"><g id="plane">
@@ -201,7 +201,8 @@ addEventListener('pageshow',syncScene)
 addEventListener('hashchange',stopSlide)
 syncScene()
 const tilt=$('#tilt'),restore=$('#restore'),result=$('#result')
-const radians=Math.PI/180,critical=Math.atan(48/132)
+const radians=Math.PI/180
+ tilt.max=Math.ceil(Math.atan(48/132)/radians)
 function pose(angle,turn){
  $('#plane').setAttribute('transform','rotate('+angle+')')
  // The downhill corner is the fixed pivot. Keep the plumb line vertical.
@@ -225,7 +226,7 @@ function update(){
  const angle=Number(tilt.value)
  showAngle(angle)
  pose(angle,0)
- if(angle*radians<=critical){
+ if(angle<+tilt.max){
    result.textContent=tr(result.dataset.message='Отвес внутри основания. Башня устойчива.')
    return
  }
@@ -330,7 +331,7 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=34'
+workspace.src=launch.href+'?v=35'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){
