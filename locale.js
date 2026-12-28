@@ -275,7 +275,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
  box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #ffffff38,0 2px 6px #00101b66;}
  @media(prefers-reduced-motion:no-preference){
-  input[type=range]::-webkit-slider-thumb{transition:transform .22s ease,background-color .22s}
+  input[type=range]::-webkit-slider-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .22s ease,background-color .22s}
   input[type=range]:active::-webkit-slider-thumb{transform:scale(1.1);background-color:#ffffff45}
  }
  @media(prefers-reduced-transparency:reduce){input[type=range]::-webkit-slider-thumb{background:white}}
@@ -285,7 +285,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
  box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #ffffff38,0 2px 6px #00101b66;}
  @media(prefers-reduced-motion:no-preference){
-  input[type=range]::-moz-range-thumb{transition:transform .22s ease,background-color .22s}
+  input[type=range]::-moz-range-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .22s ease,background-color .22s}
   input[type=range]:active::-moz-range-thumb{transform:scale(1.1);background-color:#ffffff45}
  }
  @media(prefers-reduced-transparency:reduce){input[type=range]::-moz-range-thumb{background:white}}
@@ -581,4 +581,97 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   reduced.addEventListener('change',configure)
   configure()
  }
+})()
+
+// Keep the native range for touch, focus and accessibility. Only the glass thumb
+// follows the continuous pointer position between whole-number stops.
+;(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const isRange=el=>el?.matches?.('input[type=range]')
+ let motion
+ function stop(){
+  if(!motion)return
+  cancelAnimationFrame(motion.frame)
+  motion.el.style.removeProperty('--thumb-offset')
+  motion=null
+ }
+ function begin(el,pointer=null){
+  const rect=el.getBoundingClientRect()
+  const width=Math.max(1,rect.width-26)
+  const position=()=>width*(+el.value-Number(el.min))/(+el.max-Number(el.min)||1)
+  const current=motion?.el===el?motion.x:position()
+  stop()
+  motion={el,pointer,position,width,left:rect.left+13,x:current,to:current,last:performance.now(),frame:0}
+ }
+ function paint(m){
+  const offset=m.x-m.position()
+  m.el.style.setProperty('--thumb-offset',offset.toFixed(2)+'px')
+ }
+ function tick(now){
+  const m=motion
+  m.frame=0
+  if(!m.el.isConnected||m.el.disabled||reduced.matches)return stop()
+  const dt=Math.max(1,Math.min(64,now-m.last))
+  m.last=now
+  if(m.pointer===null)m.to=m.position()
+  m.x+=(m.to-m.x)*(1-Math.exp(-dt/(m.pointer===null?54:28)))
+  if(Math.abs(m.to-m.x)<.1){
+   if(m.pointer===null)return stop()
+   m.x=m.to
+  }else m.frame=requestAnimationFrame(tick)
+  paint(m)
+ }
+ function follow(m,to){
+  m.to=Math.max(0,Math.min(m.width,to))
+  paint(m)
+  if(!m.frame){
+   m.last=performance.now()
+   m.frame=requestAnimationFrame(tick)
+  }
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary)return
+  if(!isRange(e.target)||e.target.disabled||reduced.matches||e.button!==0)return stop()
+  begin(e.target,e.pointerId)
+ },true)
+ document.addEventListener('pointermove',e=>{
+  if(motion&&motion.pointer===e.pointerId)follow(motion,e.clientX-motion.left)
+ },{capture:true,passive:true})
+ function release(e){
+  if(!motion||motion.pointer!==e.pointerId)return
+  motion.pointer=null
+  follow(motion,motion.position())
+ }
+ for(const event of ['pointerup','pointercancel'])document.addEventListener(event,release,true)
+ for(const event of ['blur','resize','pagehide'])window.addEventListener(event,stop)
+ document.addEventListener('input',e=>{
+  const el=e.target
+  if(!isRange(el))return
+  const value=+el.value,min=+el.min,max=+el.max
+  // A fractional critical angle stays reachable only at the final stop.
+  if(value>min&&value<max){
+   const lo=Math.ceil(min),hi=el.id==='t'?Math.ceil(max)-1:Math.floor(max)
+   el.value=lo<=hi?Math.max(lo,Math.min(hi,Math.round(value))):0
+  }
+  if(motion?.el===el){
+   if((el.id==='t'||el.id==='tilt')&&+el.value===max)return stop()
+   follow(motion,motion.pointer===null?motion.position():motion.width*(value-min)/(max-min||1))
+  }
+ },true)
+ document.addEventListener('keydown',e=>{
+  const el=e.target
+  if(!isRange(el)||el.disabled||e.altKey||e.metaKey||e.ctrlKey)return
+  const v=+el.value
+  const next={ArrowRight:Math.floor(v)+1,ArrowUp:Math.floor(v)+1,
+   ArrowLeft:Math.ceil(v)-1,ArrowDown:Math.ceil(v)-1,
+   PageUp:Math.floor(v)+10,PageDown:Math.ceil(v)-10,Home:+el.min,End:+el.max}[e.key]
+  if(typeof next!=='number')return
+  e.preventDefault()
+  if(!reduced.matches)begin(el)
+  el.value=Math.min(+el.max,Math.max(+el.min,next))
+  if(+el.value!==v){
+   el.dispatchEvent(new Event('input',{bubbles:true}))
+   el.dispatchEvent(new Event('change',{bubbles:true}))
+  }else stop()
+ },true)
 })()
