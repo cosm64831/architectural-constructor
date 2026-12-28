@@ -220,7 +220,7 @@ main article{
 .stage{grid-area:stage;min-width:0;min-height:0;position:relative}
 .stage canvas{inset:0}
 #back{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 5px #000}
-.stage:has(#back:not([hidden])) canvas{height:calc(100% - 44px)}
+.stage:has(#back:not([hidden])) canvas{height:calc(100% - 56px)}
 #diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra,.glassPanel{
  border-radius:26px;border:1px solid #ffffff36;
  background:linear-gradient(145deg,#ffffff11,#ffffff04 52%,#ffffff09),#10212c2b;
@@ -241,10 +241,10 @@ main article{
 #compass label{margin:0;justify-content:center;gap:4px;font-size:14px}
 #bearing{font-size:16px;text-align:center;width:52px;height:34px;margin:0;padding:0}
 #motion{
- grid-area:tools;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
+ grid-area:tools;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center;
  justify-self:center;width:min(100%,760px);padding:7px;gap:3px
 }
-#motion button,#angle{
+#motion button{
  display:flex;align-items:center;justify-content:center;min-height:48px;
  line-height:1.24;font-size:clamp(13px,1.08vw,17px);padding:4px 2px;text-align:center
 }
@@ -252,7 +252,6 @@ main article{
 #motion button[aria-pressed=true]{background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff42}
 @media(hover:hover){#motion button:hover{background:#ffffff20}}
 #motion svg{width:20px;height:20px;margin:0 7px 0 0}
-#angle{white-space:pre-line;border-left:1px solid #ffffff36;min-height:36px;font-variant-numeric:tabular-nums}
 @media(min-width:801px) and (min-height:620px){
  main article{height:auto;min-height:0}
 }
@@ -277,7 +276,7 @@ main article{
  #compass{border:0;border-left:1px solid #ffffff36;padding:0 0 0 12px}
  #dial svg{width:44px}
  #motion{padding:5px;gap:1px}
- #motion button,#angle{font-size:13px}
+ #motion button{font-size:13px}
 }
 @media(max-width:599px){
  main article{height:auto;min-height:0;grid-template-rows:clamp(275px,37svh,420px) auto auto;padding:6px 3.5vw 20px}
@@ -288,7 +287,7 @@ main article{
  #compass{padding-left:9px}
  #bearing{width:42px}
  #motion svg{display:none}
- #motion button,#angle{font-size:clamp(11px,3.2vw,13px)}
+ #motion button{font-size:clamp(11px,3.2vw,13px)}
 }
 @media(max-width:370px){
  #legend{font-size:11px;gap:5px 8px}
@@ -450,15 +449,53 @@ body:after{
 @media(min-width:801px) and (min-height:620px){
  #editorScroll{display:contents}
 }
+
+/* Keep tools near the drawing, with a separate target for each action. */
+#motion{padding:4px;gap:4px}
+#motion button[hidden]{display:none}
+#motion button{min-height:52px;gap:8px;min-width:0;line-height:1.2}
+#motion svg,#fileBar svg{display:block;flex:none;width:20px;height:20px;margin:0;stroke-linecap:round}
+#fileBar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
+#back{min-height:50px;padding-inline:24px;background:#ffffff19;border:1px solid #ffffff36;border-radius:28px}
+#shapeMenu button,#modes button{min-height:50px}
+#shapeMenu .shapeGroup{font-size:13px;line-height:1.3;font-weight:500;opacity:.78;padding:16px 12px 4px}
+#shapeMenu .shapeGroup:first-child{padding-top:8px}
+#shapeMenu button+.shapeGroup{border-top:1px solid #ffffff36;margin-top:8px}
+#shapeButton,#extra,.glassPanel{margin-bottom:16px}
+#stabilityPanel{padding-block:12px 16px}
+#settingsPanel summary,#formulaPanel summary{min-height:52px}
+.measure{margin-top:16px;gap:8px}
+.measure input{height:40px}
+aside input[type=range]{margin:0;height:44px}
+#t{height:50px}
+#shapeOptions label{margin:16px 0 0;gap:8px}
+#shapeOptions input[type=number]{min-height:44px;text-align:right}
+#state{margin-top:8px}
+@media(max-width:1090px){
+ #motion button{flex-direction:column;gap:4px;min-height:64px;font-size:13px}
+ #motion svg{width:19px;height:19px}
+ #fileBar button{padding-inline:8px}
+}
+@media(max-width:599px){
+ main article{gap:8px;padding-block:8px}
+ aside{padding-top:8px}
+ #motion button{font-size:clamp(12px,3.3vw,14px)}
+ #motion:has(#resetCenter:not([hidden])) button>span>span{display:block}
+ #fileBar button{gap:6px;padding-inline:2px}
+ #fileBar svg{width:17px;height:17px}
+}
+@media(max-width:369px){
+ #fileBar svg{display:none}
+ #motion{gap:0}
+}
 </style>
-<div id="editorScroll"><header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject">Сохранить проект</button><button id="openProject">Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
+<div id="editorScroll"><header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Сохранить проект</button><button id="openProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
 <main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть фигуру</button></div><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><span hidden id="hint" role="status">Клик — вращать · Shift — ось Z</span>
 <div id="motion">
-<button id="moveCenter" aria-pressed="false" title="Перетащи фигуру. Можно также удерживать Ctrl.">Сдвиг</button>
-<button id="resetCenter" title="Вернуть центр без изменения ракурса и масштаба">Сброс<br>центра</button>
+<button id="moveCenter" aria-pressed="false" title="Перетащи фигуру. Можно также удерживать Ctrl."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Сдвиг</button>
+<button id="resetCenter" hidden title="Вернуть центр без изменения ракурса и масштаба"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 1 0 16 8 8 0 1 1 0-16M11 12h2"/></svg><span>Сброс <span>центра</span></span></button>
 <button id="draft" aria-pressed="false" title="Показать или скрыть силы, углы и размеры"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V2m18 7V2M3 5h18M6 3 3 5l3 2m12-4 3 2-3 2M3 12h18v9H3zM8 12v5m4-5v3m4-3v5"/></svg>Чертёж</button>
-<button id="home">Сброс<br>вида</button>
-<span id="angle"></span>
+<button id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg><span>Сброс <span>вида</span></span></button>
 </div></article>
 <aside>
 <button hidden type="button" id="shapeButton" aria-haspopup="menu" aria-expanded="false" aria-controls="shapeMenu"></button>
@@ -480,7 +517,7 @@ body:after{
 </div>
 <div class="glassPanel" id="settingsPanel">
 <details id="dimensions">
-<summary>Размеры башни<span id="heightSummary"></span></summary>
+<summary>Размеры<span id="heightSummary"></span></summary>
 <div id="shapeOptions" hidden></div>
 <div class="bases"><fieldset><legend>Нижнее основание</legend><div class="measure"><label id="name-a" for="value-a">Длина</label><span><input id="value-a" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-a unit-a"><span id="unit-a">см</span></span></div><input id="a" aria-labelledby="name-a unit-a" type="range" min="4" max="40" step=".01" value="12"><div class="measure"><label id="name-depth" for="value-depth">Ширина</label><span><input id="value-depth" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-depth unit-depth"><span id="unit-depth">см</span></span></div><input id="depth" aria-labelledby="name-depth unit-depth" type="range" min="4" max="40" step=".01" value="8"></fieldset><fieldset><legend>Верхнее основание</legend><div class="measure"><label id="name-upperA" for="value-upperA">Длина</label><span><input id="value-upperA" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperA unit-upperA"><span id="unit-upperA">см</span></span></div><input id="upperA" aria-labelledby="name-upperA unit-upperA" type="range" min="0" max="40" step=".005" value="12"><div class="measure"><label id="name-upperB" for="value-upperB">Ширина</label><span><input id="value-upperB" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-upperB unit-upperB"><span id="unit-upperB">см</span></span></div><input id="upperB" aria-labelledby="name-upperB unit-upperB" type="range" min="0" max="40" step=".005" value="8"></fieldset></div><div id="prism"><div class="measure"><label id="name-shift" for="value-shift">Сдвиг верха по длине</label><span><input id="value-shift" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="name-shift unit-shift"><span id="unit-shift">см</span></span></div><input id="shift" aria-labelledby="name-shift unit-shift" type="range" min="-11" max="11" step=".01" value="0">
 <button id="swap">Поменять длину и ширину местами</button></div>
@@ -530,7 +567,7 @@ body:after{
 </div>
 </details></div>
 </aside></main></div>
-<script src="../locale.js?v=40"></script>
+<script src="../locale.js?v=42"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
 const initialAngles=[20,26,0],rad=PI/180
@@ -553,6 +590,20 @@ const kinds={
 }
 const extra=$('#extra'),options=$('#shapeOptions')
 for(const [id,[name]] of Object.entries(kinds))extra.add(new Option(tr(name),id))
+// Use the same order and labels for the native picker and the glass menu.
+const shapeGroups=[
+ ['Основные фигуры','0','1','2','3','4','5'],
+ ['Призмы и профили','triangle','polygon','twist','ell','tee'],
+ ['Тела вращения и цилиндры','ellipse','tube','hyper','dome'],
+ ['Сложные формы','steps','inverse','arch','stack']
+].map(([title,...ids])=>{
+ const group=document.createElement('optgroup')
+ group.label=tr(title)
+ for(const id of ids)group.append(extra.querySelector('option[value="'+id+'"]'))
+ extra.append(group)
+ return {title,group}
+})
+extra.value='0'
 let projectShapeName=''
 // Keep the native summary keyboard behavior and measure each section at its current width.
 const folds=new WeakMap()
@@ -626,6 +677,14 @@ if(typeof shapeMenu.showPopover==='function'){
    shapeButton.focus({preventScroll:true})
    extra.value=opt.value
    extra.onchange()
+  }
+  const group=opt.parentElement
+  if(opt===group.firstElementChild){
+   const label=document.createElement('div')
+   label.className='shapeGroup'
+   label.setAttribute('role','presentation')
+   label.textContent=group.label
+   shapeMenu.append(label)
   }
   shapeMenu.append(item)
   return {item,opt}
@@ -1321,6 +1380,7 @@ function showCalculation(arm,height,limit){
 function fraction(a,b,c,d){return (a*b+a*d+b*c+3*c*d)/(4*a*b+2*a*d+2*b*c+4*c*d)}
 function shiftLimit(a,b,c,d,real){return Math.min(presets[+real].max[5],(Math.ceil(50*a/fraction(a,b,c,d))-1)/100)}
 function draw(){
+$('#resetCenter').hidden=!orbit
 let [pitch,yaw,roll]=angles.map(v=>v*rad)
 let [H,A,B,C,D,S,T,speed,mass,direction]=inputs.map(i=>+i.value)
 // Circular sections have area π/4 times the square of the diameter.
@@ -1453,7 +1513,6 @@ if($('#heightSummary').textContent!==heightLabel)$('#heightSummary').textContent
 if(!spec)extra.value=shape<0?'':String(shape)
 const shapeLabel=extra.selectedOptions[0]?.text||projectShapeName
 if(shapeButton.textContent!==shapeLabel)shapeButton.textContent=shapeLabel
-$('#angle').textContent=tr('Наклон')+'\n'+fmt(T)+'°'
 const down=phase==='down', falling=phase==='falling', returning=phase==='returning', tipped=down||falling||returning
 back.hidden=!down
 back.textContent=tr('Вернуть ')+(mesh?tr('фигуру'):round?(shape===3?tr('цилиндр'):tr('конус')):shape===0?tr('призму'):shape>0?tr('пирамиду'):tr('фигуру'))
@@ -2046,6 +2105,11 @@ $('#saveProject').onclick=()=>{
 }
 
 function refreshLanguage(){
+ const headings=shapeMenu.querySelectorAll('.shapeGroup')
+ shapeGroups.forEach(({title,group},i)=>{
+  group.label=tr(title)
+  if(headings[i])headings[i].textContent=group.label
+ })
  cmNumber=makeNumberFormat()
  lastArm=lastHeight=lastLegend=undefined
  unit=tr(building?'м':'см')
