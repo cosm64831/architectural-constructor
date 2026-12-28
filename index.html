@@ -18,7 +18,7 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css?v=29">
+<link rel="stylesheet" href="intro.css?v=34">
 
 <style>
 html{overflow-x:clip;color-scheme:dark;background-color:#090e14}
@@ -137,11 +137,11 @@ function slideTo(target){
  stopSlide()
  if(mobile.matches){
    const from=pages.scrollTop, distance=target.offsetTop-from
-   const duration=reducedMotion.matches?0:980*Math.min(1,Math.sqrt(Math.abs(distance)/pages.clientHeight))
+   const duration=reducedMotion.matches?0:760*Math.min(1,Math.sqrt(Math.abs(distance)/pages.clientHeight))
    let start
    function glide(now){
      start??=now
-     const t=duration?Math.min(1,(now-start)/duration):1
+     const t=duration&&!reducedMotion.matches?Math.min(1,(now-start)/duration):1
      // Zero velocity and acceleration at both ends, independent of refresh rate.
      pages.scrollTop=from+distance*t*t*t*(10+t*(6*t-15))
      if(t<1)frame=requestAnimationFrame(glide)
@@ -155,10 +155,11 @@ function slideTo(target){
  }
  const from=scrollY, delta=target.offsetTop-from
  const start=performance.now()
+ const duration=820*Math.min(1,Math.sqrt(Math.abs(delta)/innerHeight))
  document.documentElement.classList.add('sliding')
  function move(now){
-   const t=reducedMotion.matches?1:Math.min(1,Math.max(0,(now-start)/1350))
-   scrollTo(0,from+delta*(1-(1-t)**3*(1+2*t)))
+   const t=reducedMotion.matches||!duration?1:Math.min(1,Math.max(0,(now-start)/duration))
+   scrollTo(0,from+delta*t*t*t*(10+t*(6*t-15)))
    if(t<1)frame=requestAnimationFrame(move)
    else{
      stopSlide()
@@ -358,6 +359,7 @@ launch.onclick=e=>{
  requestEditor()
 }
 addEventListener('hashchange',()=>{
+ stopSlide()
  const leavingEditor=root.classList.contains('editing')
  restoreScene()
  if(!mobile.matches){alignDesktop();return}
