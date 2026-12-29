@@ -124,16 +124,16 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
  #workspace,#theory,#language{
   transition:transform .92s cubic-bezier(.22,.74,.18,1),filter .82s ease,opacity .75s ease
  }
- #workspace{transform:translateX(15%) scale(1.04);filter:blur(15px)}
+ #workspace{transform:translateX(15%) scale(1.04);filter:none}
  .editing #workspace{transform:none;filter:none}
- .editing #theory,.editing #language{transform:translateX(-20vw) scale(1.03);filter:blur(16px)}
+ .editing #theory,.editing #language{transform:translateX(-20vw) scale(1.03);filter:none}
 }
 @media (prefers-reduced-motion:no-preference) and (pointer:coarse){
  #workspace,#theory,#language{
   transition:transform .94s cubic-bezier(.32,0,.16,1),opacity .82s ease-in-out,filter .8s ease-in-out
  }
  #workspace{transform:translate3d(8vw,0,0);filter:none}
- .editing #theory,.editing #language{transform:translate3d(-9vw,0,0);filter:blur(5px)}
+ .editing #theory,.editing #language{transform:translate3d(-9vw,0,0);filter:none}
 }
 
 @media(max-width:760px){
@@ -174,7 +174,7 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 </main>
 </div>
 
-<script src="locale.js?v=42"></script>
+<script src="locale.js?v=44"></script>
 <script>
 function refreshLanguage(){
  result.textContent=tr(result.dataset.message)
@@ -210,7 +210,29 @@ function syncScene(){
  intro.style.setProperty('--fade',reducedMotion.matches?0:Math.min(1,progress*4))
  theory.style.setProperty('--shade',reducedMotion.matches?0:1-progress)
 }
+// A single translucent crest crosses the viewport without capturing touch.
+const crest=document.createElement('div')
+crest.setAttribute('aria-hidden','true')
+crest.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;background:linear-gradient(163deg,transparent 12%,#72c4dd12 36%,#e2faff38 49%,#a5deec21 53%,transparent 74%)'
+document.body.append(crest)
+let sweep
+function clearWave(){
+ sweep?.cancel()
+ sweep=null
+}
+function wave(direction,duration){
+ clearWave()
+ if(!crest.animate||reducedMotion.matches||duration<280||matchMedia('(prefers-reduced-transparency: reduce)').matches)return
+ sweep=crest.animate([
+  {transform:'translateY('+direction*94+'%)',opacity:0},
+  {opacity:1,offset:.46},
+  {transform:'translateY('+direction*-94+'%)',opacity:0}
+ ],{duration,easing:'cubic-bezier(.33,0,.23,1)'})
+}
+addEventListener('pagehide',clearWave)
+addEventListener('resize',clearWave)
 function stopSlide(){
+ clearWave()
  cancelAnimationFrame(frame)
  document.documentElement.classList.remove('sliding')
 }
@@ -219,6 +241,7 @@ function slideTo(target){
  const from=pageY(), delta=target.offsetTop-from
  const start=performance.now()
  const duration=(mobile.matches?760:820)*Math.min(1,Math.sqrt(Math.abs(delta)/innerHeight))
+ wave(Math.sign(delta),duration)
  document.documentElement.classList.add('sliding')
  function move(now){
    const t=reducedMotion.matches||!duration?1:Math.min(1,Math.max(0,(now-start)/duration))
@@ -352,6 +375,7 @@ function enterEditor(){
  for(const node of [intro,theory,$('#language')])node.inert=true
  workspace.inert=false
  root.classList.add('editing')
+ wave(1,850)
  workspace.focus({preventScroll:true})
 }
 function requestEditor(){
@@ -373,6 +397,7 @@ function restoreScene(){
  workspace.inert=true
  for(const node of [intro,theory,$('#language')])node.inert=false
  root.classList.remove('editing')
+ wave(-1,850)
  launch.focus({preventScroll:true})
 }
 function editorReady(){
@@ -391,7 +416,7 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=43'
+workspace.src=launch.href+'?v=44'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){
