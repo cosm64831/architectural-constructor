@@ -374,8 +374,8 @@ main article{
 @media(prefers-reduced-motion:no-preference){
  #modes:after{transition:transform var(--slide)}
  #modes svg{transition:opacity .46s ease}
- #modes button span{transition:opacity .32s ease-in-out}
- #modes [aria-pressed=true] span{transition:opacity .42s ease-in-out .22s}
+ #modes button span{filter:blur(3px);transition:opacity .27s ease-in-out,filter .3s ease}
+ #modes [aria-pressed=true] span{filter:none;transition:opacity .38s ease-in-out .18s,filter .4s ease-out .18s}
 }
 #info{margin-bottom:8px;min-height:0}
 #info:empty{display:none}
@@ -584,7 +584,7 @@ aside input[type=range]{margin:0;height:44px}
 </div>
 </details></div>
 </aside></main></div>
-<script src="../locale.js?v=42"></script>
+<script src="../locale.js?v=44"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
 const initialAngles=[20,26,0],rad=PI/180
