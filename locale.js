@@ -347,6 +347,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  @media(prefers-reduced-transparency:reduce){#glassDrawer,#glassOpen{background:#222;backdrop-filter:none;-webkit-backdrop-filter:none}}
  #motion{position:relative;isolation:isolate;border-radius:32px;background-color:#10223148}
  #motion button{position:relative;border-radius:24px}
+ #language button[aria-pressed=false]{opacity:.66}
  #motion button[aria-pressed=true]{background:#ffffff38}
  @media(prefers-reduced-motion:no-preference){
   /* Keep the hit layout fixed. Mode labels are positioned relative to the track. */
@@ -358,8 +359,6 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
    transform:scale(1.035);transition-duration:.14s
   }
   body button#back[data-lit]{transform:translateX(-50%) scale(1.035)}
-  #modes button svg{transition:opacity .46s ease,transform .25s ease-out}
-  #modes button[data-lit] svg{transform:translateY(-50%) scale(1.1)}
   #pages .cta[data-lit],#glassOpen[data-lit],#glassDrawer>button[data-lit]{
    box-shadow:inset 0 2px 3px #ffffff91,inset 0 -2px 4px #ffffff38,0 4px 14px #00101b35
   }
@@ -386,7 +385,8 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  }
  function light(e){
   const node=e.target.closest('button:not(:disabled),summary,.cta')
-  if(!node)return
+  // Segmented controls already move a single glass indicator.
+  if(!node||node.closest('#modes, #language'))return
   release()
   clearTimeout(releases.get(node))
   held=node
