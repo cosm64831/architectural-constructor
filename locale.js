@@ -349,17 +349,24 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  #motion button{position:relative;border-radius:24px}
  #motion button[aria-pressed=true]{background:#ffffff38}
  @media(prefers-reduced-motion:no-preference){
-  #pages .cta,#glassOpen,#glassDrawer>button{
-   transition:transform .44s cubic-bezier(.2,1.56,.35,1),background-color .24s,box-shadow .3s
+  /* Keep the hit layout fixed. Mode labels are positioned relative to the track. */
+  button:not(#modes button),summary,#pages .cta,#language button,#settingsPanel summary,#formulaPanel summary{
+   transform-origin:center;
+   transition:transform .26s ease-out,background-color .24s,opacity .22s,box-shadow .26s
   }
+  button:not(#modes button)[data-lit],summary[data-lit],#pages .cta[data-lit]{
+   transform:scale(1.035);transition-duration:.14s
+  }
+  body button#back[data-lit]{transform:translateX(-50%) scale(1.035)}
+  #modes button svg{transition:opacity .46s ease,transform .25s ease-out}
+  #modes button[data-lit] svg{transform:translateY(-50%) scale(1.1)}
   #pages .cta[data-lit],#glassOpen[data-lit],#glassDrawer>button[data-lit]{
-   transform:scale(.96);transition-duration:.12s;
    box-shadow:inset 0 2px 3px #ffffff91,inset 0 -2px 4px #ffffff38,0 4px 14px #00101b35
   }
   #language:before,#modes:after{
    background:linear-gradient(155deg,#ffffff43,transparent 44%,#ffffff12 85%,#ffffff36),#ffffff21;
    box-shadow:inset 0 0 0 1px #ffffff42,inset 0 1px 2px #ffffff7a,inset 0 -2px 3px #ffffff18,0 3px 9px #00111a33;
-   width:auto;transform:none;transition:left .51s cubic-bezier(.32,1.08,.36,1),right .51s cubic-bezier(.32,1.08,.36,1) .085s
+   width:auto;transform:none;transition:left .51s cubic-bezier(.32,1,.36,1),right .51s cubic-bezier(.32,1,.36,1) .085s
   }
   #language:before{left:3px;right:calc(50% + 2px)}
   html[lang=en] #language:before{left:calc(50% + 2px);right:3px;transform:none;transition-delay:.085s,0s}
@@ -467,17 +474,6 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()
  }
  window.addEventListener('hashchange',()=>{if(drawer.open)drawer.close()})
- const bar=document.getElementById('motion')
- if(!bar)return
- bar.addEventListener('click',e=>{
-  const target=e.target.closest('button')
-  if(!target||quiet.matches||!target.animate)return
-  for(const button of bar.querySelectorAll('button')){
-   const amount=button===target?7:Math.abs(button.offsetLeft-target.offsetLeft)<target.offsetWidth*1.5?2:0
-   button.getAnimations().filter(a=>a.id==='glassLift').forEach(a=>a.cancel())
-   if(amount)button.animate([{transform:'translateY(0)'},{transform:'translateY(-'+amount+'px)',offset:.32},{transform:'translateY(0)'}],{id:'glassLift',duration:480,easing:'ease-out'})
-  }
- })
 })()
 
 // Keep native touch inertia. On Apple devices the scroll view also supplies the spring.
