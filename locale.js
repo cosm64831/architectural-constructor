@@ -278,8 +278,8 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
  box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #ffffff38,0 2px 6px #00101b66;}
  @media(prefers-reduced-motion:no-preference){
-  input[type=range]::-webkit-slider-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .22s ease,background-color .22s}
-  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.1);background-color:#ffffff45}
+  input[type=range]::-webkit-slider-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .38s cubic-bezier(.22,1.55,.38,1),background-color .22s,box-shadow .28s}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(var(--drop-width,1.27),1.16);background-color:#ffffff42;box-shadow:inset 0 2px 2px #fffc,inset 0 -3px 4px #ffffff42,0 4px 10px #00101b77}
  }
  @media(prefers-reduced-transparency:reduce){input[type=range]::-webkit-slider-thumb{background:white}}
  input[type=range]::-moz-range-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;
@@ -288,8 +288,8 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
  box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #ffffff38,0 2px 6px #00101b66;}
  @media(prefers-reduced-motion:no-preference){
-  input[type=range]::-moz-range-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .22s ease,background-color .22s}
-  input[type=range]:active::-moz-range-thumb{transform:scale(1.1);background-color:#ffffff45}
+  input[type=range]::-moz-range-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .38s cubic-bezier(.22,1.55,.38,1),background-color .22s,box-shadow .28s}
+  input[type=range]:active::-moz-range-thumb{transform:scale(var(--drop-width,1.27),1.16);background-color:#ffffff42;box-shadow:inset 0 2px 2px #fffc,inset 0 -3px 4px #ffffff42,0 4px 10px #00101b77}
  }
  @media(prefers-reduced-transparency:reduce){input[type=range]::-moz-range-thumb{background:white}}
  #dial{border-radius:18px}
@@ -349,13 +349,22 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  #motion button{position:relative;border-radius:24px}
  #motion button[aria-pressed=true]{background:#ffffff38}
  @media(prefers-reduced-motion:no-preference){
+  #pages .cta,#glassOpen,#glassDrawer>button{
+   transition:transform .44s cubic-bezier(.2,1.56,.35,1),background-color .24s,box-shadow .3s
+  }
+  #pages .cta[data-lit],#glassOpen[data-lit],#glassDrawer>button[data-lit]{
+   transform:scale(.96);transition-duration:.12s;
+   box-shadow:inset 0 2px 3px #ffffff91,inset 0 -2px 4px #ffffff38,0 4px 14px #00101b35
+  }
   #language:before,#modes:after{
-   width:auto;transform:none;transition:left .58s cubic-bezier(.22,.8,.22,1),right .58s cubic-bezier(.22,.8,.22,1) .13s
+   background:linear-gradient(155deg,#ffffff43,transparent 44%,#ffffff12 85%,#ffffff36),#ffffff21;
+   box-shadow:inset 0 0 0 1px #ffffff42,inset 0 1px 2px #ffffff7a,inset 0 -2px 3px #ffffff18,0 3px 9px #00111a33;
+   width:auto;transform:none;transition:left .51s cubic-bezier(.32,1.08,.36,1),right .51s cubic-bezier(.32,1.08,.36,1) .085s
   }
   #language:before{left:3px;right:calc(50% + 2px)}
-  html[lang=en] #language:before{left:calc(50% + 2px);right:3px;transform:none;transition-delay:.13s,0s}
+  html[lang=en] #language:before{left:calc(50% + 2px);right:3px;transform:none;transition-delay:.085s,0s}
   #modes:after{left:4px;right:calc(25% + 2px)}
-  #modes:has(#small[aria-pressed=true]):after{left:calc(25% + 2px);right:4px;transform:none;transition-delay:.13s,0s}
+  #modes:has(#small[aria-pressed=true]):after{left:calc(25% + 2px);right:4px;transform:none;transition-delay:.085s,0s}
  }
  `
  document.head.append(style)
@@ -595,6 +604,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  function stop(){
   if(!motion)return
   cancelAnimationFrame(motion.frame)
+  motion.el.style.removeProperty('--drop-width')
   motion.el.style.removeProperty('--thumb-offset')
   motion=null
  }
@@ -612,12 +622,17 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  }
  function tick(now){
   const m=motion
+  if(!m)return
   m.frame=0
   if(!m.el.isConnected||m.el.disabled||reduced.matches)return stop()
   const dt=Math.max(1,Math.min(64,now-m.last))
   m.last=now
   if(m.pointer===null)m.to=m.position()
-  m.x+=(m.to-m.x)*(1-Math.exp(-dt/(m.pointer===null?108:56)))
+  // Stretch in proportion to speed, independent of display refresh rate.
+  const gap=m.to-m.x
+  const stretch=m.pointer===null?0:Math.min(.24,Math.abs(gap)*.008)
+  m.el.style.setProperty('--drop-width',(1.27+stretch).toFixed(3))
+  m.x+=gap*(1-Math.exp(-dt/(m.pointer===null?76:36)))
   if(Math.abs(m.to-m.x)<.1){
    if(m.pointer===null)return stop()
    m.x=m.to
@@ -645,8 +660,9 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   motion.pointer=null
   follow(motion,motion.position())
  }
- for(const event of ['pointerup','pointercancel'])document.addEventListener(event,release,true)
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,release,true)
  for(const event of ['blur','resize','pagehide'])window.addEventListener(event,stop)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
  document.addEventListener('input',e=>{
   const el=e.target
   if(!isRange(el))return
