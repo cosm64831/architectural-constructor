@@ -1,12 +1,21 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Architectural designer</title>
+<title>Устойчивость башни и центр масс | Architectural Designer</title>
+<meta name="description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
+<link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/">
+<meta property="og:url" content="https://cosm64831.github.io/architectural-constructor/">
+<meta property="og:site_name" content="Architectural Designer">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
+<meta name="twitter:title" content="Устойчивость башни и центр масс | Architectural Designer">
+<meta name="twitter:description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Устойчивость башни и центр масс | Architectural Designer","url":"https://cosm64831.github.io/architectural-constructor/","description":"Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.","inLanguage":["ru","en"],"learningResourceType":"Интерактивная демонстрация","about":"Устойчивость тел и центр масс","hasPart":{"@type":"WebApplication","name":"3D-конструктор башен","url":"https://cosm64831.github.io/architectural-constructor/lab/"}}</script>
 <link rel="manifest" href="./manifest.webmanifest?v=34">
 <link rel="apple-touch-icon" sizes="180x180" href="./mark-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./mark-192.png?v=34">
 <link rel="icon" type="image/svg+xml" sizes="any" href="./designer-line.svg">
 <link rel="mask-icon" color="#101c22" href="./designer-mask.svg">
-<meta property="og:title" content="Architectural designer">
+<meta property="og:title" content="Устойчивость башни и центр масс | Architectural Designer">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://cosm64831.github.io/architectural-constructor/facade.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -163,7 +172,7 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 <p>Наклони площадку под однородной башней. Считаем, что основание не скользит.</p>
 <label for="tilt">Наклон площадки <output id="deg">12°</output></label>
 <input type="range" min="0" max="20" value="12" id="tilt">
-<a class="cta" href="lab/index.html">Открыть генератор</a></section>
+<a class="cta" href="lab/">Открыть генератор</a></section>
 <figure><svg id="trial" viewBox="0 0 480 405" role="img" aria-label="Положение отвеса относительно основания в момент наклона">
 <g transform="translate(220 320)"><g id="plane">
 <path d="M-200 0H340" stroke="white" stroke-width="2"/>
@@ -416,7 +425,7 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=47'
+workspace.src=launch.href+'?v=48'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){
