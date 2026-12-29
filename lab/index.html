@@ -248,7 +248,7 @@ main article{
  display:flex;align-items:center;justify-content:center;min-height:48px;
  line-height:1.24;font-size:clamp(13px,1.08vw,17px);padding:4px 2px;text-align:center
 }
-#motion button{border-radius:18px;text-decoration:none}
+#motion button{border-radius:999px;text-decoration:none}
 #motion button[aria-pressed=true]{background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff42}
 @media(hover:hover){#motion button:hover{background:#ffffff20}}
 #motion svg{width:20px;height:20px;margin:0 7px 0 0}
@@ -297,16 +297,17 @@ main article{
 }
 
 #fileBar{
- gap:0;padding:4px;justify-content:center;border-radius:28px;
+ gap:0;padding:4px;justify-content:center;border-radius:999px;
  background-color:#10212c22
 }
-#fileBar button{font-weight:450;padding:0 18px;border-radius:22px;min-height:42px}
+#fileBar button{font-weight:450;padding:0 18px;border-radius:999px;min-height:42px}
 #saveProject{position:relative}
 #saveProject:after{content:"";position:absolute;right:0;top:24%;height:52%;width:1px;background:#ffffff42}
 #shapeButton,#extra{
  width:100%;margin:0 0 12px;padding:12px 19px;min-height:54px;
  text-align:left;font:400 clamp(20px,1.7vw,28px)/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em
 }
+#shapeButton,#addPart{border-radius:999px}
 #shapeButton:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}
 #shapeButton:after{content:"";width:9px;height:9px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-right:4px}
 #shapeButton[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
@@ -323,7 +324,7 @@ main article{
 }
 #shapeMenu button{
  display:flex;align-items:center;text-align:left;width:100%;line-height:1.25;
- gap:10px;font-size:16px;font-weight:400;padding:10px 12px;border-radius:19px
+ gap:10px;font-size:16px;font-weight:400;padding:10px 12px;border-radius:999px
 }
 #shapeMenu button:before{content:"";flex:0 0 16px}
 #shapeMenu button[aria-checked=true]:before{content:"✓"}
@@ -345,21 +346,21 @@ main article{
 .glassPanel{padding:18px;margin-bottom:14px;min-width:0;container-type:inline-size}
 .glassPanel:last-child{margin-bottom:0}
 #stabilityPanel{padding-block:12px 15px}
-#modes button{border-radius:18px;padding-inline:10px}
+#modes button{border-radius:999px;padding-inline:10px}
 #modes{
  --slide:.62s cubic-bezier(.22,.8,.22,1);
- grid-template-columns:3fr 1fr;padding:4px;border-radius:28px;
+ grid-template-columns:3fr 1fr;padding:4px;border-radius:999px;
  background:#06152140;box-shadow:inset 0 0 0 1px #ffffff24
 }
 #modes:has(#small[aria-pressed=true]){grid-template-columns:1fr 3fr}
 #modes:after{
  content:"";position:absolute;inset:4px auto 4px 4px;width:calc(75% - 6px);z-index:-1;
- border-radius:24px;background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff29
+ border-radius:999px;background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff29
 }
 #modes:has(#small[aria-pressed=true]):after{transform:translateX(33.333333%)}
 /* Use the whole track as the anchor, independent of the active hit area. */
 #modes button{
- position:static;min-height:44px;border-radius:24px;font-weight:400;
+ position:static;min-height:44px;border-radius:999px;font-weight:400;
  overflow:visible;text-decoration:none
 }
 #modes svg,#modes span{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none}
@@ -382,7 +383,7 @@ main article{
 :is(#settingsPanel,#formulaPanel){padding-block:6px}
 /* Keep the entire rounded hit area inside the folding clip, including in Safari. */
 :is(#settingsPanel,#formulaPanel) details{--row-edge:9px;margin:0 calc(-1 * var(--row-edge));padding-inline:var(--row-edge)}
-:is(#settingsPanel,#formulaPanel) summary{margin-inline:calc(-1 * var(--row-edge));padding:14px var(--row-edge);min-height:48px;border-radius:18px}
+:is(#settingsPanel,#formulaPanel) summary{margin-inline:calc(-1 * var(--row-edge));padding:14px var(--row-edge);min-height:48px;border-radius:999px}
 :is(#settingsPanel,#formulaPanel) details[open]{padding-bottom:10px}
 :is(#settingsPanel,#formulaPanel) details[open]>summary{background:#ffffff0b}
 #wind{border-top:1px solid #ffffff26}
@@ -390,7 +391,7 @@ main article{
 #calculation dl{margin-bottom:0}
 .keys dd{min-width:0;overflow-wrap:anywhere}
 #equation{row-gap:10px}
-#language button,#swap,#back,#shapeOptions button,#shapeOptions summary{border-radius:18px}
+#language button,#swap,#back,#shapeOptions button,#shapeOptions summary{border-radius:999px}
 @media(hover:hover){
  :is(#language,#shapeOptions) button:not(:disabled):hover,
  :is(#settingsPanel,#formulaPanel) details summary:hover,#shapeOptions summary:hover,#swap:hover,#back:hover{background:#ffffff1c}
@@ -472,7 +473,7 @@ body:after{
 #motion button{min-height:52px;gap:8px;min-width:0;line-height:1.2}
 #motion svg,#fileBar svg{display:block;flex:none;width:20px;height:20px;margin:0;stroke-linecap:round}
 #fileBar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
-#back{min-height:50px;padding-inline:24px;background:#ffffff19;border:1px solid #ffffff36;border-radius:28px}
+#back{min-height:50px;padding-inline:24px;background:#ffffff19;border:1px solid #ffffff36;border-radius:999px}
 #shapeMenu button,#modes button{min-height:50px}
 #shapeMenu .shapeGroup{font-size:13px;line-height:1.3;font-weight:500;opacity:.78;padding:16px 12px 4px}
 #shapeMenu .shapeGroup:first-child{padding-top:8px}
@@ -584,7 +585,7 @@ aside input[type=range]{margin:0;height:44px}
 </div>
 </details></div>
 </aside></main></div>
-<script src="../locale.js?v=46"></script>
+<script src="../locale.js?v=47"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
 const initialAngles=[20,26,0],rad=PI/180
