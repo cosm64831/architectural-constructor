@@ -292,8 +292,8 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   input[type=range]:active::-moz-range-thumb{transform:scale(var(--drop-width,1.27),1.16);background-color:#ffffff42;box-shadow:inset 0 2px 2px #fffc,inset 0 -3px 4px #ffffff42,0 4px 10px #00101b77}
  }
  @media(prefers-reduced-transparency:reduce){input[type=range]::-moz-range-thumb{background:white}}
- #dial{border-radius:18px}
- .cta{border-radius:16px}
+ #dial{border-radius:999px}
+ .cta{border-radius:999px}
  :is(button,summary,.cta)[data-lit]{
   background-color:rgba(255,255,255,.23)!important;
   opacity:1!important
@@ -338,15 +338,15 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  #glassDrawer .glassHead strong:focus{outline:none}
  #glassDrawer .glassHead button svg{width:18px;height:18px}
  #glassDrawer strong{margin:4px 0 0;font:400 clamp(20px,7.25vw,30px)/1.04 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.045em}
- #glassDrawer>button{font:inherit;text-shadow:inherit;gap:16px;text-align:left;justify-content:flex-start;min-height:52px;padding:0 16px;border-radius:20px;flex:none}
+ #glassDrawer>button{font:inherit;text-shadow:inherit;gap:16px;text-align:left;justify-content:flex-start;min-height:52px;padding:0 16px;border-radius:999px;flex:none}
  @media(hover:hover){#glassDrawer>button:hover{background:#ffffff12}}
  #glassDrawer>button[aria-current]{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff38,inset 0 1px 1px #ffffff24}
  #glassDrawer button:focus-visible{outline:2px solid white;outline-offset:1px}
  @media(max-height:520px){#glassDrawer strong{font-size:21px;margin:0}#glassDrawer>button{min-height:44px}}
  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#glassDrawer{background:#141414df}}
  @media(prefers-reduced-transparency:reduce){#glassDrawer,#glassOpen{background:#222;backdrop-filter:none;-webkit-backdrop-filter:none}}
- #motion{position:relative;isolation:isolate;border-radius:32px;background-color:#10223148}
- #motion button{position:relative;border-radius:24px}
+ #motion{position:relative;isolation:isolate;border-radius:999px;background-color:#10223148}
+ #motion button{position:relative;border-radius:999px}
  #language button[aria-pressed=false]{opacity:.66}
  #motion button[aria-pressed=true]{background:#ffffff38}
  @media(prefers-reduced-motion:no-preference){
