@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8J7WSdXwD+7pvNr0wQz7kKzvbfLytYYhB8HQX8ZccQ8=' 'sha256-fX4O3m64h+Jd9/fnaQUq7GItc4waGue7CCF1Qy0PqZI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8J7WSdXwD+7pvNr0wQz7kKzvbfLytYYhB8HQX8ZccQ8=' 'sha256-epgzi/tIEjtE3LWmgyTjesUJ9GxtDxcrRHTMrwl0Wl0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания или макета, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -1224,7 +1224,7 @@ function selectMode(real,reset=false,importing=false){
  setRound(!!state.round)
  setSpec(state.spec||null)
  setExpanded($('#wind'),+$('#speed').value>0,!reset)
- home()
+ resetCamera(true,false)
  if(unstable)fall()
 }
 $('#real').onclick=()=>selectMode(true)
@@ -1346,38 +1346,54 @@ function chooseCenter(on){
 }
 $('#moveCenter').onclick=()=>{stopCamera();chooseCenter(!picking)}
 const motionBar=$('#motion'),centerSlot=$('#centerSlot')
-let centerFrame=0
+let resetFrame=0
 function syncCenterButton(){
- const visible=!!orbit&&!centerFrame
+ const visible=!!orbit&&!resetFrame
  if(motionBar.classList.contains('has-center')===visible)return
  motionBar.classList.toggle('has-center',visible)
  centerSlot.toggleAttribute('inert',!visible)
 }
-function stopRecenter(){
- cancelAnimationFrame(centerFrame)
- centerFrame=0
-}
-$('#resetCenter').onclick=()=>{
- if(!orbit||centerFrame)return
- stopCamera();chooseCenter(false);draftLayout=null
- if(reduced()){orbit=null;draw();return}
- const from=orbit,start=performance.now()
- function recenter(now){
-  const t=Math.max(0,Math.min(1,(now-start)/540))
-  const k=1-t*t*(3-2*t)
-  orbit=t===1?null:{x:.5+(from.x-.5)*k,y:.5+(from.y-.5)*k}
-  centerFrame=t===1?0:requestAnimationFrame(recenter)
-  draw()
- }
- centerFrame=requestAnimationFrame(recenter)
+function cancelReset(){
+ if(!resetFrame)return
+ cancelAnimationFrame(resetFrame)
+ resetFrame=0
  syncCenterButton()
 }
+function resetCamera(full,animate=true){
+ stopCamera()
+ chooseCenter(false)
+ const from=orbit,startZoom=zoomPercent,startAngles=angles.slice()
+ // Cross ±180° without unwinding a whole turn.
+ const delta=initialAngles.map((v,i)=>wrap(v-startAngles[i]))
+ if(full)wheelRemainder=0
+ const duration=full?720:620
+ const start=performance.now()
+ function step(now){
+  const t=Math.min(1,Math.max(0,(now-start)/duration))
+  const p=t*t*t*(10+t*(6*t-15))
+  orbit=from&&t<1?{x:from.x+(.5-from.x)*p,y:from.y+(.5-from.y)*p}:null
+  if(full){
+   // Keep sub-percent zoom precision until the final frame.
+   zoomPercent=t===1?100:startZoom*Math.pow(100/startZoom,p)
+   for(let i=0;i<3;i++)angles[i]=target[i]=t===1?initialAngles[i]:startAngles[i]+delta[i]*p
+  }
+  resetFrame=t===1?0:requestAnimationFrame(step)
+  draw()
+ }
+ if(!animate||reduced()||(!from&&startZoom===100&&delta.every(v=>v===0)))step(start+duration+1)
+ else {
+  resetFrame=requestAnimationFrame(step)
+  syncCenterButton()
+ }
+}
+$('#resetCenter').onclick=()=>{if(orbit&&!resetFrame)resetCamera(false)}
 function cameraHint(active){
  c.classList.toggle('following',active)
  $('#hint').textContent=picking?tr('Перетащи фигуру'):active?tr('Esc — стоп · Колесо — масштаб'):matchMedia('(pointer: coarse)').matches?tr('Веди пальцем для поворота'):tr('Клик — вращать · Shift — ось Z')
 }
 cameraHint(false)
 function stopCamera(){
+ cancelReset()
  if(drag?.center){
   c.classList.remove('movingCenter')
   if(c.hasPointerCapture(drag.id))c.releasePointerCapture(drag.id)
@@ -1426,13 +1442,13 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
 c.addEventListener('wheel',e=>{
  if(e.ctrlKey||e.metaKey||!e.deltaY)return
  e.preventDefault()
+ cancelReset()
  const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?c.clientHeight:1)
  const next=Math.min(300,Math.max(25,(zoomPercent+wheelRemainder)*Math.exp(-pixels*.0015)))
  wheelRemainder=next-Math.round(next)
  if(zoomPercent!==Math.round(next)){setZoom(next);draw()}
 },{passive:false})
-function home(){stopRecenter();stopCamera();chooseCenter(false);orbit=null;setZoom(100);initialAngles.forEach((v,i)=>angles[i]=target[i]=v);draw()}
-$('#home').onclick=home
+$('#home').onclick=()=>resetCamera(true)
 $('#swap').onclick=()=>{for(let [a,b] of [[inputs[1],inputs[2]],[inputs[3],inputs[4]]]){[a.value,b.value]=[b.value,a.value]}update()}
 const fmt=n=>n.toFixed(1).replace('.',english?'.':',')
 const makeNumberFormat=()=>new Intl.NumberFormat(english?'en-US':'ru-RU',{maximumSignificantDigits:5,useGrouping:false})
@@ -2003,7 +2019,6 @@ function pointerOnDrawing(e){
  return [Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))]
 }
 function moveCenter(e){
- stopRecenter()
  const [x,y]=pointerOnDrawing(e)
  orbit={x:Math.max(0,Math.min(1,x+drag.dx)),y:Math.max(0,Math.min(1,y+drag.dy))}
  draw()
@@ -2013,7 +2028,7 @@ c.oncontextmenu=e=>{if(e.pointerType==='touch'||e.ctrlKey||drag?.center)e.preven
 c.onpointerdown=e=>{
  if(!e.isPrimary||drag?.center)return
  if((e.ctrlKey&&(e.button===0||e.button===2))||(picking&&e.button===0)){
-  e.preventDefault();stopRecenter();stopCamera()
+  e.preventDefault();stopCamera()
   const [x,y]=pointerOnDrawing(e)
   drag={id:e.pointerId,center:true,dx:(orbit?.x??.5)-x,dy:(orbit?.y??.5)-y}
   c.classList.add('movingCenter')
@@ -2098,7 +2113,7 @@ function projectData(){
    низ:section(a,b),верх:section(c,d),сдвиг_верха:shift},
   масса:mass,наклон_площадки_град:tilt,
   ветер:{скорость_м_с:speed,направление_град:direction},
-  вид:{поворот_град:{x,y,z},масштаб_процентов:zoomPercent,чертёж:drafting,центр:orbit}
+  вид:{поворот_град:{x,y,z},масштаб_процентов:Math.round(zoomPercent),чертёж:drafting,центр:orbit}
  }
 }
 function parseProject(text){
