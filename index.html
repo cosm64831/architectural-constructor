@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9n7MlcBTZm3G9tnEp3xJUAARfGRlDWEF64JlgNTAPMw=' 'sha256-zFSgkcRVo8110qbK4qGiwZ3K+9WHtMo1SNpYkch4PeI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yENw4fXNlcDtAoLrU1rDu3kgmVDC/Q2d5V4pYP1ykKQ=' 'sha256-9n7MlcBTZm3G9tnEp3xJUAARfGRlDWEF64JlgNTAPMw=' 'sha256-zFSgkcRVo8110qbK4qGiwZ3K+9WHtMo1SNpYkch4PeI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Устойчивость башни и центр масс | Architectural Designer</title>
 <meta name="description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
@@ -31,6 +31,76 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.error)
 </script>
 
+<link rel="preload" href="intro.css?v=50" as="style">
+<style>
+html{background:#101c22}
+#arrival{
+ position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ padding:0;border:0;margin:0;overflow:hidden;color:#f6f7f6;
+ background:radial-gradient(ellipse at 50% 44%,#1a2c35,#101c22 62%,#0e181e);
+ font:400 clamp(22px,2.2vw,32px)/1.15 "Helvetica Neue",Arial,sans-serif;
+ letter-spacing:-.045em;transition:opacity .48s ease;user-select:none
+}
+#arrival[open]{display:grid;place-content:center;justify-items:center;gap:24px}
+#arrival::backdrop{background:transparent}
+#arrival.leaving{opacity:0}
+#arrival svg{width:clamp(108px,16vmin,150px);height:auto;overflow:visible}
+#arrival .outline{stroke-dasharray:1;animation:traceTower .85s cubic-bezier(.25,.65,.3,1) both}
+#arrival .floors{animation:showFloors .65s .22s both}
+#arrival .track{width:104px;height:2px;background:#ffffff26;overflow:hidden;border-radius:2px}
+#arrival .track::after{display:block;content:"";width:46%;height:100%;background:#eef6fa;animation:scanTower 1.35s ease-in-out infinite alternate}
+@keyframes traceTower{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes showFloors{from{opacity:0}to{opacity:.58}}
+@keyframes scanTower{from{transform:translateX(-85%)}to{transform:translateX(202%)}}
+@media(prefers-reduced-motion:reduce){
+ #arrival{transition:none}
+ #arrival .outline,#arrival .floors,#arrival .track::after{animation:none}
+ #arrival .track{display:none}
+}
+</style>
+<body>
+<dialog id="arrival" aria-label="Загрузка Architectural designer">
+ <svg viewBox="0 0 128 140" fill="none" stroke="currentColor" aria-hidden="true">
+  <g opacity=".24" stroke-width=".8">
+   <path d="M64 0V140M8 99L93 134M120 99L35 134M8 118L93 83M120 118L35 83M24 112L46 2M104 112L82 2"/>
+  </g>
+  <path stroke-width="1.8" d="M64 22V124"/>
+  <path class="outline" pathLength="1" stroke-width="1.6" stroke-linejoin="round" d="M64 124L25 108L43 14L64 6L85 14L103 108L64 124M43 14L64 22L85 14"/>
+  <path class="floors" stroke-width="1" d="M40 30L64 39L88 30M37 46L64 56L91 46M34 61L64 73L94 61M31 77L64 90L97 77M28 92L64 107L100 92"/>
+ </svg>
+ <span lang="en">Architectural designer</span>
+ <div class="track" aria-hidden="true"></div>
+</dialog>
+<script>
+;(()=>{
+ const splash=document.getElementById('arrival')
+ if(!splash.showModal){splash.remove();return}
+ const preview=new URLSearchParams(location.search).get('preview')==='loader'
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const start=performance.now()
+ const hold=preview?6500:quiet?0:900
+ try{if(localStorage.getItem('architectural-designer.language')==='en')splash.setAttribute('aria-label','Loading Architectural designer')}catch{}
+ splash.showModal()
+ const deadline=setTimeout(finish,9000)
+ function finish(){
+  if(!splash.open||splash.classList.contains('leaving'))return
+  clearTimeout(deadline)
+  splash.classList.add('leaving')
+  setTimeout(()=>{splash.close();splash.remove()},quiet?0:500)
+ }
+ // Load includes the embedded editor and its mountain image. Decode both
+ // main-page backgrounds before revealing the first frame.
+ window.addEventListener('load',async()=>{
+  await Promise.allSettled(Array.from(document.images,img=>img.decode?.()))
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const remaining=Math.max(0,hold-(performance.now()-start))
+   if(preview)splash.addEventListener('click',finish,{once:true})
+   setTimeout(finish,remaining)
+  }))
+ },{once:true})
+ splash.addEventListener('cancel',e=>{e.preventDefault();finish()})
+})()
+</script>
 <link rel="stylesheet" href="intro.css?v=50">
 
 <style>
