@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Pdq7ksS6LcNazftS/y6Rdaz5gLblcADKTB3RqJdgkWc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qkosxo0niHILm6BGWVvL1dOFbnvs9KXsU3Hfvv89B5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -55,18 +55,17 @@ frame.onload=async()=>{
   const heights=[]
   for(const section of [intro,theory]){
    const button=section.querySelector('a')
-   const root=app?pages:doc.scrollingElement
-   const mobile=view.matchMedia('(pointer:coarse), (max-width:760px)').matches
-   if(mobile){
-    root.scrollTop=section===intro?Math.max(0,section.offsetHeight-h):root.scrollHeight
-   }else button.scrollIntoView({block:'end',behavior:'instant'})
+   view.glassNavigate(section.id)
+   const root=section.parentElement
+   for(const el of pages.querySelectorAll('.screen'))for(const a of el.getAnimations())a.finish()
+   root.scrollTop=root.scrollHeight
    await layout()
    const b=button.getBoundingClientRect()
    const hit=doc.elementFromPoint(b.x+b.width/2,b.y+b.height/2)
-   const native=!mobile||(!/hidden|clip/.test(view.getComputedStyle(root).overflowY)
-    &&view.getComputedStyle(pages).overflowY===(app?'auto':'visible')
-    &&(!app||pages.clientHeight===h&&intro.offsetHeight>=h&&doc.scrollingElement.scrollTop===0)
-    &&view.getComputedStyle(theory).touchAction!=='none')
+   const native=view.getComputedStyle(root).overflowY==='auto'
+    &&root.clientHeight===h&&doc.scrollingElement.scrollTop===0&&pages.scrollTop===0
+    &&!root.inert&&pages.querySelectorAll('.screen.active').length===1
+    &&view.getComputedStyle(theory).touchAction!=='none'
    const ok=native&&b.left>=0&&b.right<=w+1&&b.top>=0&&b.bottom<=h+1&&hit&&button.contains(hit)
    heights.push(ok?Math.round(h-b.bottom):'FAIL')
    if(!ok)failures++
@@ -75,6 +74,6 @@ frame.onload=async()=>{
  }
  log.textContent+='Ошибок: '+failures
 }
-frame.src='../?mobile=38'
+frame.src='../?mobile=50'
 </script>
 </html>
