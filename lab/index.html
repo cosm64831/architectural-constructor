@@ -186,7 +186,7 @@ html[lang=en] #language:before{transform:translateX(calc(100% + 4px))}
  #language:before{transition:transform .36s cubic-bezier(.22,.8,.22,1)}
  #language button{transition:opacity .22s}
 }
-#language button[aria-pressed=false]:not(:hover),#modes button[aria-pressed=false] svg{opacity:.64}
+#language button[aria-pressed=false],#modes button[aria-pressed=false] svg{opacity:.64}
 #fileBar{gap:2vw}
 #fileBar button{padding-inline:0}
 canvas{filter:drop-shadow(0 1px 3px #0008)}
@@ -344,7 +344,6 @@ main article{
 #shapeMenu button[aria-checked=true]:before{content:"✓"}
 #shapeMenu button[aria-checked=true]{background:#ffffff24}
 #shapeMenu button:focus-visible{outline-offset:-2px}
-@media(hover:hover){#shapeMenu button:hover,#shapeButton:hover,#fileBar button:hover{text-decoration:none;background-color:#ffffff20}}
 @media(max-width:980px){
  header h1{max-width:none;text-align:right}
  #fileBar{flex:0 1 420px;max-width:100%;margin-inline:auto}
@@ -406,10 +405,6 @@ main article{
 .keys dd{min-width:0;overflow-wrap:anywhere}
 #equation{row-gap:10px}
 #language button,#swap,#back,#shapeOptions button,#shapeOptions summary{border-radius:999px}
-@media(hover:hover){
- :is(#language,#shapeOptions) button:not(:disabled):hover,
- :is(#settingsPanel,#formulaPanel) details summary:hover,#shapeOptions summary:hover,#swap:hover,#back:hover{background:#ffffff1c}
-}
 @media(max-width:800px){aside{padding-inline:4vw}}
 @media(max-width:599px){aside{padding-inline:3.5vw}}
 @container(max-width:310px){
@@ -600,7 +595,7 @@ aside input[type=range]{margin:0;height:44px}
 </details></div>
 </aside></main></div>
 <script defer src="../analytics.js"></script>
-<script src="../locale.js?v=53"></script>
+<script src="../locale.js?v=54"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
 const initialAngles=[20,26,0],rad=PI/180

@@ -32,7 +32,7 @@ if ('serviceWorker' in navigator && window === window.top) addEventListener('loa
 </script>
 
 <link rel="preload" as="image" type="image/avif" href="facade.avif" fetchpriority="high">
-<link rel="preload" href="intro.css?v=51" as="style">
+<link rel="preload" href="intro.css?v=52" as="style">
 <style>
 html{background:#101c22}
 #arrival{
@@ -113,7 +113,7 @@ html{background:#101c22}
  splash.addEventListener('cancel',e=>e.preventDefault())
 })()
 </script>
-<link rel="stylesheet" href="intro.css?v=51">
+<link rel="stylesheet" href="intro.css?v=52">
 
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -236,7 +236,7 @@ body{position:relative;height:var(--app-height,100%)}
 </div>
 
 <script defer src="analytics.js"></script>
-<script src="locale.js?v=53"></script>
+<script src="locale.js?v=54"></script>
 <script>
 function refreshLanguage(){
  result.textContent=tr(result.dataset.message)

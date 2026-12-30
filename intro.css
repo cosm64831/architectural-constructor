@@ -37,7 +37,6 @@ h1,h2{margin:0}
 @media(orientation:landscape) and (min-width:761px){
  #theory .cta{position:relative;left:-.45vw}
 }
-@media(hover:hover){#pages .cta:hover{background-color:#ffffff26}}
 @media(prefers-reduced-motion:no-preference){
  #pages .cta{transition:background-color .28s ease,transform .24s ease}
  #pages .cta:active{transform:scale(.97)}
@@ -48,7 +47,7 @@ h1,h2{margin:0}
  font:400 clamp(14px,1.35vw,25px)/1 Arial,sans-serif;color:white
 }
 #language button{text-shadow:inherit;font:inherit;border:0;background:none;color:inherit;min-width:44px;min-height:44px;cursor:pointer;opacity:.68}
-#language button[aria-pressed=true],#language button:hover{opacity:1}
+#language button[aria-pressed=true]{opacity:1}
 #language{
  isolation:isolate;display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:4px;
  border-radius:999px;background:#0c192955;box-shadow:inset 0 0 0 1px #ffffff30;

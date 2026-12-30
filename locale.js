@@ -273,7 +273,16 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  style.textContent=`
  :is(button,summary,.cta),:is(button,summary,.cta) *{-webkit-tap-highlight-color:transparent}
  input[type=range]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding:0;border:0}
- input[type=range]:focus:not(:focus-visible){outline:none}
+ :is(button,summary,.cta,[role=button],select,input:not([type=file]),canvas):not(#motion *):focus{
+  outline:none!important
+ }
+ :is(button,summary,.cta,[role=button]):not(#motion *),
+ :is(button,summary,.cta,[role=button]):not(#motion *) *{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+ }
+ html[data-tab-focus] :is(button,summary,.cta,select,input,canvas):not(#motion *):focus-visible{
+  filter:drop-shadow(0 0 4px #fff)
+ }
  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;
  width:26px;height:22px;border:1px solid #ffffffc9;border-radius:999px;
  background:linear-gradient(145deg,#ffffff8a,#ffffff22 46%,#ffffff45),#24404c73;
@@ -341,8 +350,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  #glassDrawer .glassHead button svg{width:18px;height:18px}
  #glassDrawer strong{margin:4px 0 0;font:400 clamp(20px,7.25vw,30px)/1.04 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.045em}
  #glassDrawer>button{font:inherit;text-shadow:inherit;gap:16px;text-align:left;justify-content:flex-start;min-height:52px;padding:0 16px;border-radius:999px;flex:none}
- @media(hover:hover){#glassDrawer>button:hover{background:#ffffff12}}
- #glassDrawer>button[aria-current]{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff38,inset 0 1px 1px #ffffff24}
+  #glassDrawer>button[aria-current]{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff38,inset 0 1px 1px #ffffff24}
  #glassDrawer button:focus-visible{outline:2px solid white;outline-offset:1px}
  @media(max-height:520px){#glassDrawer strong{font-size:21px;margin:0}#glassDrawer>button{min-height:44px}}
  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#glassDrawer{background:#141414df}}
@@ -374,6 +382,10 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  }
  `
  document.head.append(style)
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Tab')document.documentElement.setAttribute('data-tab-focus','')
+ },true)
+ document.addEventListener('pointerdown',()=>document.documentElement.removeAttribute('data-tab-focus'),true)
  // Give even a short tap a visible response on the entire rounded control.
  let held
  const releases=new WeakMap()
@@ -385,8 +397,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  }
  function light(e){
   const node=e.target.closest('button:not(:disabled),summary,.cta')
-  // Segmented controls already move a single glass indicator.
-  if(!node||node.closest('#modes, #language'))return
+  if(!node?.closest('#motion'))return
   release()
   clearTimeout(releases.get(node))
   held=node
