@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-obYi08mxuk+M+72+a01OaPcFu/AWYXyie1sloeJndhs='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-tJ9QouN4OpFzXUU7XJOoKpt5tXnJO0cYu67uT7A1sp8='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания или макета, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -1962,9 +1962,12 @@ if(drafting&&!tipped){
   sorted.sort((a,b)=>fixed ? prior(a.i).side-prior(b.i).side : a.left-b.left||a.i-b.i)
   for(const [side,column] of [sorted.slice(0,rows),sorted.slice(rows)].entries()){
    column.sort((a,b)=>fixed ? prior(a.i).y-prior(b.i).y : a.width-b.width||a.i-b.i)
+   // Start the diagonal beyond the widest label, keeping leaders clear of adjacent rows.
+   const edge=padX+Math.max(0,...column.map(item=>item.width))+Math.max(8,font*.8)
+   const elbow=side?w-edge:edge
    column.forEach(({i,width},row)=>{
     const x=side?w-padX-width/2:padX+width/2
-    slots[i]={x,y:first+row*step,width,side}
+    slots[i]={x,y:first+row*step,width,side,elbow}
    })
   }
   draftLayout={key,w,h,slots}
@@ -1973,9 +1976,12 @@ if(drafting&&!tipped){
  g.lineWidth=.85
  for(const [i,label] of labels.entries()){
   const slot=draftLayout.slots[i]
-  const dx=label.anchor[0]-slot.x,dy=label.anchor[1]-slot.y
-  const ratio=Math.max(Math.abs(dx)/(slot.width/2+4),Math.abs(dy)/(font*.65+2))
-  if(ratio>1)stroke(label.anchor,[slot.x+dx/ratio,slot.y+dy/ratio],label.color+'88')
+  const {x,y,width,side,elbow}=slot
+  const end=x+(side?-1:1)*(width/2+4)
+  const bend=[elbow,y]
+  const inkLine=label.color+'88'
+  stroke([end,y],bend,inkLine)
+  stroke(bend,label.anchor,inkLine)
  }
  // Paint text last so crossing leaders cannot obscure the values.
  g.strokeStyle='rgba(5,17,24,.82)'
