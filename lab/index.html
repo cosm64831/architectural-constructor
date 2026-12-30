@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8J7WSdXwD+7pvNr0wQz7kKzvbfLytYYhB8HQX8ZccQ8=' 'sha256-kGIf8LpKY7dAP8ZCI9cNXwuhEKDhn6QStkrE4irFcno='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8J7WSdXwD+7pvNr0wQz7kKzvbfLytYYhB8HQX8ZccQ8=' 'sha256-fX4O3m64h+Jd9/fnaQUq7GItc4waGue7CCF1Qy0PqZI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания или макета, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -229,7 +229,10 @@ main article{
  padding:8px 1.4vw 22px 3.1vw;height:100svh;min-height:570px
 }
 .stage{grid-area:stage;min-width:0;min-height:0;position:relative}
-.stage canvas{inset:0}
+.stage canvas{
+ inset:0;-webkit-user-select:none;user-select:none;
+ -webkit-touch-callout:none;-webkit-user-drag:none
+}
 #back{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 5px #000}
 .stage:has(#back:not([hidden])) canvas{height:calc(100% - 56px)}
 #diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra,.glassPanel{
@@ -2005,7 +2008,8 @@ function moveCenter(e){
  orbit={x:Math.max(0,Math.min(1,x+drag.dx)),y:Math.max(0,Math.min(1,y+drag.dy))}
  draw()
 }
-c.oncontextmenu=e=>{if(e.ctrlKey||drag?.center)e.preventDefault()}
+c.onselectstart=e=>e.preventDefault()
+c.oncontextmenu=e=>{if(e.pointerType==='touch'||e.ctrlKey||drag?.center)e.preventDefault()}
 c.onpointerdown=e=>{
  if(!e.isPrimary||drag?.center)return
  if((e.ctrlKey&&(e.button===0||e.button===2))||(picking&&e.button===0)){
