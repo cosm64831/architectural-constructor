@@ -1,9 +1,9 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '43'
+const version = prefix + '44'
 const root = self.registration.scope
-const assets = ['./','lab/','lab/alpine.jpg','intro.css','facade.jpg','garden-light.jpg','locale.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png','designer-line.svg','designer-mask.svg']
+const assets = ['./','lab/','lab/alpine.avif','intro.css','facade.avif','garden-light.avif','locale.js','analytics.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png','designer-line.svg','designer-mask.svg']
 self.addEventListener('install', event => event.waitUntil(
-  caches.open(version).then(cache => cache.addAll(assets.map(asset => new Request(new URL(asset, root), {cache: 'reload'})))).then(() => self.skipWaiting())
+  caches.open(version).then(cache => cache.addAll(assets.map(asset => new Request(new URL(asset, root), {cache: asset.endsWith('.avif')?'default':'no-cache'})))).then(() => self.skipWaiting())
 ))
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', event => {
   const cacheWrite=[]
   const responsePromise=(async () => {
     const cache = await caches.open(version)
-    const image=key.endsWith('.jpg')
+    const image=key.endsWith('.avif')
     if(image){
       const cached=await cache.match(key)
       if(cached)return cached

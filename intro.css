@@ -148,7 +148,8 @@ figcaption{min-height:60px;text-align:center}
 @media(max-aspect-ratio:1/1){
  #intro{
   display:grid;grid-template:1fr auto / minmax(0,1fr);
-  background:#354a62 url(facade.jpg) 70% center/cover no-repeat
+  background:#354a62 url(facade.jpg) 70% center/cover no-repeat;
+  background-image:image-set(url(facade.avif) type("image/avif"),url(facade.jpg) type("image/jpeg"))
  }
  #intro section{grid-row:2}
  #intro img{

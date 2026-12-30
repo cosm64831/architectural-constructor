@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-8J7WSdXwD+7pvNr0wQz7kKzvbfLytYYhB8HQX8ZccQ8=' 'sha256-dcLNCbAtT8p63jaQZaJriO2KPrToHhW7V60Bq6Tb7co='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-6QxvQkVhNZQU3UzxneDC3mgnyXmGwZIJwEZAnooJrdA='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания или макета, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).catch(console.error)
+if ('serviceWorker' in navigator && window === window.top) addEventListener('load',()=> navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).catch(console.error),{once:true})
 </script>
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums;}
@@ -2215,6 +2215,7 @@ function refreshLanguage(){
 new ResizeObserver(draw).observe(c);window.onresize=draw;selectMode(true,true)
 if(window.frameElement)window.frameElement.dispatchEvent(new Event('editor-ready'))
 const landscape=new Image()
-landscape.onload=()=>{document.body.style.setProperty('--mountains','url(alpine.jpg)')}
-landscape.src='alpine.jpg'
+landscape.onload=()=>{document.body.style.setProperty('--mountains','url('+landscape.getAttribute('src')+')')}
+landscape.onerror=()=>{landscape.onerror=null;landscape.src='alpine.jpg'}
+landscape.src='alpine.avif'
 </script></html>

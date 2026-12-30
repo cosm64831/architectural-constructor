@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-8JvASp+QbY5cxy+8j2lJZRDd7oIkMTEWs8ZYzHEaTDY=' 'sha256-9n7MlcBTZm3G9tnEp3xJUAARfGRlDWEF64JlgNTAPMw=' 'sha256-AQc25Z0qSrlom188c5sAMsQP7cj9Mf0stvgzu6BOL6o='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-8JvASp+QbY5cxy+8j2lJZRDd7oIkMTEWs8ZYzHEaTDY=' 'sha256-uieffUwWxCqc2udN2l7rykDPRTiNShcL69Hdhue8U5Y=' 'sha256-DYbLi49L+uElZsN+KBqxIaXIuM1dgaDj3ajFM30ploY='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Устойчивость башни и центр масс | Architectural Designer</title>
 <meta name="description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
@@ -28,10 +28,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.error)
+if ('serviceWorker' in navigator && window === window.top) addEventListener('load',()=> navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.error),{once:true})
 </script>
 
-<link rel="preload" href="intro.css?v=50" as="style">
+<link rel="preload" as="image" type="image/avif" href="facade.avif" fetchpriority="high">
+<link rel="preload" href="intro.css?v=51" as="style">
 <style>
 html{background:#101c22}
 #arrival{
@@ -112,7 +113,7 @@ html{background:#101c22}
  splash.addEventListener('cancel',e=>e.preventDefault())
 })()
 </script>
-<link rel="stylesheet" href="intro.css?v=50">
+<link rel="stylesheet" href="intro.css?v=51">
 
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -209,14 +210,14 @@ body{position:relative;height:var(--app-height,100%)}
 <div id="pages">
 <div class="screen active">
 <main id="intro" tabindex="-1">
-<img src="facade.jpg" alt="" fetchpriority="high">
+<picture style="display:contents"><source type="image/avif" srcset="facade.avif"><img src="facade.jpg" alt="" fetchpriority="high"></picture>
 <section><h1 lang="en">Architectural<br>designer</h1>
 <a class="cta" href="#theory">Продолжить</a></section>
 </main>
 </div>
 <div class="screen" inert>
 <main id="theory" tabindex="-1">
-<img id="garden" src="garden-light.jpg" alt="" loading="eager" decoding="async" fetchpriority="high">
+<picture style="display:contents"><source type="image/avif" srcset="garden-light.avif"><img id="garden" src="garden-light.jpg" alt="" loading="eager" decoding="async" fetchpriority="low"></picture>
 <section><h2>Где предел<br>устойчивости?</h2>
 <p>Представь, что из центра масс башни свисает отвес. Пока его линия проходит внутри основания, башня стоит. Когда линия выйдет за край, башня начнёт опрокидываться.</p>
 <p>Наклони площадку под однородной башней. Считаем, что основание не скользит.</p>
@@ -426,7 +427,7 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=52'
+workspace.src=launch.href+'?v=53'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){
