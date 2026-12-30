@@ -1,5 +1,5 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '35'
+const version = prefix + '36'
 const root = self.registration.scope
 const assets = ['./','lab/','lab/alpine.jpg','intro.css','facade.jpg','garden-light.jpg','locale.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png','designer-line.svg','designer-mask.svg']
 self.addEventListener('install', event => event.waitUntil(
