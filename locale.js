@@ -367,12 +367,10 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   #language:before,#modes:after{
    background:linear-gradient(155deg,#ffffff43,transparent 44%,#ffffff12 85%,#ffffff36),#ffffff21;
    box-shadow:inset 0 0 0 1px #ffffff42,inset 0 1px 2px #ffffff7a,inset 0 -2px 3px #ffffff18,0 3px 9px #00111a33;
-   width:auto;transform:none;transition:left .51s cubic-bezier(.32,1,.36,1),right .51s cubic-bezier(.32,1,.36,1) .085s
+   /* The page styles already position both indicators with translateX.
+      Keep one axis of motion even when the selection changes mid-transition. */
+   transition:transform .42s cubic-bezier(.22,.8,.22,1)
   }
-  #language:before{left:3px;right:calc(50% + 2px)}
-  html[lang=en] #language:before{left:calc(50% + 2px);right:3px;transform:none;transition-delay:.085s,0s}
-  #modes:after{left:4px;right:calc(25% + 2px)}
-  #modes:has(#small[aria-pressed=true]):after{left:calc(25% + 2px);right:4px;transform:none;transition-delay:.085s,0s}
  }
  `
  document.head.append(style)
