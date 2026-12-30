@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-6QxvQkVhNZQU3UzxneDC3mgnyXmGwZIJwEZAnooJrdA='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-GtoU16BQFxTS07BnTyShcROx7mGxA1SQhfRKz9SavYY='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания или макета, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -2217,5 +2217,5 @@ if(window.frameElement)window.frameElement.dispatchEvent(new Event('editor-ready
 const landscape=new Image()
 landscape.onload=()=>{document.body.style.setProperty('--mountains','url('+landscape.getAttribute('src')+')')}
 landscape.onerror=()=>{landscape.onerror=null;landscape.src='alpine.jpg'}
-landscape.src='alpine.avif'
+landscape.src='../alpine.avif'
 </script></html>

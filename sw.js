@@ -1,7 +1,7 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '44'
+const version = prefix + '45'
 const root = self.registration.scope
-const assets = ['./','lab/','lab/alpine.avif','intro.css','facade.avif','garden-light.avif','locale.js','analytics.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png','designer-line.svg','designer-mask.svg']
+const assets = ['./','lab/','alpine.avif','intro.css','facade.avif','garden-light.avif','locale.js','analytics.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png','designer-line.svg','designer-mask.svg']
 self.addEventListener('install', event => event.waitUntil(
   caches.open(version).then(cache => cache.addAll(assets.map(asset => new Request(new URL(asset, root), {cache: asset.endsWith('.avif')?'default':'no-cache'})))).then(() => self.skipWaiting())
 ))
