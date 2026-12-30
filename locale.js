@@ -273,6 +273,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  style.textContent=`
  :is(button,summary,.cta),:is(button,summary,.cta) *{-webkit-tap-highlight-color:transparent}
  input[type=range]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding:0;border:0}
+ input[type=range]:focus:not(:focus-visible){outline:none}
  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;
  width:26px;height:22px;border:1px solid #ffffffc9;border-radius:999px;
  background:linear-gradient(145deg,#ffffff8a,#ffffff22 46%,#ffffff45),#24404c73;
@@ -598,7 +599,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   el.style.removeProperty('--thumb-offset')
   motions.delete(el)
  }
- function animate(el,x,width,dragging){
+ function animate(el,x,width,target){
   if(reduced.matches||!width)return stop(el)
   let m=motions.get(el)
   if(!m){
@@ -607,19 +608,26 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   }
   m.x=x
   m.width=width
-  m.tau=dragging?24:48
+  // Between integer values follow the finger, then ease onto the selected stop.
+  m.target=target
+  if(!m.frame)m.last=performance.now()
   function paint(){
-   const offset=(m.x-position(el))*m.width
-   if(Math.abs(offset)<.12)return stop(el)
-   el.style.setProperty('--thumb-offset',offset.toFixed(2)+'px')
-   if(!m.frame)m.frame=requestAnimationFrame(tick)
+   const value=position(el),to=m.target??value
+   const resting=Math.abs(m.x-to)*m.width<.1
+   if(resting){
+    if(m.target==null)return stop(el)
+    m.x=to
+   }
+   el.style.setProperty('--thumb-offset',((m.x-value)*m.width).toFixed(2)+'px')
+   if(!resting&&!m.frame)m.frame=requestAnimationFrame(tick)
   }
   function tick(now){
    m.frame=0
    if(!el.isConnected||reduced.matches)return stop(el)
-   const dt=Math.max(0,now-m.last)
+   const dt=Math.min(48,Math.max(0,now-m.last))
    m.last=now
-   m.x+=(position(el)-m.x)*(1-Math.exp(-dt/m.tau))
+   const to=m.target??position(el)
+   m.x+=(to-m.x)*(1-Math.exp(-dt/(m.target==null?78:34)))
    paint()
   }
   paint()
@@ -632,13 +640,13 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   const lo=Math.ceil(min),hi=el.id==='t'?Math.ceil(max)-1:Math.floor(max)
   return lo<=hi?Math.max(lo,Math.min(hi,Math.round(value))):0
  }
- function set(el,value,width,dragging=false){
+ function set(el,value,width,target){
   const before=el.value,x=motions.get(el)?.x??position(el)
   el.value=snap(el,value)
-  if(el.value===before)return false
-  el.dispatchEvent(new Event('input',{bubbles:true}))
-  animate(el,x,width,dragging)
-  return true
+  const changed=el.value!==before
+  if(changed)el.dispatchEvent(new Event('input',{bubbles:true}))
+  if(changed||target!=null||motions.has(el))animate(el,x,width,el.disabled?undefined:target)
+  return changed
  }
  const change=el=>el.dispatchEvent(new Event('change',{bubbles:true}))
  function point(g,x){
@@ -646,7 +654,8 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   if(el.disabled||!el.isConnected)return
   const ratio=Math.max(0,Math.min(1,(x-left)/width))
   const value=ratio===1?+el.max:+el.min+ratio*(+el.max- +el.min)
-  if(set(el,value,width,g.dragging))g.changed=true
+  if(set(el,value,width,g.dragging?ratio:undefined))g.changed=true
+  g.committed=el.value
  }
  document.addEventListener('pointerdown',e=>{
   const el=e.target
@@ -654,8 +663,8 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   const rect=el.getBoundingClientRect()
   if(rect.width<=26)return
   e.preventDefault()
-  el.focus({preventScroll:true})
-  gesture={el,id:e.pointerId,start:e.clientX,y:e.clientY,left:rect.left+13,width:rect.width-26}
+  if(e.pointerType==='mouse')el.focus({preventScroll:true})
+  gesture={el,committed:el.value,id:e.pointerId,start:e.clientX,y:e.clientY,left:rect.left+13,width:rect.width-26}
   try{el.setPointerCapture(e.pointerId)}catch{}
   // Wait for horizontal intent or a tap when scrolling over a track.
   if(e.pointerType!=='touch')point(gesture,e.clientX)
@@ -679,7 +688,13 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   const g=gesture
   if(!g||g.id!==e.pointerId)return
   gesture=null
-  if(e.type==='pointerup')point(g,g.dragging?e.clientX:g.start)
+  if(e.type==='pointerup'){
+   const x=g.dragging?e.clientX:g.start
+   g.dragging=false
+   point(g,x)
+  }
+  const m=motions.get(g.el)
+  if(m?.target!=null)animate(g.el,m.x,g.width)
   if(g.changed)change(g.el)
  }
  for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,release,true)
@@ -692,6 +707,11 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  document.addEventListener('input',e=>{
   const el=e.target
   if(!isRange(el)||!e.isTrusted)return
+  if(gesture?.el===el){
+   el.value=gesture.committed
+   e.stopImmediatePropagation()
+   return
+  }
   stop(el)
   el.value=snap(el,+el.value)
  },true)
