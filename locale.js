@@ -456,14 +456,6 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
    else location.assign('../#'+id)
   }else window.glassNavigate(id)
  }
- if(!lab)window.glassNavigate=id=>{
-  if(!sections.includes(id))return
-  stopSlide()
-  if(id==='editor'){requestEditor();return}
-  if(location.hash!=='#'+id)history.pushState(null,'','#'+id)
-  restoreScene()
-  slideTo(document.getElementById(id))
- }
  choices.forEach((button,i)=>button.onclick=()=>dismiss(i))
  close.onclick=()=>dismiss()
  drawer.oncancel=e=>{e.preventDefault();dismiss()}
@@ -481,7 +473,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const apple=/Mac|iPhone|iPad|iPod/.test(navigator.platform)
  const direct='canvas,#dial,#shapeMenu,input,select,textarea,dialog'
- for(const box of document.querySelectorAll('#pages,#intro,#theory,#editorScroll,aside,#diagramPanel')){
+ for(const box of document.querySelectorAll('#editorScroll,aside,#diagramPanel')){
   let released=-Infinity,top=0
   let frame=0,goal=null,position=0,last=0,previous=0,pull=0,finger=null
   const limit=()=>box.scrollHeight-box.clientHeight
