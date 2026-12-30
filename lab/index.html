@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8J7WSdXwD+7pvNr0wQz7kKzvbfLytYYhB8HQX8ZccQ8=' 'sha256-epgzi/tIEjtE3LWmgyTjesUJ9GxtDxcrRHTMrwl0Wl0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8J7WSdXwD+7pvNr0wQz7kKzvbfLytYYhB8HQX8ZccQ8=' 'sha256-dcLNCbAtT8p63jaQZaJriO2KPrToHhW7V60Bq6Tb7co='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания или макета, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -1766,13 +1766,12 @@ line([[0,0,0],foot],'#ffffff',null,3)
 }
 for(let p of (showFoot?[center,foot]:[center])){g.beginPath();g.arc(...xy(p),p===center?8:5,0,PI*2);g.fillStyle='#ffffff';g.fill();g.strokeStyle='white';g.lineWidth=2;g.stroke()}
 if(drafting&&!tipped){
- const small=w<520||h<400, font=small?8.25:9.75, gap=small?17:26
+ const small=w<520||h<400, font=1.5*(small?8.25:9.75), gap=small?17:26
  const ink='#ffffff', gold='#ffffff'
  g.save()
  g.font='600 '+font+'px system-ui'
  g.textAlign='center';g.textBaseline='middle'
  g.lineWidth=1.2
- const used=[[cx-12,cy-12,cx+12,cy+12]]
  const stroke=(a,b,color=ink)=>{
   g.strokeStyle=color;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()
  }
@@ -1781,11 +1780,9 @@ if(drafting&&!tipped){
  const size=n=>String(+n.toFixed(3)).replace('.',english?'.':',')+' '+unit
  const labels=[]
  const normalFoot=[gx,0,gb]
- const live=g.canvas===c
- const right=live?w-5:w-145
  const teal='#ffffff', coral='#ffffff', green='#ffffff', pink='#ffffff'
- function tag(anchor,name,color,n=[1,0]){
-  labels.push({anchor,name,color,n,v:[-n[1],n[0]]})
+ function tag(anchor,name,color=ink){
+  labels.push({anchor,name,color})
  }
  // Project a unit vector in the platform frame. Lengths are illustrative.
  function vector(at,dir,name,color,length,incoming=false){
@@ -1806,8 +1803,7 @@ if(drafting&&!tipped){
    g.beginPath();g.moveTo(...tip)
    for(const j of [-1,1])g.lineTo(...add(add(tip,v,-12),n,5*j))
    g.closePath();g.fill()
-   tag(end,name,color,n)
-   used.push([tip[0]-6,tip[1]-6,tip[0]+6,tip[1]+6])
+   tag(end,name,color)
   }
   g.restore()
  }
@@ -1830,8 +1826,8 @@ if(drafting&&!tipped){
  g.beginPath();g.arc(...edgePoint,radius2D,startAngle,slope,sideSign<0)
  g.strokeStyle=gold;g.stroke()
  g.restore()
- tag(ray((startAngle+slope)/2),'α = '+fmt(T)+'°',gold,[sideSign*sin(slope),-sideSign*cos(slope)])
- tag(ray(critical,radius2D+6),tr('αкр = ')+fmt(limit)+'°',coral,[-sideSign*sin(critical),sideSign*cos(critical)])
+ tag(ray((startAngle+slope)/2),'α = '+fmt(T)+'°',gold)
+ tag(ray(critical,radius2D+6),tr('αкр = ')+fmt(limit)+'°',coral)
  const K=[current.x/cos(u),0,current.y/cos(u)]
  const fx=-weight*sin(u)-force*wx,fy=-force*wy
  const friction=Math.hypot(fx,fy)
@@ -1842,13 +1838,13 @@ if(drafting&&!tipped){
   const dist=round?a:Math.min(wx?a/Math.abs(wx):Infinity,wy?b/Math.abs(wy):Infinity)
   const P=mesh?mesh.windPoint:[S*t-dist*wx,pressureHeight,-dist*wy],bottom=[P[0],0,P[2]]
   g.setLineDash([4,4]);line([P,bottom],teal);g.setLineDash([])
-  tag(xy([P[0],pressureHeight*.5,P[2]]),tr('hв = ')+size(pressureHeight),teal,[-1,0])
+  tag(xy([P[0],pressureHeight*.5,P[2]]),tr('hв = ')+size(pressureHeight),teal)
   vector(P,[wx,0,wy],'F = '+forceText(force),teal,length+12,true)
   const start=xy(P),axis=project([wx,0,wy])
   const windTail=add(start,axis,-(length+12))
   const flow=add(windTail,axis,-28)
   g.setLineDash([4,3]);stroke(flow,windTail,teal);g.setLineDash([])
-  tag(flow,'v = '+displayValue($('#speed'))+tr(' м/с'),teal,[-1,0])
+  tag(flow,'v = '+displayValue($('#speed'))+tr(' м/с'),teal)
   // Wind azimuth in the plane parallel to the base.
   const windPoint=t=>add(start,project([cos(t),0,sin(t)]),32)
   g.setLineDash([3,3]);stroke(start,windPoint(0),teal);g.setLineDash([])
@@ -1856,19 +1852,19 @@ if(drafting&&!tipped){
   g.beginPath()
   for(let i=0;i<=64;i++)g.lineTo(...windPoint(theta*i/64))
   g.strokeStyle=teal;g.stroke()
-  tag(windPoint(theta/2),'β = '+displayValue($('#direction'))+'°',teal,[0,-1])
+  tag(windPoint(theta/2),'β = '+displayValue($('#direction'))+'°',teal)
  }
- tag(xy(center),'O',gold,[-1,0])
+ tag(xy(center),'O',gold)
  if(!unstable){
   if(friction>weight*1e-10)vector(K,[fx/friction,0,fy/friction],tr('Fтр = ')+forceText(friction),pink,length)
   g.beginPath();g.arc(...xy(K),4,0,2*PI);g.fillStyle=green;g.fill()
-  tag(xy(K),'K',green,[0,1])
+  tag(xy(K),'K',green)
  }
  g.setLineDash([3,4])
  line([center,normalFoot,[gx+arm,0,gb]],gold,null,1.8)
  g.setLineDash([])
  for(const [name,p] of [[tr('hц'),[gx,z/2,gb]],['d',[gx+arm/2,0,gb]]]){
-  labels.push({anchor:xy(p),n:name==='d'?[0,1]:[1,0],v:name==='d'?[1,0]:[0,1],color:gold,name:name+' = '+size(name==='d'?arm:z)})
+  tag(xy(p),name+' = '+size(name==='d'?arm:z),gold)
  }
  function dimension(p,q,name){
   const a=xy(p), b=xy(q), dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)
@@ -1880,7 +1876,7 @@ if(drafting&&!tipped){
   for(const pt of [a,b])stroke(add(pt,n,3),add(pt,n,gap+5),'#ffffffaa')
   stroke(add(start,v,-4),add(end,v,4))
   for(const pt of [start,end])stroke(add(add(pt,n,-4),v,-3),add(add(pt,n,4),v,3))
-  labels.push({anchor:add(mid,n,gap),n,v,name})
+  tag(add(mid,n,gap),name)
  }
  const left=project([1,0,0]), depth=project([0,0,1]), up=project([0,1,0])
  const side=dot(left,up)>0?1:-1, front=dot(depth,up)>0?-1:1
@@ -1897,62 +1893,52 @@ if(drafting&&!tipped){
  if(spec?.kind==='tube')dimension([-r*spec.value/100,H,0],[r*spec.value/100,H,0],tr('Øвн ')+size(A*spec.value/100))
  if((C||D)&&(A!==C||B!==D))span(C,D,H,S,true)
  if(S)dimension([0,H,0],[S,H,0],'s '+size(S))
- const halfHeight=Math.ceil(font/2)+2
- // Track labels by symbol across camera frames, independently of saved projects.
- const layoutKey=[w,h,round,!!speed,building,labels.map(l=>l.name.split(' ')[0]).join('|')].join(':')
- const previous=live&&draftLayout?.key===layoutKey?draftLayout.positions:null
- const positions=new Map()
- const placed=[]
- for(const {anchor,n,v,name,color=ink} of labels){
-  const half=g.measureText(name).width/2+2
-  const id=name.split(' ')[0],prev=previous?.get(id)
-  let best,score=Infinity
-  if(prev){
-   // Keep the original offset. Try nearby free space before switching sides.
-   const tx=anchor[0]+prev.dx,ty=anchor[1]+prev.dy
-   const travel=Math.hypot(tx-prev.x,ty-prev.y)
-   const step=travel>180?1:Math.min(1,9/Math.max(1,travel))
-   const px=prev.x+(tx-prev.x)*step,py=prev.y+(ty-prev.y)*step
-   nearby:for(const radius of [0,3,6,10,15,21,28,36]){
-    for(let i=0;i<(radius?12:1);i++){
-     const x=Math.min(right-half,Math.max(half+5,px+radius*cos(i*PI/6)))
-     const y=Math.min(h-68,Math.max(48,py+radius*sin(i*PI/6)))
-     if(used.some(([l,t,r,b])=>l<x+half+2&&r>x-half-2&&t<y+halfHeight+2&&b>y-halfHeight-2))continue
-     const cost=radius+Math.hypot(x-prev.x,y-prev.y)*1.5
-     if(cost<score){score=cost;best={x,y,box:[x-half,y-halfHeight,x+half,y+halfHeight]}}
-    }
-    if(best&&(radius===0||radius>=score))break nearby
+ // Keep text stationary while the projected endpoints move. Index by draw
+ // order, since different sections can share the same dimension symbol.
+ const key=[w,h,font,building,round,spec?.kind,...labels.map(l=>l.name.split(' ')[0])].join('|')
+ if(draftLayout?.key!==key){
+  const slots=[]
+  const sorted=labels.map(({anchor},i)=>({i,x:anchor[0],y:anchor[1]}))
+  sorted.sort((a,b)=>a.x-b.x||a.i-b.i)
+  const split=Math.ceil(sorted.length/2)
+  for(const [side,column] of [sorted.slice(0,split),sorted.slice(split)].entries()){
+   column.sort((a,b)=>a.y-b.y||a.i-b.i)
+   const margin=font+3
+   const step=Math.min(font*1.95,(h-2*margin)/Math.max(1,column.length-1))
+   let last=margin-step
+   for(const [row,item] of column.entries()){
+    const bottom=h-margin-(column.length-1-row)*step
+    const y=Math.min(bottom,Math.max(last+step,item.y))
+    slots[item.i]={side,y:Math.round(y*2)/2}
+    last=y
    }
   }
-  if(!best) search:for(const offset of [17,-17,42,-42,70,-70,105,-105,145,-145])for(const shift of [0,27,-27,55,-55,90,-90,135,-135]){
-   const [px,py]=add(add(anchor,n,offset),v,shift)
-   const x=Math.min(right-half,Math.max(half+5,px)),y=Math.min(h-36,Math.max(30,py))
-   const box=[x-half,y-halfHeight,x+half,y+halfHeight]
-   let hits=0
-   for(const [l,t,r,b] of used)if(l<box[2]+3&&r>box[0]-3&&t<box[3]+3&&b>box[1]-3)hits++
-   const cost=hits*1000+Math.hypot(x-anchor[0],y-anchor[1])+Math.abs(shift)*.2+Math.hypot(x-px,y-py)
-   if(cost<score){score=cost;best={x,y,box};if(cost<=17.01)break search}
-  }
-  if(score>=1000){
-   for(let y=30;y<=h-36;y+=6)for(let x=half+5;x<=right-half;x+=8){
-    if(used.some(([l,t,r,b])=>l<x+half+2&&r>x-half-2&&t<y+halfHeight+2&&b>y-halfHeight-2))continue
-    const cost=Math.hypot(x-anchor[0],y-anchor[1])
-    if(cost<score){score=cost;best={x,y,box:[x-half,y-halfHeight,x+half,y+halfHeight]}}
-   }
-  }
-  const {x,y,box}=best;used.push(box)
-  positions.set(id,{x,y,dx:prev?.dx??x-anchor[0],dy:prev?.dy??y-anchor[1]})
-  const dx=anchor[0]-x,dy=anchor[1]-y
-  const factor=Math.max(Math.abs(dx)/half,Math.abs(dy)/halfHeight)
-  if(factor>1){
-   g.lineWidth=.7
-   stroke(anchor,[x+dx/factor,y+dy/factor],color+'99')
-  }
-  placed.push({x,y,name,color})
+  draftLayout={key,slots}
  }
- if(live)draftLayout={key:layoutKey,positions}
- for(const {x,y,name,color} of placed){
-  g.fillStyle=color;g.fillText(name,Math.round(x*2)/2,Math.round(y*2)/2)
+ const padX=Math.max(7,Math.min(26,w*.032))
+ const maxWidth=Math.max(1,w/2-padX-8)
+ g.lineJoin='round'
+ g.lineWidth=.85
+ for(const [i,label] of labels.entries()){
+  const slot=draftLayout.slots[i]
+  if(slot.text!==label.name){
+   slot.text=label.name
+   slot.width=Math.min(maxWidth,g.measureText(label.name).width)
+  }
+  const x=slot.side?w-padX-slot.width/2:padX+slot.width/2
+  slot.x=Math.round(x*2)/2
+  const dx=label.anchor[0]-slot.x,dy=label.anchor[1]-slot.y
+  const ratio=Math.max(Math.abs(dx)/(slot.width/2+4),Math.abs(dy)/(font*.65+2))
+  if(ratio>1)stroke(label.anchor,[slot.x+dx/ratio,slot.y+dy/ratio],label.color+'88')
+ }
+ // Paint text last so crossing leaders cannot obscure the values.
+ g.strokeStyle='rgba(5,17,24,.82)'
+ g.lineWidth=3
+ for(const [i,{name,color}] of labels.entries()){
+  const {x,y}=draftLayout.slots[i]
+  g.strokeText(name,x,y,maxWidth)
+  g.fillStyle=color
+  g.fillText(name,x,y,maxWidth)
  }
  g.restore()
 }
