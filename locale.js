@@ -272,14 +272,15 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  const style=document.createElement('style')
  style.textContent=`
  :is(button,summary,.cta),:is(button,summary,.cta) *{-webkit-tap-highlight-color:transparent}
+ input[type=range]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding:0;border:0}
  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;
  width:26px;height:22px;border:1px solid #ffffffc9;border-radius:999px;
  background:linear-gradient(145deg,#ffffff8a,#ffffff22 46%,#ffffff45),#24404c73;
  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
  box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #ffffff38,0 2px 6px #00101b66;}
  @media(prefers-reduced-motion:no-preference){
-  input[type=range]::-webkit-slider-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .38s cubic-bezier(.22,1.55,.38,1),background-color .22s,box-shadow .28s}
-  input[type=range]:active::-webkit-slider-thumb{transform:scale(var(--drop-width,1.27),1.16);background-color:#ffffff42;box-shadow:inset 0 2px 2px #fffc,inset 0 -3px 4px #ffffff42,0 4px 10px #00101b77}
+  input[type=range]::-webkit-slider-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .16s ease-out,background-color .22s,box-shadow .28s}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18,1.12);background-color:#ffffff42;box-shadow:inset 0 2px 2px #fffc,inset 0 -3px 4px #ffffff42,0 4px 10px #00101b77}
  }
  @media(prefers-reduced-transparency:reduce){input[type=range]::-webkit-slider-thumb{background:white}}
  input[type=range]::-moz-range-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;
@@ -288,8 +289,8 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
  box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #ffffff38,0 2px 6px #00101b66;}
  @media(prefers-reduced-motion:no-preference){
-  input[type=range]::-moz-range-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .38s cubic-bezier(.22,1.55,.38,1),background-color .22s,box-shadow .28s}
-  input[type=range]:active::-moz-range-thumb{transform:scale(var(--drop-width,1.27),1.16);background-color:#ffffff42;box-shadow:inset 0 2px 2px #fffc,inset 0 -3px 4px #ffffff42,0 4px 10px #00101b77}
+  input[type=range]::-moz-range-thumb{translate:var(--thumb-offset,0px) 0;transition:transform .16s ease-out,background-color .22s,box-shadow .28s}
+  input[type=range]:active::-moz-range-thumb{transform:scale(1.18,1.12);background-color:#ffffff42;box-shadow:inset 0 2px 2px #fffc,inset 0 -3px 4px #ffffff42,0 4px 10px #00101b77}
  }
  @media(prefers-reduced-transparency:reduce){input[type=range]::-moz-range-thumb{background:white}}
  #dial{border-radius:999px}
@@ -583,87 +584,116 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  }
 })()
 
-// Keep the native range for touch, focus and accessibility. Only the glass thumb
-// follows the continuous pointer position between whole-number stops.
+// Commit the value immediately. Only the visible thumb interpolates.
 ;(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const isRange=el=>el?.matches?.('input[type=range]')
- let motion
- function stop(){
-  if(!motion)return
-  cancelAnimationFrame(motion.frame)
-  motion.el.style.removeProperty('--drop-width')
-  motion.el.style.removeProperty('--thumb-offset')
-  motion=null
- }
- function begin(el,pointer=null){
-  const rect=el.getBoundingClientRect()
-  const width=Math.max(1,rect.width-26)
-  const position=()=>width*(+el.value-Number(el.min))/(+el.max-Number(el.min)||1)
-  const current=motion?.el===el?motion.x:position()
-  stop()
-  motion={el,pointer,position,width,left:rect.left+13,x:current,to:current,last:performance.now(),frame:0}
- }
- function paint(m){
-  const offset=m.x-m.position()
-  m.el.style.setProperty('--thumb-offset',offset.toFixed(2)+'px')
- }
- function tick(now){
-  const m=motion
+ const motions=new Map()
+ let gesture
+ const position=el=>(+el.value-Number(el.min))/(+el.max-Number(el.min)||1)
+ function stop(el){
+  const m=motions.get(el)
   if(!m)return
-  m.frame=0
-  if(!m.el.isConnected||m.el.disabled||reduced.matches)return stop()
-  const dt=Math.max(1,Math.min(64,now-m.last))
-  m.last=now
-  if(m.pointer===null)m.to=m.position()
-  // Stretch in proportion to speed, independent of display refresh rate.
-  const gap=m.to-m.x
-  const stretch=m.pointer===null?0:Math.min(.24,Math.abs(gap)*.008)
-  m.el.style.setProperty('--drop-width',(1.27+stretch).toFixed(3))
-  m.x+=gap*(1-Math.exp(-dt/(m.pointer===null?76:36)))
-  if(Math.abs(m.to-m.x)<.1){
-   if(m.pointer===null)return stop()
-   m.x=m.to
-  }else m.frame=requestAnimationFrame(tick)
-  paint(m)
+  cancelAnimationFrame(m.frame)
+  el.style.removeProperty('--thumb-offset')
+  motions.delete(el)
  }
- function follow(m,to){
-  m.to=Math.max(0,Math.min(m.width,to))
-  paint(m)
-  if(!m.frame){
-   m.last=performance.now()
-   m.frame=requestAnimationFrame(tick)
+ function animate(el,x,width,dragging){
+  if(reduced.matches||!width)return stop(el)
+  let m=motions.get(el)
+  if(!m){
+   m={last:performance.now(),frame:0}
+   motions.set(el,m)
   }
+  m.x=x
+  m.width=width
+  m.tau=dragging?24:48
+  function paint(){
+   const offset=(m.x-position(el))*m.width
+   if(Math.abs(offset)<.12)return stop(el)
+   el.style.setProperty('--thumb-offset',offset.toFixed(2)+'px')
+   if(!m.frame)m.frame=requestAnimationFrame(tick)
+  }
+  function tick(now){
+   m.frame=0
+   if(!el.isConnected||reduced.matches)return stop(el)
+   const dt=Math.max(0,now-m.last)
+   m.last=now
+   m.x+=(position(el)-m.x)*(1-Math.exp(-dt/m.tau))
+   paint()
+  }
+  paint()
+ }
+ function snap(el,value){
+  const min=+el.min,max=+el.max
+  if(value<=min)return min
+  if(value>=max)return max
+  // Keep the critical angle as a distinct final stop.
+  const lo=Math.ceil(min),hi=el.id==='t'?Math.ceil(max)-1:Math.floor(max)
+  return lo<=hi?Math.max(lo,Math.min(hi,Math.round(value))):0
+ }
+ function set(el,value,width,dragging=false){
+  const before=el.value,x=motions.get(el)?.x??position(el)
+  el.value=snap(el,value)
+  if(el.value===before)return false
+  el.dispatchEvent(new Event('input',{bubbles:true}))
+  animate(el,x,width,dragging)
+  return true
+ }
+ const change=el=>el.dispatchEvent(new Event('change',{bubbles:true}))
+ function point(g,x){
+  const {el,left,width}=g
+  if(el.disabled||!el.isConnected)return
+  const ratio=Math.max(0,Math.min(1,(x-left)/width))
+  const value=ratio===1?+el.max:+el.min+ratio*(+el.max- +el.min)
+  if(set(el,value,width,g.dragging))g.changed=true
  }
  document.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary)return
-  if(!isRange(e.target)||e.target.disabled||reduced.matches||e.button!==0)return stop()
-  begin(e.target,e.pointerId)
+  const el=e.target
+  if(!e.isPrimary||e.button!==0||!isRange(el)||el.disabled)return
+  const rect=el.getBoundingClientRect()
+  if(rect.width<=26)return
+  e.preventDefault()
+  el.focus({preventScroll:true})
+  gesture={el,id:e.pointerId,start:e.clientX,y:e.clientY,left:rect.left+13,width:rect.width-26}
+  try{el.setPointerCapture(e.pointerId)}catch{}
+  // Wait for horizontal intent or a tap when scrolling over a track.
+  if(e.pointerType!=='touch')point(gesture,e.clientX)
  },true)
  document.addEventListener('pointermove',e=>{
-  if(motion&&motion.pointer===e.pointerId)follow(motion,e.clientX-motion.left)
+  const g=gesture
+  if(!g||g.id!==e.pointerId)return
+  if(!g.dragging){
+   const dx=Math.abs(e.clientX-g.start),dy=Math.abs(e.clientY-g.y)
+   if(e.pointerType==='touch'&&dy>dx&&dy>5){gesture=null;return}
+   if(dx<3)return
+  }
+  g.dragging=true
+  point(g,e.clientX)
  },{capture:true,passive:true})
+ // Avoid a second compatibility mouse click after a touch on WebKit.
+ document.addEventListener('touchend',e=>{
+  if(isRange(e.target)&&e.cancelable)e.preventDefault()
+ },{passive:false})
  function release(e){
-  if(!motion||motion.pointer!==e.pointerId)return
-  motion.pointer=null
-  follow(motion,motion.position())
+  const g=gesture
+  if(!g||g.id!==e.pointerId)return
+  gesture=null
+  if(e.type==='pointerup')point(g,g.dragging?e.clientX:g.start)
+  if(g.changed)change(g.el)
  }
  for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,release,true)
- for(const event of ['blur','resize','pagehide'])window.addEventListener(event,stop)
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+ function clear(){
+  gesture=null
+  for(const el of motions.keys())stop(el)
+ }
+ for(const event of ['blur','pagehide'])window.addEventListener(event,clear)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()})
  document.addEventListener('input',e=>{
   const el=e.target
-  if(!isRange(el))return
-  const value=+el.value,min=+el.min,max=+el.max
-  // A fractional critical angle stays reachable only at the final stop.
-  if(value>min&&value<max){
-   const lo=Math.ceil(min),hi=el.id==='t'?Math.ceil(max)-1:Math.floor(max)
-   el.value=lo<=hi?Math.max(lo,Math.min(hi,Math.round(value))):0
-  }
-  if(motion?.el===el){
-   if((el.id==='t'||el.id==='tilt')&&+el.value===max)return stop()
-   follow(motion,motion.pointer===null?motion.position():motion.width*(value-min)/(max-min||1))
-  }
+  if(!isRange(el)||!e.isTrusted)return
+  stop(el)
+  el.value=snap(el,+el.value)
  },true)
  document.addEventListener('keydown',e=>{
   const el=e.target
@@ -674,11 +704,6 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
    PageUp:Math.floor(v)+10,PageDown:Math.ceil(v)-10,Home:+el.min,End:+el.max}[e.key]
   if(typeof next!=='number')return
   e.preventDefault()
-  if(!reduced.matches)begin(el)
-  el.value=Math.min(+el.max,Math.max(+el.min,next))
-  if(+el.value!==v){
-   el.dispatchEvent(new Event('input',{bubbles:true}))
-   el.dispatchEvent(new Event('change',{bubbles:true}))
-  }else stop()
+  if(set(el,next,Math.max(0,el.getBoundingClientRect().width-26)))change(el)
  },true)
 })()
