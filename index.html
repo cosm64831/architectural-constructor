@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yENw4fXNlcDtAoLrU1rDu3kgmVDC/Q2d5V4pYP1ykKQ=' 'sha256-9n7MlcBTZm3G9tnEp3xJUAARfGRlDWEF64JlgNTAPMw=' 'sha256-zFSgkcRVo8110qbK4qGiwZ3K+9WHtMo1SNpYkch4PeI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8JvASp+QbY5cxy+8j2lJZRDd7oIkMTEWs8ZYzHEaTDY=' 'sha256-9n7MlcBTZm3G9tnEp3xJUAARfGRlDWEF64JlgNTAPMw=' 'sha256-A9e9ztdkCGF5N0D58QkyWXUGGnjCCnL6wCk5kCW1LMk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Устойчивость башни и центр масс | Architectural Designer</title>
 <meta name="description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
@@ -47,6 +47,11 @@ html{background:#101c22}
 #arrival svg{width:clamp(108px,16vmin,150px);height:auto;overflow:visible}
 #arrival .outline{stroke-dasharray:1;animation:traceTower .85s cubic-bezier(.25,.65,.3,1) both}
 #arrival .floors{animation:showFloors .65s .22s both}
+#arrival button{
+ position:absolute;bottom:max(6vh,env(safe-area-inset-bottom));justify-self:center;
+ background:transparent;color:inherit;font:15px system-ui;border:1px solid #ffffff70;
+ border-radius:24px;padding:12px 20px;cursor:pointer
+}
 #arrival .track{width:104px;height:2px;background:#ffffff26;overflow:hidden;border-radius:2px}
 #arrival .track::after{display:block;content:"";width:46%;height:100%;background:#eef6fa;animation:scanTower 1.35s ease-in-out infinite alternate}
 @keyframes traceTower{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -70,23 +75,30 @@ html{background:#101c22}
  </svg>
  <span lang="en">Architectural designer</span>
  <div class="track" aria-hidden="true"></div>
+ <button type="button" hidden>Повторить загрузку</button>
 </dialog>
 <script>
 ;(()=>{
  const splash=document.getElementById('arrival')
  if(!splash.showModal){splash.remove();return}
- const preview=new URLSearchParams(location.search).get('preview')==='loader'
+ const retry=splash.querySelector('button')
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches
  const start=performance.now()
- const hold=preview?6500:quiet?0:900
+ const fade=quiet?0:500
+ const hold=3000-fade
  try{if(localStorage.getItem('architectural-designer.language')==='en')splash.setAttribute('aria-label','Loading Architectural designer')}catch{}
  splash.showModal()
- const deadline=setTimeout(finish,9000)
+ retry.onclick=()=>location.reload()
+ const retryTimer=setTimeout(()=>{
+  retry.textContent=document.documentElement.lang==='en'?'Reload page':'Повторить загрузку'
+  retry.hidden=false
+ },20000)
  function finish(){
   if(!splash.open||splash.classList.contains('leaving'))return
-  clearTimeout(deadline)
+  clearTimeout(retryTimer)
+  retry.hidden=true
   splash.classList.add('leaving')
-  setTimeout(()=>{splash.close();splash.remove()},quiet?0:500)
+  setTimeout(()=>{splash.close();splash.remove()},fade)
  }
  // Load includes the embedded editor and its mountain image. Decode both
  // main-page backgrounds before revealing the first frame.
@@ -94,11 +106,10 @@ html{background:#101c22}
   await Promise.allSettled(Array.from(document.images,img=>img.decode?.()))
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const remaining=Math.max(0,hold-(performance.now()-start))
-   if(preview)splash.addEventListener('click',finish,{once:true})
    setTimeout(finish,remaining)
   }))
  },{once:true})
- splash.addEventListener('cancel',e=>{e.preventDefault();finish()})
+ splash.addEventListener('cancel',e=>e.preventDefault())
 })()
 </script>
 <link rel="stylesheet" href="intro.css?v=50">
@@ -393,7 +404,7 @@ function navigate(id,source){
  pending=source
  if(!ready&&!failed){
   launch.setAttribute('aria-busy','true')
-  timeout=setTimeout(()=>{failed=true;enterEditor()},9000)
+  if(source!=='initial')timeout=setTimeout(()=>{failed=true;enterEditor()},9000)
  }
  enterEditor()
 }
