@@ -78,6 +78,10 @@ html[lang=en] #language:before{transform:translateX(calc(100% + 4px))}
  #language{left:5vw;top:max(2vh,env(safe-area-inset-top));text-shadow:0 1px 5px #000}
  #language button{text-shadow:inherit}
 }
+@media(prefers-reduced-motion:no-preference){
+ #intro img{animation:drift 18s cubic-bezier(.22,.6,.35,1) both}
+ @keyframes drift{from{transform:scale(1.05) translateX(4.5%)}to{transform:scale(1.05) translateX(0)}}
+}
 
 #theory{
  position:relative;isolation:isolate;display:grid;grid-template-columns:43.25% 1fr;
@@ -186,7 +190,7 @@ figcaption{min-height:60px;text-align:center}
   }
   html:not(.standalone) #intro img{height:125%;mask-image:linear-gradient(black 80%,transparent)}
   html:not(.standalone) #intro section{background:linear-gradient(#10141ad1,#14171d 60%)}
-  html:not(.standalone) #theory :is(#garden,.foliage){height:130%;mask-image:linear-gradient(black 77%,transparent)}
+  html:not(.standalone) #theory #garden{height:130%;mask-image:linear-gradient(black 77%,transparent)}
   html:not(.standalone) #theory section{background:linear-gradient(#0d1820e6,#101c1b 36%)}
  }
 }

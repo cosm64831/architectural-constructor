@@ -1,7 +1,7 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '42'
+const version = prefix + '43'
 const root = self.registration.scope
-const assets = ['./','lab/','lab/alpine.jpg','intro.css','scenery.js','facade.jpg','garden-light.jpg','locale.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png','designer-line.svg','designer-mask.svg']
+const assets = ['./','lab/','lab/alpine.jpg','intro.css','facade.jpg','garden-light.jpg','locale.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png','designer-line.svg','designer-mask.svg']
 self.addEventListener('install', event => event.waitUntil(
   caches.open(version).then(cache => cache.addAll(assets.map(asset => new Request(new URL(asset, root), {cache: 'reload'})))).then(() => self.skipWaiting())
 ))
@@ -26,9 +26,7 @@ self.addEventListener('fetch', event => {
       if(cached)return cached
     }
     try {
-      // Always fetch fresh HTML on the original URL, including old bookmarks.
-      const page = key === root || key === root + 'lab/'
-      const response = await fetch(request, {cache: page ? 'reload' : image ? 'default' : 'no-cache'})
+      const response = await fetch(request, {cache: image?'default':'no-cache'})
       if (response.status === 200 && response.type === 'basic' && !response.redirected && !response.headers.has('Content-Range')) cacheWrite.push(cache.put(key, response.clone()).catch(() => {}))
       return response
     } catch {
@@ -38,5 +36,4 @@ self.addEventListener('fetch', event => {
   event.respondWith(responsePromise)
   event.waitUntil(responsePromise.then(()=>Promise.all(cacheWrite)))
 })
-
 
