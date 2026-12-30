@@ -1,5 +1,5 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '39'
+const version = prefix + '40'
 const root = self.registration.scope
 const assets = ['./','lab/','lab/alpine.jpg','intro.css','scenery.js','facade.jpg','garden-light.jpg','locale.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png','designer-line.svg','designer-mask.svg']
 self.addEventListener('install', event => event.waitUntil(
@@ -26,7 +26,9 @@ self.addEventListener('fetch', event => {
       if(cached)return cached
     }
     try {
-      const response = await fetch(request, {cache: image?'default':'no-cache'})
+      // Always fetch fresh HTML on the original URL, including old bookmarks.
+      const page = key === root || key === root + 'lab/'
+      const response = await fetch(request, {cache: page ? 'reload' : image ? 'default' : 'no-cache'})
       if (response.status === 200 && response.type === 'basic' && !response.redirected && !response.headers.has('Content-Range')) cacheWrite.push(cache.put(key, response.clone()).catch(() => {}))
       return response
     } catch {
