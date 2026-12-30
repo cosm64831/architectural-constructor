@@ -1,5 +1,5 @@
 const prefix = 'architectural-constructor-'
-const version = prefix + '34'
+const version = prefix + '35'
 const root = self.registration.scope
 const assets = ['./','lab/','lab/alpine.jpg','intro.css','facade.jpg','garden-light.jpg','locale.js','manifest.webmanifest','mark-180.png','mark-192.png','mark-512.png','designer-line.svg','designer-mask.svg']
 self.addEventListener('install', event => event.waitUntil(
@@ -13,8 +13,8 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 })()))
 self.addEventListener('fetch', event => {
   const request = event.request
-  if (request.method !== 'GET' || !request.url.startsWith(root)) return
-  const path = request.url.slice(root.length).split('?')[0].replace(/index\.html$/, '')
+  if (request.method !== 'GET' || request.headers.has('range') || !request.url.startsWith(root)) return
+  const path = request.url.slice(root.length).split('?')[0].replace(/(^|\/)index\.html$/, '$1')
   const key = root + (path === 'lab' ? 'lab/' : path)
   if (!assets.some(asset => new URL(asset, root).href === key)) return
   const cacheWrite=[]
@@ -27,7 +27,7 @@ self.addEventListener('fetch', event => {
     }
     try {
       const response = await fetch(request, {cache: image?'default':'no-cache'})
-      if (response.ok && !response.redirected) cacheWrite.push(cache.put(key, response.clone()).catch(() => {}))
+      if (response.status === 200 && response.type === 'basic' && !response.redirected && !response.headers.has('Content-Range')) cacheWrite.push(cache.put(key, response.clone()).catch(() => {}))
       return response
     } catch {
       return (await cache.match(key)) || Response.error()
