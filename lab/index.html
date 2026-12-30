@@ -1,4 +1,6 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8J7WSdXwD+7pvNr0wQz7kKzvbfLytYYhB8HQX8ZccQ8=' 'sha256-kGIf8LpKY7dAP8ZCI9cNXwuhEKDhn6QStkrE4irFcno='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания или макета, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
 <meta property="og:url" content="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -851,13 +853,15 @@ function checkSpec(obj,real){
   if(!['блок','цилиндр','пирамида','конус'].includes(p.тип))throw Error()
   for(const key of ['длина','ширина','высота','масса','x','z']){
    const n=p[key],offset=key==='x'||key==='z'
-   if(!Number.isFinite(n)||(!offset&&n<=0)||Math.abs(n)>(key==='масса'?limits[8]:key==='высота'?limits[0]:limits[1])||
+   if(!Number.isFinite(n)||(!offset&&n<.01)||Math.abs(n)>(key==='масса'?limits[8]:key==='высота'?limits[0]:limits[1])||
     (offset&&!i&&n!==0)||key==='масса'&&!Number.isInteger(n)||Math.abs(n-Math.round(n*100)/100)>1e-8)throw Error()
   }
   height+=p.высота;total+=p.масса
  }
  if(height<3.99999||height>limits[0]+1e-6||total<10||total>limits[8]||parts[0].длина<4||parts[0].ширина<4)throw Error()
- return obj
+ // Keep only validated fields when re-exporting an imported project.
+ return {kind:'stack',parts:parts.map(({тип,длина,ширина,высота,масса,x,z})=>
+  ({тип,длина,ширина,высота,масса,x,z}))}
 }
 function newPart(i){
  const k=building?1:.4
@@ -2106,7 +2110,7 @@ function parseProject(text){
  return validateProject({version:3,building,round,spec:checkSpec(g.модель,building),
   values:[g.высота,...section(g.низ),...section(g.верх),g.сдвиг_верха,
    p.наклон_площадки_град,p.ветер.скорость_м_с,p.масса,p.ветер.направление_град],
-  angles:[rotation.y,rotation.x,rotation.z],zoom:view.масштаб_процентов,drafting:view.чертёж,center})
+  angles:[rotation.y,rotation.x,rotation.z],zoom:view.масштаб_процентов,drafting:view.чертёж,center:center && {x:center.x,y:center.y}})
 }
 // Import embedded settings from earlier reports without rendering the PDF.
 async function readPDF(file){
@@ -2126,7 +2130,10 @@ function validateProject(state){
  !angles.every(v=>Number.isFinite(v)&&Math.abs(v)<=180)||!Array.isArray(values)||values.length!==inputs.length)throw Error()
  const limits=presets[+building].max
  values.forEach((v,j)=>{
-  const step=+inputs[j].step,min=j===5?-limits[j]:+inputs[j].min
+  // Validate against the imported shape, independent of the open editor.
+  const dome=state.version===3 && state.spec?.kind==='dome'
+  const step=j===1?(dome ? 0.02 : 0.01):+inputs[j].step
+  const min=j===1?(dome?8:4):j===5?-limits[j]:+inputs[j].min
   if(!Number.isFinite(v)||v<min||v>limits[j]||Math.abs(v/step-Math.round(v/step))>1e-6)throw Error()
  })
  const [,a,b,c,d,s]=values
