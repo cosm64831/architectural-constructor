@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9n7MlcBTZm3G9tnEp3xJUAARfGRlDWEF64JlgNTAPMw=' 'sha256-XiNw3CGaOlBD4VQbHqNhRagvmOd2+5X7sO15v2CP5ek='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9n7MlcBTZm3G9tnEp3xJUAARfGRlDWEF64JlgNTAPMw=' 'sha256-zFSgkcRVo8110qbK4qGiwZ3K+9WHtMo1SNpYkch4PeI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Устойчивость башни и центр масс | Architectural Designer</title>
 <meta name="description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
@@ -153,7 +153,7 @@ body{position:relative;height:var(--app-height,100%)}
 </div>
 </div>
 
-<script src="locale.js?v=50"></script>
+<script src="locale.js?v=51"></script>
 <script>
 function refreshLanguage(){
  result.textContent=tr(result.dataset.message)
@@ -344,7 +344,7 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=50'
+workspace.src=launch.href+'?v=51'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){
