@@ -1,14 +1,8 @@
 *{box-sizing:border-box}
-html{scroll-snap-type:y mandatory;background:#090e14}
-html.sliding{scroll-snap-type:none}
 body{margin:0;color:white;font:16px/1.5 system-ui}
-main{scroll-snap-align:start;outline:none}
+main{outline:none}
 a{display:flex;align-items:center;color:inherit;text-decoration:none;min-height:44px}
 h1,h2{margin:0}
-#intro:after,#theory:after{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(transparent 55%,#090e14);opacity:var(--fade,0)
-}
 #intro{
  position:relative;isolation:isolate;overflow:hidden;overflow:clip;
  width:100%;min-height:100vh;min-height:100dvh;
@@ -94,7 +88,6 @@ html[lang=en] #language:before{transform:translateX(calc(100% + 4px))}
  min-height:100vh;min-height:100dvh;
  background:70% 55% / cover no-repeat
 }
-#theory:after{background:linear-gradient(#090e14 12%,transparent 92%);opacity:var(--shade,0)}
 #theory section{
  display:flex;flex-direction:column;justify-content:center;padding:76px 4vw 5vh 4.9vw;
  background:linear-gradient(155deg,#1d273690,#090f19bd);
@@ -128,26 +121,6 @@ figcaption{min-height:60px;text-align:center}
  label{margin-top:16px}
  input{margin-bottom:10px}
  #pages #theory .cta{margin-top:1vh}
-}
-
-/* Keep touch scrolling inside one stable viewport, independent of Safari's toolbar. */
-@media (pointer:coarse), (max-width:760px){
- html{overflow:hidden;scroll-snap-type:none}
- #pages{position:fixed;inset:0;overflow:auto;overflow-x:hidden;overscroll-behavior-y:contain;overflow-anchor:none}
- .editing #pages{overflow:hidden}
- #intro,#theory{min-height:100%;scroll-snap-align:none}
- #intro img{animation:none}
- @supports (animation-timeline:scroll()){
-  @media(prefers-reduced-motion:no-preference){
-   #intro:after,#theory:after{
-    animation:shade 1s linear both;
-    animation-timeline:scroll(nearest block)
-   }
-   #intro:after{animation-range:0% 25%}
-   #theory:after{animation-direction:reverse;animation-range:0% 100svh}
-   @keyframes shade{from{opacity:0}to{opacity:1}}
-  }
- }
 }
 
 :root{
@@ -186,12 +159,6 @@ figcaption{min-height:60px;text-align:center}
   content:"";position:absolute;inset:0;grid-row:1 / 2;pointer-events:none;
   background:linear-gradient(#162537,#2b4059 max(6svh,var(--safe-top)),transparent 43%)
  }
-}
-
-/* Desktop navigation is button-driven. Short windows scroll within each screen. */
-@media (pointer:fine) and (min-width:761px){
- html,html.sliding,#pages{overflow:hidden;scroll-snap-type:none;overscroll-behavior:none}
- #intro,#theory{height:100dvh;overflow:auto;overscroll-behavior:contain}
 }
 
 /* Safari samples fixed, opaque edges for the browser controls. */
