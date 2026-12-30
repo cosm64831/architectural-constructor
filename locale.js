@@ -325,7 +325,23 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  body>#glassOpen{position:fixed;z-index:3;left:max(3.1vw,var(--safe-left));top:max(4.7vh,var(--safe-top))}
  body>#language{left:calc(max(3.1vw,var(--safe-left)) + 58px)}
  .editing body>#glassOpen{display:none}
- header>#language{margin-right:auto}
+ /* One glass finish for both documents, including reduced-motion mode. */
+ #language{
+  color:white;box-sizing:border-box;gap:4px;padding:3px;
+  font:400 clamp(14px,1.35vw,25px)/1 Arial,sans-serif;
+  background:linear-gradient(150deg,#ffffff15,transparent 55%,#ffffff0a),#10223655;
+  box-shadow:inset 0 0 0 1px #ffffff42,inset 0 1px 2px #ffffff52,0 3px 10px #071e301a;
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)
+ }
+ #language button{font:inherit;color:inherit;background:none;min-height:44px;min-width:44px;padding:0}
+ #language:before{
+  background:linear-gradient(155deg,#ffffff43,transparent 44%,#ffffff12 85%,#ffffff36),#ffffff21;
+  box-shadow:inset 0 0 0 1px #ffffff42,inset 0 1px 2px #ffffff7a,inset 0 -2px 3px #ffffff18,0 3px 9px #00111a33
+ }
+ @media(prefers-reduced-transparency:reduce){#language{background:#243441}}
+ @media(pointer:fine),(hover:hover){
+  html,body,#editorScroll,#pages>.screen{overscroll-behavior-x:none}
+ }
  @media(max-aspect-ratio:1/1),(max-width:760px){
   body>#glassOpen{top:max(2vh,var(--safe-top));left:max(5vw,var(--safe-left))}
   body>#language{left:calc(max(5vw,var(--safe-left)) + 58px)}
@@ -372,7 +388,8 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   #pages .cta[data-lit],#glassOpen[data-lit],#glassDrawer>button[data-lit]{
    box-shadow:inset 0 2px 3px #ffffff91,inset 0 -2px 4px #ffffff38,0 4px 14px #00101b35
   }
-  #language:before,#modes:after{
+  #language:before{transition:transform .42s cubic-bezier(.22,.8,.22,1)}
+  #modes:after{
    background:linear-gradient(155deg,#ffffff43,transparent 44%,#ffffff12 85%,#ffffff36),#ffffff21;
    box-shadow:inset 0 0 0 1px #ffffff42,inset 0 1px 2px #ffffff7a,inset 0 -2px 3px #ffffff18,0 3px 9px #00111a33;
    /* The page styles already position both indicators with translateX.
@@ -483,6 +500,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
 ;(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const apple=/Mac|iPhone|iPad|iPod/.test(navigator.platform)
+ const desktop=matchMedia('(pointer:fine), (hover:hover)')
  const direct='canvas,#dial,#shapeMenu,input,select,textarea,dialog'
  for(const box of document.querySelectorAll('#editorScroll,aside,#diagramPanel')){
   let released=-Infinity,top=0
@@ -491,7 +509,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   const active=()=>box.clientHeight>0&&limit()>1&&/auto|scroll/.test(getComputedStyle(box).overflowY)
   function configure(){
    reset()
-   box.style.overscrollBehaviorY=apple&&!reduced.matches?'contain':'none'
+   box.style.overscrollBehaviorY=apple&&!desktop.matches&&!reduced.matches?'contain':'none'
   }
   function paint(value){
    if(value===pull)return
@@ -534,6 +552,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
    if(goal!==null||pull&&finger===null)frame=requestAnimationFrame(step)
   }
   function stretch(distance){
+   if(desktop.matches)return
    const cap=Math.min(74,box.clientHeight*.14)
    paint(Math.sign(distance)*cap*(1-Math.exp(-Math.abs(distance)*.36/cap)))
   }
@@ -589,6 +608,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
    },{passive:true})
   }
   for(const event of ['pointerdown','keydown','resize','pagehide'])window.addEventListener(event,reset,{passive:true})
+  desktop.addEventListener('change',configure)
   reduced.addEventListener('change',configure)
   configure()
  }

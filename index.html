@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-8JvASp+QbY5cxy+8j2lJZRDd7oIkMTEWs8ZYzHEaTDY=' 'sha256-uieffUwWxCqc2udN2l7rykDPRTiNShcL69Hdhue8U5Y=' 'sha256-k6MDn87Dn9AVGExRNiJ1LA6i2Nj1bp0dUweT8ie5y4s='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src 'self' https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-8JvASp+QbY5cxy+8j2lJZRDd7oIkMTEWs8ZYzHEaTDY=' 'sha256-uieffUwWxCqc2udN2l7rykDPRTiNShcL69Hdhue8U5Y=' 'sha256-UEqBNAAzdq8Ss5zZuF3/lT6/Am/H4G+KVMAD34+jmY0='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src 'self' https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Устойчивость башни и центр масс | Architectural Designer</title>
 <meta name="description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
@@ -236,7 +236,7 @@ body{position:relative;height:var(--app-height,100%)}
 </div>
 
 <script defer src="analytics.js"></script>
-<script src="locale.js?v=54"></script>
+<script src="locale.js?v=55"></script>
 <script>
 function refreshLanguage(){
  result.textContent=tr(result.dataset.message)
@@ -331,13 +331,38 @@ restore.onclick=()=>{
    showAngle(tilt.value)
    pose(angle,Math.PI/2*remaining)
    if(progress<1)return requestAnimationFrame(rise)
+   shownTilt=0
    tilt.disabled=false
    update()
    if(onTheory() && document.activeElement===document.body)tilt.focus({preventScroll:true})
  }
  requestAnimationFrame(rise)
 }
-tilt.oninput=update
+// Interpolate the geometry, not the SVG as a whole. Reversals continue from the last pose.
+let shownTilt=+tilt.value,tiltFrame=0,lastTiltTime=0
+function easeTilt(now){
+ tiltFrame=0
+ const target=+tilt.value
+ const dt=Math.max(1,Math.min(64,now-lastTiltTime))
+ lastTiltTime=now
+ shownTilt+=(target-shownTilt)*(1-Math.exp(-dt/52))
+ if(reducedMotion.matches||Math.abs(target-shownTilt)<.035){
+  shownTilt=target
+  update()
+  return
+ }
+ pose(shownTilt,0)
+ tiltFrame=requestAnimationFrame(easeTilt)
+}
+tilt.oninput=()=>{
+ if(tilt.disabled)return
+ showAngle(tilt.value)
+ if(!tiltFrame){
+  lastTiltTime=performance.now()
+  if(reducedMotion.matches)easeTilt(lastTiltTime)
+  else tiltFrame=requestAnimationFrame(easeTilt)
+ }
+}
 update()
 
 // Keep one live editor so entering it never replaces the landing document.
@@ -376,6 +401,13 @@ function showScreen(id,source){
  // Don't create a browser history entry for every tab (iOS edge gestures).
  if(source!=='url')history.replaceState(history.state,'','#'+id)
  if(source!=='initial'&&!reducedMotion.matches&&to.animate){
+  if(matchMedia('(pointer:fine), (hover:hover)').matches){
+   const fade={duration:260,easing:'ease-out',fill:'backwards'}
+   movement=[
+    from.animate([{visibility:'visible',opacity:1},{visibility:'visible',opacity:0}],fade),
+    to.animate([{opacity:0},{opacity:1}],fade)
+   ]
+  }else{
   const side=forward?100:-100
   const x=n=>'translate3d('+n+'%,0,0)'
   const timing={duration:620,easing:'cubic-bezier(.32,0,.18,1)',fill:'backwards'}
@@ -385,6 +417,7 @@ function showScreen(id,source){
    to.animate([{transform:x(side)},{transform:x(0)}],timing)
   ]
   if(shine)wave(1,850)
+  }
  }
  if(source!=='initial')(editing?workspace:to.firstElementChild).focus({preventScroll:true})
 }
@@ -427,7 +460,7 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=54'
+workspace.src=launch.href+'?v=55'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){

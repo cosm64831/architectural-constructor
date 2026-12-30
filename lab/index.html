@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-GtoU16BQFxTS07BnTyShcROx7mGxA1SQhfRKz9SavYY='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-obYi08mxuk+M+72+a01OaPcFu/AWYXyie1sloeJndhs='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания или макета, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -515,6 +515,32 @@ aside input[type=range]{margin:0;height:44px}
  #fileBar svg{display:none}
  #motion{gap:0}
 }
+/* Equal outer tracks keep the title centered even when translations differ. */
+header{
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;column-gap:8px
+}
+header h1{grid-area:1/2;text-align:center;max-width:none;line-height:1.08}
+header #glassOpen{grid-area:1/1;justify-self:start}
+header #language{grid-area:1/1;justify-self:start;margin-left:58px}
+header #fileBar{grid-area:1/3;justify-self:end;margin:0;min-width:0;max-width:100%}
+header #fileBar button{min-width:0;line-height:1.15}
+#legend i{white-space:nowrap}
+@media(max-width:1090px){
+ header #fileBar{width:100%;max-width:380px}
+ header #fileBar button{padding-inline:4px;font-size:13px;gap:5px}
+}
+@media(max-width:760px){
+ header{padding:10px 3vw;row-gap:8px}
+ header h1{font-size:clamp(16px,4.4vw,22px);max-width:calc(94vw - 214px)}
+ header #language{grid-area:1/3;justify-self:end;margin:0}
+ header #fileBar{grid-area:2/1/3/4;justify-self:center;width:100%;max-width:420px}
+ header #fileBar button{font-size:clamp(12px,3.55vw,15px)}
+}
+@media(max-width:359px){
+ header{column-gap:4px;padding-inline:2vw}
+ header h1{font-size:14px;max-width:calc(96vw - 204px);overflow-wrap:anywhere}
+}
 </style>
 <div id="editorScroll"><header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Сохранить проект</button><button id="openProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
 <main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть фигуру</button></div><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div><span hidden id="hint" role="status">Клик — вращать · Shift — ось Z</span>
@@ -572,8 +598,6 @@ aside input[type=range]{margin:0;height:44px}
 <dt>Cd</dt><dd>Коэффициент сопротивления. Для сравнения всех форм принят равным 1.</dd>
 <dt>A</dt><dd>Площадь силуэта поперёк ветра в м².</dd>
 <dt>v</dt><dd>Скорость ветра в м/с.</dd>
-<dt>β</dt><dd>Направление ветра от линии уклона.</dd>
-<dt>hв</dt><dd>Высота приложения силы ветра над площадкой.</dd>
 </dl><p id="effect"></p></div><div id="calculation"><h3>Предел без ветра</h3>
  <div id="equation" role="math">
   <span><i>α<sub>0</sub></i> = arctg<span class="fraction"><span><i>d</i></span><span><i>h</i><sub>ц</sub></span></span></span>
@@ -581,21 +605,16 @@ aside input[type=range]{margin:0;height:44px}
   <span id="angleResult"></span>
  </div>
 <dl class="keys">
-<dt>α</dt><dd>Текущий наклон площадки к горизонту.</dd>
-<dt>αкр</dt><dd>Критический наклон при заданном ветре.</dd>
 <dt>α₀</dt><dd>Критический наклон без ветра.</dd>
 <dt>d</dt><dd>Расстояние от проекции центра масс до края основания по уклону при α = 0°.</dd>
 <dt>hц</dt><dd>Высота центра масс над основанием. d и hц измеряются в <span id="formulaUnit">см</span>.</dd>
-<dt>O</dt><dd>Центр масс фигуры.</dd>
-<dt>Fтр</dt><dd>Трение покоя уравновешивает действие ветра и тяжести вдоль площадки. Предполагается, что основание не скользит.</dd>
-<dt>K</dt><dd>Точка приложения реакции опоры в равновесии. Длины стрелок условны. ⊙ — к наблюдателю, ⊗ — от него.</dd>
 <dt>arctg</dt><dd>Арктангенс возвращает угол, тангенс которого равен d / hц.</dd>
 </dl>
 </div>
 </details></div>
 </aside></main></div>
 <script defer src="../analytics.js"></script>
-<script src="../locale.js?v=54"></script>
+<script src="../locale.js?v=55"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
 const initialAngles=[20,26,0],rad=PI/180
@@ -1195,6 +1214,7 @@ function makeMesh(spec,A,B,H,wx,wy){
 
 const savedModes=[]
 function selectMode(real,reset=false,importing=false){
+ finishExchange()
  if(!importing){
  if(!reset&&real===building)return
  if(!reset)transitionShape()
@@ -1445,7 +1465,44 @@ c.addEventListener('wheel',e=>{
  if(zoomPercent!==Math.round(next)){setZoom(next);draw()}
 },{passive:false})
 $('#home').onclick=()=>resetCamera(true)
-$('#swap').onclick=()=>{for(let [a,b] of [[inputs[1],inputs[2]],[inputs[3],inputs[4]]]){[a.value,b.value]=[b.value,a.value]}update()}
+// Swap the two bases together. Commit the target before another edit or export.
+let exchange=null
+function finishExchange(){
+ if(!exchange)return
+ const {to,shift,frame}=exchange
+ cancelAnimationFrame(frame)
+ exchange=null
+ draftLayout=null
+ to.forEach((v,i)=>inputs[i+1].value=v)
+ inputs[5].min=-presets[+building].max[5]
+ inputs[5].max=presets[+building].max[5]
+ inputs[5].value=shift
+ update()
+}
+for(const type of ['pointerdown','keydown','change'])window.addEventListener(type,finishExchange,true)
+window.addEventListener('pagehide',finishExchange)
+$('#swap').onclick=()=>{
+ finishExchange()
+ if(phase!=='ready'||round||spec?.kind==='stack')return
+ const from=inputs.slice(1,5).map(i=>+i.value)
+ const [a,b,c,d]=from,to=[b,a,d,c]
+ if(a===b&&c===d)return
+ const start=performance.now()
+ exchange={to,shift:inputs[5].value,frame:0}
+ function tick(now){
+  const t=(now-start)/580
+  if(t>=1||reduced())return finishExchange()
+  from.forEach((v,i)=>{
+   // Shorten first, then expand, with a slight overlap.
+   const p=Math.max(0,Math.min(1,(t-(to[i]>v ? .4 : 0))/.6))
+   inputs[i+1].value=v+(to[i]-v)*p*p*(3-2*p)
+  })
+  draw()
+  exchange.frame=requestAnimationFrame(tick)
+ }
+ if(reduced())finishExchange()
+ else exchange.frame=requestAnimationFrame(tick)
+}
 const fmt=n=>n.toFixed(1).replace('.',english?'.':',')
 const makeNumberFormat=()=>new Intl.NumberFormat(english?'en-US':'ru-RU',{maximumSignificantDigits:5,useGrouping:false})
 let cmNumber=makeNumberFormat()
@@ -1484,6 +1541,7 @@ if(spec){
 }
 if(round){B=A;D=C}
 let f=fraction(A,B,C,D)
+if(exchange)S=+exchange.shift
 let max=shiftLimit(A,B,C,D,building)
 inputs[5].min=-max;inputs[5].max=max
 S=Math.max(-max,Math.min(max,S));inputs[5].value=S
@@ -1586,7 +1644,7 @@ const legendKey=visibleSymbols.join("|")
 if(legendKey!==lastLegend){
  lastLegend=legendKey
  $('#compass').hidden=speed===0
- $('#legend').innerHTML=visibleSymbols.map(([symbol,value])=>'<span><i>'+symbol+'</i><small>'+value.replace('<','&lt;')+'</small></span>').join('')
+ $('#legend').innerHTML=visibleSymbols.map(([symbol,value])=>'<span><i>'+symbol+' =</i><small>'+value.replace('<','&lt;')+'</small></span>').join('')
  $('#effect').textContent=speed?tr('Сила ')+forceText(force)+tr(' действует на высоте ')+lengthText(pressureHeight)+tr('. При этом ветре αкр ≈ ')+fmt(limit)+'°.':tr('При штиле сила ветра равна нулю, поэтому αкр = α₀.')
 }
 showCalculation(arm,z,calm)
@@ -1824,7 +1882,7 @@ if(drafting&&!tipped){
  g.restore()
  tag(ray((startAngle+slope)/2),'α = '+fmt(T)+'°',gold)
  tag(ray(critical,radius2D+6),tr('αкр = ')+fmt(limit)+'°',coral)
- const K=[current.x/cos(u),0,current.y/cos(u)]
+ const reaction=[current.x/cos(u),0,current.y/cos(u)]
  const fx=-weight*sin(u)-force*wx,fy=-force*wy
  const friction=Math.hypot(fx,fy)
  const length=small?45:68
@@ -1850,11 +1908,10 @@ if(drafting&&!tipped){
   g.strokeStyle=teal;g.stroke()
   tag(windPoint(theta/2),'β = '+displayValue($('#direction'))+'°',teal)
  }
- tag(xy(center),'O',gold)
+ tag(xy(center),tr('Центр масс'),gold)
  if(!unstable){
-  if(friction>weight*1e-10)vector(K,[fx/friction,0,fy/friction],tr('Fтр = ')+forceText(friction),pink,length)
-  g.beginPath();g.arc(...xy(K),4,0,2*PI);g.fillStyle=green;g.fill()
-  tag(xy(K),'K',green)
+  if(friction>weight*1e-10)vector(reaction,[fx/friction,0,fy/friction],tr('Fтр = ')+forceText(friction),pink,length)
+  g.beginPath();g.arc(...xy(reaction),4,0,2*PI);g.fillStyle=green;g.fill()
  }
  g.setLineDash([3,4])
  line([center,normalFoot,[gx+arm,0,gb]],gold,null,1.8)
@@ -1864,65 +1921,58 @@ if(drafting&&!tipped){
  }
  function dimension(p,q,name){
   const a=xy(p), b=xy(q), dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)
-  const v=len<.01?[1,0]:[dx/len,dy/len]
-  let n=[-v[1],v[0]]
+  let n=len<.01?[0,1]:[-dy/len,dx/len]
   const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2]
   if(dot(n,[mid[0]-cx,mid[1]-cy])<0)n=n.map(x=>-x)
   const start=add(a,n,gap),end=add(b,n,gap)
-  for(const pt of [a,b])stroke(add(pt,n,3),add(pt,n,gap+5),'#ffffffaa')
-  stroke(add(start,v,-4),add(end,v,4))
-  for(const pt of [start,end])stroke(add(add(pt,n,-4),v,-3),add(add(pt,n,4),v,3))
+  for(const pt of [a,b])stroke(add(pt,n,3),add(pt,n,gap),'#ffffffaa')
+  stroke(start,end)
+  g.fillStyle=ink
+  for(const pt of [start,end]){
+   g.beginPath();g.arc(...pt,small?2.2:2.7,0,2*PI);g.fill()
+  }
   tag(add(mid,n,gap),name)
  }
  const left=project([1,0,0]), depth=project([0,0,1]), up=project([0,1,0])
  const side=dot(left,up)>0?1:-1, front=dot(depth,up)>0?-1:1
  const x=side===1?Math.max(r,S+C/2):Math.min(-r,S-C/2)
- dimension([x,0,0],[x,H,0],'H '+size(H))
+ dimension([x,0,0],[x,H,0],'H = '+size(H))
  function span(a,b,y,s,upper){
   const tag=upper?'₂':(C||D)&&(A!==C||B!==D)?'₁':''
   const k=upper?-1:1
-  if(a)dimension([s-a/2,y,round?0:k*front*b/2],[s+a/2,y,round?0:k*front*b/2],(round?'Ø':'a')+tag+' '+size(a))
-  if(!round&&b)dimension([s-side*a/2,y,-b/2],[s-side*a/2,y,b/2],'b'+tag+' '+size(b))
+  if(a)dimension([s-a/2,y,round?0:k*front*b/2],[s+a/2,y,round?0:k*front*b/2],(round?'Ø':'a')+tag+' = '+size(a))
+  if(!round&&b)dimension([s-side*a/2,y,-b/2],[s-side*a/2,y,b/2],'b'+tag+' = '+size(b))
  }
  span(A,B,0,0,false)
  if(spec?.kind==='inverse')span(A*spec.value/100,B*spec.value/100,H,0,true)
- if(spec?.kind==='tube')dimension([-r*spec.value/100,H,0],[r*spec.value/100,H,0],tr('Øвн ')+size(A*spec.value/100))
+ if(spec?.kind==='tube')dimension([-r*spec.value/100,H,0],[r*spec.value/100,H,0],tr('Øвн')+' = '+size(A*spec.value/100))
  if((C||D)&&(A!==C||B!==D))span(C,D,H,S,true)
- if(S)dimension([0,H,0],[S,H,0],'s '+size(S))
- // Keep text stationary while the projected endpoints move. Index by draw
- // order, since different sections can share the same dimension symbol.
- const key=[w,h,font,building,round,spec?.kind,...labels.map(l=>l.name.split(' ')[0])].join('|')
- if(draftLayout?.key!==key){
-  const slots=[]
-  const sorted=labels.map(({anchor},i)=>({i,x:anchor[0],y:anchor[1]}))
-  sorted.sort((a,b)=>a.x-b.x||a.i-b.i)
-  const split=Math.ceil(sorted.length/2)
-  for(const [side,column] of [sorted.slice(0,split),sorted.slice(split)].entries()){
-   column.sort((a,b)=>a.y-b.y||a.i-b.i)
-   const margin=font+3
-   const step=Math.min(font*1.95,(h-2*margin)/Math.max(1,column.length-1))
-   let last=margin-step
-   for(const [row,item] of column.entries()){
-    const bottom=h-margin-(column.length-1-row)*step
-    const y=Math.min(bottom,Math.max(last+step,item.y))
-    slots[item.i]={side,y:Math.round(y*2)/2}
-    last=y
-   }
-  }
-  draftLayout={key,slots}
- }
+ if(S)dimension([0,H,0],[S,H,0],'s = '+size(S))
+ // Freeze columns across rotations. Remeasure only if text or viewport changes.
  const padX=Math.max(7,Math.min(26,w*.032))
- const maxWidth=Math.max(1,w/2-padX-8)
+ const maxWidth=Math.max(1,Math.min(w*.34,w/2-padX-9))
+ const key=[w,h,font,...labels.map(l=>l.name)].join('|')
+ if(draftLayout?.key!==key){
+  const slots=[],rows=Math.ceil(labels.length/2)
+  const step=Math.min(font*2.05,(h-2*font-6)/Math.max(1,rows-1))
+  const first=(h-step*(rows-1))/2
+  const fixed=exchange && draftLayout?.w===w && draftLayout.h===h && draftLayout.slots.length===labels.length
+  const sorted=labels.map(({anchor,name},i)=>({i,left:anchor[0],width:Math.min(maxWidth,g.measureText(name).width)}))
+  const prior=i=>draftLayout.slots[i]
+  sorted.sort((a,b)=>fixed ? prior(a.i).side-prior(b.i).side : a.left-b.left||a.i-b.i)
+  for(const [side,column] of [sorted.slice(0,rows),sorted.slice(rows)].entries()){
+   column.sort((a,b)=>fixed ? prior(a.i).y-prior(b.i).y : a.width-b.width||a.i-b.i)
+   column.forEach(({i,width},row)=>{
+    const x=side?w-padX-width/2:padX+width/2
+    slots[i]={x,y:first+row*step,width,side}
+   })
+  }
+  draftLayout={key,w,h,slots}
+ }
  g.lineJoin='round'
  g.lineWidth=.85
  for(const [i,label] of labels.entries()){
   const slot=draftLayout.slots[i]
-  if(slot.text!==label.name){
-   slot.text=label.name
-   slot.width=Math.min(maxWidth,g.measureText(label.name).width)
-  }
-  const x=slot.side?w-padX-slot.width/2:padX+slot.width/2
-  slot.x=Math.round(x*2)/2
   const dx=label.anchor[0]-slot.x,dy=label.anchor[1]-slot.y
   const ratio=Math.max(Math.abs(dx)/(slot.width/2+4),Math.abs(dy)/(font*.65+2))
   if(ratio>1)stroke(label.anchor,[slot.x+dx/ratio,slot.y+dy/ratio],label.color+'88')
@@ -2144,6 +2194,7 @@ function validateProject(state){
  return state
 }
 function applyProject(state){
+ finishExchange()
  stopCamera()
  if(building!==state.building)savedModes[+building]={values:inputs.map(i=>i.value),round,spec}
  savedModes[+state.building]=state
@@ -2169,6 +2220,7 @@ upload.onchange=async()=>{
  }catch{projectNote.textContent=tr('Не удалось открыть проект. Проверь формат файла, единицы и диапазоны значений.')}
 }
 $('#saveProject').onclick=()=>{
+ finishExchange()
  try{
   stopCamera();draw()
   const text=JSON.stringify(projectData(),null,2)+'\n'
