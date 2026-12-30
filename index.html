@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9n7MlcBTZm3G9tnEp3xJUAARfGRlDWEF64JlgNTAPMw=' 'sha256-HU8TI1Su0GuaibmPnjAOkdSbqzmdav+TDzhCmH+Wvh0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9n7MlcBTZm3G9tnEp3xJUAARfGRlDWEF64JlgNTAPMw=' 'sha256-XiNw3CGaOlBD4VQbHqNhRagvmOd2+5X7sO15v2CP5ek='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Устойчивость башни и центр масс | Architectural Designer</title>
 <meta name="description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
@@ -31,43 +31,27 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.error)
 </script>
 
-<link rel="stylesheet" href="intro.css?v=36">
+<link rel="stylesheet" href="intro.css?v=50">
 
 <style>
-html{overflow-x:clip;color-scheme:dark;background-color:#090e14}
-html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html{color-scheme:dark;background:#090e14}
+body{position:relative;height:var(--app-height,100%)}
+#pages,#workspace,.screen{position:absolute;inset:0;width:100%;height:100%}
+#pages{overflow:hidden;overflow:clip}
+.screen,#workspace{visibility:hidden;pointer-events:none;background:#090e14}
+.screen.active,#workspace.active{visibility:visible;pointer-events:auto}
+.screen{
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;overflow-anchor:none
+}
+#pages .screen>main{min-height:100%;height:auto}
 @media (pointer:coarse),(max-width:760px){
- /* WKWebView must be able to pan the document directly. */
- html:not(.editing){height:auto;overflow:visible;overflow-x:clip;scroll-snap-type:none}
- body{height:auto;overflow:visible}
- html.editing body{overflow:hidden}
- html.editing{overscroll-behavior:none}
- body #workspace{height:var(--app-height,100%);bottom:auto}
- body #pages{position:static;height:auto;overflow:visible;overscroll-behavior:auto}
- html.editing #pages{overflow:hidden}
- html.editing,html.editing body{background-color:#071510}
- /* Home-screen iOS can exclude the status bar from svh and fixed layers.
-    Keep a full-screen shell even while the editor is still loading. */
- html.standalone,html.standalone body{
-  position:relative;height:var(--app-height,100vh);overflow:hidden;
-  overscroll-behavior:none;background-color:#090e14
- }
- html.standalone body #pages,html.standalone body #workspace{
-  position:absolute;inset:0;width:100%;height:100%
- }
- html.standalone body #pages{
-  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;overflow-anchor:none
- }
- html.standalone.editing body #pages{overflow:hidden}
- html.standalone.editing,html.standalone.editing body{background-color:#071510}
- html.standalone #pages>main{min-height:100%}
  /* Avoid nested backdrop surfaces dropping out during an iOS scroll. */
  html.standalone #pages .cta,html.standalone #tilt::-webkit-slider-thumb{
   -webkit-backdrop-filter:none;backdrop-filter:none
  }
  html.standalone #pages .cta{background-color:#ffffff19}
- html.standalone.editing #theory{filter:none}
 }
 #theory{
  touch-action:pan-y pinch-zoom;
@@ -81,7 +65,6 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 #theory input{touch-action:pan-y pinch-zoom}
 /* Only the outer viewport is height-constrained. Let both screens grow with text. */
 @media (pointer:coarse),(max-width:760px){
- #pages>main{height:auto;min-height:var(--page-height,100vh);min-height:100svh;max-height:none}
  #pages section,#pages figure{min-width:0}
  #pages section>*{flex-shrink:0}
  #pages .cta{overflow-wrap:anywhere;max-width:100%}
@@ -124,28 +107,9 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
  #pages #theory section{padding-top:calc(74px + var(--safe-top))}
  #theory figure svg{height:clamp(176px,58vh,480px)}
 }
-#workspace{
- position:fixed;inset:0;z-index:5;width:100%;height:100%;border:0;
- background:#152322;opacity:0;pointer-events:none
-}
-.editing #workspace{opacity:1;pointer-events:auto}
-.editing #theory,.editing #language,.editing #intro{opacity:0}
+#workspace{border:0;background:#152322;z-index:5}
+.editing #language,.editing #pages:before{visibility:hidden}
 #theory .cta[aria-busy=true]{cursor:progress;opacity:.7}
-@media(prefers-reduced-motion:no-preference){
- #workspace,#theory,#language{
-  transition:transform .92s cubic-bezier(.22,.74,.18,1),filter .82s ease,opacity .75s ease
- }
- #workspace{transform:translateX(15%) scale(1.04);filter:none}
- .editing #workspace{transform:none;filter:none}
- .editing #theory,.editing #language{transform:translateX(-20vw) scale(1.03);filter:none}
-}
-@media (prefers-reduced-motion:no-preference) and (pointer:coarse){
- #workspace,#theory,#language{
-  transition:transform .94s cubic-bezier(.32,0,.16,1),opacity .82s ease-in-out,filter .8s ease-in-out
- }
- #workspace{transform:translate3d(8vw,0,0);filter:none}
- .editing #theory,.editing #language{transform:translate3d(-9vw,0,0);filter:none}
-}
 
 @media(max-width:760px){
  #pages .cta{width:min(100%,328px);min-height:56px;padding:12px 24px}
@@ -162,11 +126,14 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 <div class="browserEdge ground" aria-hidden="true"></div>
 <div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div>
 <div id="pages">
+<div class="screen active">
 <main id="intro" tabindex="-1">
 <img src="facade.jpg" alt="" fetchpriority="high">
 <section><h1 lang="en">Architectural<br>designer</h1>
 <a class="cta" href="#theory">Продолжить</a></section>
 </main>
+</div>
+<div class="screen" inert>
 <main id="theory" tabindex="-1">
 <img id="garden" src="garden-light.jpg" alt="" loading="eager" decoding="async" fetchpriority="high">
 <section><h2>Где предел<br>устойчивости?</h2>
@@ -184,8 +151,9 @@ html.editing{overflow:hidden;overscroll-behavior:none;scroll-snap-type:none}
 <figcaption><span role="status" id="result"></span><button hidden id="restore" type="button">Вернуть башню</button></figcaption></figure>
 </main>
 </div>
+</div>
 
-<script src="locale.js?v=47"></script>
+<script src="locale.js?v=50"></script>
 <script>
 function refreshLanguage(){
  result.textContent=tr(result.dataset.message)
@@ -200,27 +168,8 @@ function revealGarden(){
 garden.addEventListener('load',revealGarden)
 if(garden.complete)revealGarden()
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
-const mobile=matchMedia('(pointer:coarse), (max-width:760px)')
-const pages=$('#pages')
-function pageScroller(){
- return mobile.matches&&document.documentElement.classList.contains('standalone')?pages:window
-}
-function pageY(){return pageScroller()===pages?pages.scrollTop:scrollY}
-// Keep browser tint in sync with manual swipes as well as button navigation.
-const edgeObserver=new IntersectionObserver(([entry])=>{
- document.documentElement.classList.toggle('gardenScene',entry.intersectionRatio<.5)
-},{root:null,threshold:.5})
-edgeObserver.observe(intro)
-let frame
-function onTheory(){
- return theory.getBoundingClientRect().top<innerHeight/2
-}
-function syncScene(){
- if(mobile.matches)return
- const progress=Math.min(1,Math.max(0,scrollY/theory.offsetTop))
- intro.style.setProperty('--fade',reducedMotion.matches?0:Math.min(1,progress*4))
- theory.style.setProperty('--shade',reducedMotion.matches?0:1-progress)
-}
+let current='intro'
+function onTheory(){return current==='theory'}
 // A single translucent crest crosses the viewport without capturing touch.
 const crest=document.createElement('div')
 crest.setAttribute('aria-hidden','true')
@@ -240,61 +189,6 @@ function wave(direction,duration){
   {transform:'translateY('+direction*-94+'%)',opacity:0}
  ],{duration,easing:'cubic-bezier(.33,0,.23,1)'})
 }
-addEventListener('pagehide',clearWave)
-addEventListener('resize',clearWave)
-function stopSlide(){
- clearWave()
- cancelAnimationFrame(frame)
- document.documentElement.classList.remove('sliding')
-}
-function slideTo(target){
- stopSlide()
- const from=pageY(), delta=target.offsetTop-from
- const start=performance.now()
- const duration=(mobile.matches?760:820)*Math.min(1,Math.sqrt(Math.abs(delta)/innerHeight))
- wave(Math.sign(delta),duration)
- document.documentElement.classList.add('sliding')
- function move(now){
-   const t=reducedMotion.matches||!duration?1:Math.min(1,Math.max(0,(now-start)/duration))
-   pageScroller().scrollTo(0,from+delta*t*t*t*(10+t*(6*t-15)))
-   if(t<1)frame=requestAnimationFrame(move)
-   else{
-     stopSlide()
-     target.focus({preventScroll:true})
-   }
- }
- frame=requestAnimationFrame(move)
-}
-for(const link of document.querySelectorAll('a[href^="#"]')){
- link.onclick=event=>{
-   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
-   event.preventDefault()
-   if(location.hash!==link.hash)history.pushState(null,'',link.hash)
-   slideTo($(link.hash))
- }
-}
-// Hand scrolling back to the user immediately on direct interaction.
-for(const event of ['touchstart','wheel','pointerdown','keydown']){
- window.addEventListener(event,()=>{if(mobile.matches)stopSlide()},{passive:true})
-}
-addEventListener('scroll',syncScene,{passive:true})
-mobile.addEventListener('change',()=>{
- stopSlide()
- intro.style.removeProperty('--fade')
- theory.style.removeProperty('--shade')
- if(location.hash==='#theory'||location.hash==='#editor')theory.scrollIntoView()
- syncScene()
-})
-function alignDesktop(){
- if(mobile.matches)return
- stopSlide()
- scrollTo(0,['#theory','#editor'].includes(location.hash)?theory.offsetTop:0)
- syncScene()
-}
-addEventListener('resize',alignDesktop)
-addEventListener('pageshow',syncScene)
-addEventListener('hashchange',stopSlide)
-syncScene()
 const tilt=$('#tilt'),restore=$('#restore'),result=$('#result')
 const radians=Math.PI/180
  tilt.max=Math.ceil(Math.atan(48/132)/radians)
@@ -370,47 +264,70 @@ workspace.id='workspace'
 workspace.title='Architectural designer'
 workspace.loading='eager'
 workspace.inert=true
-let theoryScroll=0
-let ready=false,failed=false,pending=false,timeout
-function enterEditor(){
- if(!pending)return
- if(failed){pending=false;location.assign(launch.href);return}
- if(!ready)return
- clearTimeout(timeout)
- pending=false
- launch.removeAttribute('aria-busy')
- stopSlide()
- theoryScroll=Math.max(0,pageY()-theory.offsetTop)
- if(location.hash!=='#editor')history.pushState(null,'','#editor')
- workspace.contentWindow.changeLanguage(root.lang)
- for(const node of [intro,theory,$('#language')])node.inert=true
- workspace.inert=false
- root.classList.add('editing')
- wave(1,850)
- workspace.focus({preventScroll:true})
+const screens={intro:intro.parentElement,theory:theory.parentElement,editor:workspace}
+let ready=false,failed=false,pending=null,timeout
+let movement=[]
+function stopMovement(){
+ for(const animation of movement)animation.cancel()
+ movement=[]
+ clearWave()
 }
-function requestEditor(){
- if(root.classList.contains('editing'))return
- pending=true
- if(!ready){
+addEventListener('pagehide',stopMovement)
+addEventListener('resize',stopMovement)
+function showScreen(id,source){
+ if(id===current)return
+ stopMovement()
+ const from=screens[current],to=screens[id]
+ const editing=id==='editor'
+ if(current==='editor')changeLanguage(workspace.contentDocument.documentElement.lang)
+ if(editing)workspace.contentWindow.changeLanguage(root.lang)
+ const forward=id==='editor'||current==='intro'
+ const shine=onTheory()&&editing&&source==='launch'
+ current=id
+ from.inert=true
+ from.classList.remove('active')
+ to.inert=false
+ to.classList.add('active')
+ root.classList.toggle('editing',editing)
+ root.classList.toggle('gardenScene',onTheory())
+ // Don't create a browser history entry for every tab (iOS edge gestures).
+ if(source!=='url')history.replaceState(history.state,'','#'+id)
+ if(source!=='initial'&&!reducedMotion.matches&&to.animate){
+  const side=forward?100:-100
+  const x=n=>'translate3d('+n+'%,0,0)'
+  const timing={duration:620,easing:'cubic-bezier(.32,0,.18,1)',fill:'backwards'}
+  // Only these two surfaces participate, even when jumping over the middle tab.
+  movement=[
+   from.animate([{visibility:'visible',transform:x(0)},{visibility:'visible',transform:x(-side)}],timing),
+   to.animate([{transform:x(side)},{transform:x(0)}],timing)
+  ]
+  if(shine)wave(1,850)
+ }
+ if(source!=='initial')(editing?workspace:to.firstElementChild).focus({preventScroll:true})
+}
+function enterEditor(){
+ if(!pending||(!ready&&!failed))return
+ const source=pending
+ pending=null
+ clearTimeout(timeout)
+ launch.removeAttribute('aria-busy')
+ if(!ready){location.assign(launch.href);return}
+ showScreen('editor',source)
+}
+function navigate(id,source){
+ if(!Object.prototype.hasOwnProperty.call(screens,id))return
+ pending=null
+ clearTimeout(timeout)
+ launch.removeAttribute('aria-busy')
+ if(id!=='editor'){showScreen(id,source);return}
+ pending=source
+ if(!ready&&!failed){
   launch.setAttribute('aria-busy','true')
-  clearTimeout(timeout)
-  timeout=setTimeout(()=>{if(pending&&!ready){failed=true;enterEditor()}},9000)
+  timeout=setTimeout(()=>{failed=true;enterEditor()},9000)
  }
  enterEditor()
 }
-function restoreScene(){
- if(location.hash==='#editor'){requestEditor();return}
- pending=false
- launch.removeAttribute('aria-busy')
- if(!root.classList.contains('editing'))return
- changeLanguage(workspace.contentDocument.documentElement.lang)
- workspace.inert=true
- for(const node of [intro,theory,$('#language')])node.inert=false
- root.classList.remove('editing')
- wave(-1,850)
- launch.focus({preventScroll:true})
-}
+window.glassNavigate=id=>navigate(id,'menu')
 function editorReady(){
  if(ready)return
  try{
@@ -427,7 +344,7 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=49'
+workspace.src=launch.href+'?v=50'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){
@@ -459,57 +376,15 @@ addEventListener('pageshow',syncInsets)
 window.visualViewport?.addEventListener('resize',syncInsets)
 addEventListener('orientationchange',()=>requestAnimationFrame(syncInsets))
 document.body.append(workspace)
-launch.onclick=e=>{
- if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
- e.preventDefault()
- requestEditor()
-}
-addEventListener('hashchange',()=>{
- stopSlide()
- const leavingEditor=root.classList.contains('editing')
- restoreScene()
- if(!mobile.matches){alignDesktop();return}
- if(location.hash==='#editor')return
- if(leavingEditor)pageScroller().scrollTo(0,theory.offsetTop+theoryScroll)
- else if(location.hash==='#theory')pageScroller().scrollTo(0,theory.offsetTop)
- else if(!location.hash||location.hash==='#intro')pageScroller().scrollTo(0,0)
-})
-if(location.hash==='#editor'){
- theory.scrollIntoView()
- requestEditor()
-}
-
-// Horizontal swipes must not intercept the tilt slider, zoom, or vertical scrolling.
-let startTouch=null
-theory.addEventListener('touchstart',e=>{
- startTouch=e.touches.length===1&&!e.target.closest('input,label,button')?e.touches[0]:null
-},{passive:true})
-theory.addEventListener('touchcancel',()=>startTouch=null)
-theory.addEventListener('touchend',e=>{
- const start=startTouch
- startTouch=null
- if(!start||e.touches.length)return
- const end=e.changedTouches[0]
- const distance=start.clientX-end.clientX
- if(distance>Math.min(96,innerWidth*.15)&&distance>1.6*Math.abs(end.clientY-start.clientY))requestEditor()
-},{passive:true})
-let swipeDistance=0,lastWheel=0
-theory.addEventListener('wheel',e=>{
- if(e.ctrlKey||e.metaKey||e.target.closest('input')||e.deltaX<=Math.abs(e.deltaY)*1.6){
-  swipeDistance=0
-  return
+for(const [button,id] of [[intro.querySelector('.cta'),'theory'],[launch,'editor']]){
+ button.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  navigate(id,'launch')
  }
- if(e.timeStamp-lastWheel>160)swipeDistance=0
- lastWheel=e.timeStamp
- e.preventDefault()
- swipeDistance+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?innerWidth:1)
- if(swipeDistance>90){swipeDistance=0;requestEditor()}
-},{passive:false})
-function cancelPendingEditor(){
- if(pending&&location.hash!=='#editor'&&!onTheory())restoreScene()
 }
-addEventListener('scroll',cancelPendingEditor,{passive:true})
-pages.addEventListener('scroll',cancelPendingEditor,{passive:true})
+addEventListener('hashchange',()=>navigate(location.hash.slice(1)||'intro','url'))
+navigate(location.hash.slice(1)||'intro','initial')
 
 </script>
 </html>
