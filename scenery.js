@@ -19,7 +19,7 @@
       background:radial-gradient(circle at 26px 50%,white 8px,transparent 9px),#36865f}
     #theory{overflow:clip}
     html.wallpaper #pages #intro img{transform-origin:center;animation:facadePan 32s linear infinite}
-    html.wallpaper #pages #garden,html.wallpaper #pages .foliage{animation:gardenPan 24s linear infinite;scale:1.05;transform-origin:center}
+    html.wallpaper #pages #garden.loaded,html.wallpaper #pages .foliage{animation:gardenPan 24s linear infinite;scale:1.05;transform-origin:center}
     html.wallpaper #pages .canopy{animation:gardenPan 24s linear infinite,canopy 7s linear infinite}
     html.wallpaper #pages .shrubs{animation:gardenPan 24s linear infinite,shrubs 5.8s linear infinite}
     html.wallpaper body.landscape::before{animation:ridgePan 38s linear infinite}
@@ -28,7 +28,7 @@
     html.wallpaper .far-mist{animation:farMist 34s linear infinite}
     html.wallpaper #pages .screen:not(.active) :is(img,.foliage),
     html.wallpaper.sleeping body::before,html.wallpaper.sleeping .valley-mist,
-    html.wallpaper.sleeping #pages :is(img,.foliage){animation-play-state:paused}
+    html.wallpaper.sleeping #pages :is(img,.foliage){animation-play-state:paused!important}
   `
   // Sample periodic curves once. Copy the first pose exactly at the seam.
   const {sin,cos,PI} = Math
