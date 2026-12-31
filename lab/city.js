@@ -668,10 +668,11 @@ function finishBuilding(model,hull,H,tube){
  model.faces=keep.map(i=>model.faces[i])
  model.world=keep.map(i=>model.world[i])
  const push=(f,w,kind)=>{f.finish=kind;w.finish=kind;model.faces.push(f);model.world.push(w)}
- // The cap rotates with the tower, the skirt terminates at a fixed buried ring.
- const rim=hull.map(([x,z])=>[x,z].map(v=>Math.max(-36,Math.min(36,v*(1+.52/Math.hypot(x,z))))))
+ // One rigid square footing, 2 m above grade and 15 m below it.
+ const half=Math.min(36,Math.max(...hull.map(([x,z])=>Math.max(Math.abs(x),Math.abs(z))))+.52)
+ const rim=[[-half,-half],[half,-half],[half,half],[-half,half]]
  const ring=y=>rim.map(([x,z])=>[x,y,z])
- const top=ring(0),heel=ring(-2),anchor=ring(-12)
+ const top=ring(0),heel=ring(-17)
  const up=top.map(transform),down=heel.map(transform)
  function clip(face,world,kind){
   const f=[],w=[]
@@ -688,10 +689,10 @@ function finishBuilding(model,hull,H,tube){
   if(w.length>2)push(f,w,kind)
  }
  clip(top,up,13)
+ clip(heel,down,12)
  for(let i=0;i<rim.length;i++){
   const j=(i+1)%rim.length
   clip([top[i],top[j],heel[j],heel[i]],[up[i],up[j],down[j],down[i]],12)
-  clip([heel[i],heel[j],anchor[j],anchor[i]],[down[i],down[j],anchor[j],anchor[i]],12)
  }
  const lift=Math.min(2,Math.max(0,transform([0,0,0])[1]-.04))
  model.target[1]-=lift/2;model.radius+=lift/2
