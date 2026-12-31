@@ -25,7 +25,6 @@ const translations = {
   "От 0 до 360": "From 0 to 360",
   "● Центр масс": "● Center of mass",
   "Клик — вращать · Shift — ось Z": "Click to rotate · Shift for Z axis",
-  "Вернуть фигуру": "Restore model",
   "Угол Y в градусах": "Y angle in degrees",
   "От −180° до 180°": "From −180° to 180°",
   "Поворот вокруг оси Y": "Rotate around Y",
@@ -52,9 +51,6 @@ const translations = {
   "Конус": "Cone",
   "Дополнительные фигуры": "More shapes",
   "Другие фигуры и составная модель": "More shapes and composite models",
-  "Масштаб объекта": "Model scale",
-  "Здание · м, т": "Building · m, t",
-  "Макет · см, г": "Model · cm, g",
   "Управление наклоном": "Tilt controls",
   "Найти предел": "Find limit",
   "Сбросить": "Reset",
@@ -76,7 +72,6 @@ const translations = {
   "Скорость ветра": "Wind speed",
   "м/с": "m/s",
   "Направление ветра": "Wind direction",
-  "Масса макета": "Model mass",
   "г": "g",
   "Сила ветра": "Wind force",
   "Порог скорости": "Critical speed",
@@ -203,7 +198,6 @@ const translations = {
   "Фигура упала": "Model has fallen",
   "Потеря устойчивости": "Losing stability",
   "На границе устойчивости": "At the tipping point",
-  "Модель устойчива": "Model is stable",
   "Здание устойчиво": "Building is stable",
   "Площадка плавно выравнивается.": "The platform is returning to level.",
   "Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.": "Restore the model to a level platform. Dimensions and mass will stay the same. Wind will stop.",
@@ -377,11 +371,11 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  #motion button[aria-pressed=true]{background:#ffffff38}
  @media(prefers-reduced-motion:no-preference){
   /* Keep the hit layout fixed. Mode labels are positioned relative to the track. */
-  button:not(#modes button),summary,#pages .cta,#language button,#settingsPanel summary,#formulaPanel summary{
+  button,summary,#pages .cta,#language button,#settingsPanel summary,#formulaPanel summary{
    transform-origin:center;
    transition:transform .26s ease-out,background-color .24s,opacity .22s,box-shadow .26s
   }
-  button:not(#modes button)[data-lit],summary[data-lit],#pages .cta[data-lit]{
+  button[data-lit],summary[data-lit],#pages .cta[data-lit]{
    transform:scale(1.035);transition-duration:.14s
   }
   body button#back[data-lit]{transform:translateX(-50%) scale(1.035)}
@@ -389,13 +383,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
    box-shadow:inset 0 2px 3px #ffffff91,inset 0 -2px 4px #ffffff38,0 4px 14px #00101b35
   }
   #language:before{transition:transform .42s cubic-bezier(.22,.8,.22,1)}
-  #modes:after{
-   background:linear-gradient(155deg,#ffffff43,transparent 44%,#ffffff12 85%,#ffffff36),#ffffff21;
-   box-shadow:inset 0 0 0 1px #ffffff42,inset 0 1px 2px #ffffff7a,inset 0 -2px 3px #ffffff18,0 3px 9px #00111a33;
-   /* The page styles already position both indicators with translateX.
-      Keep one axis of motion even when the selection changes mid-transition. */
-   transition:transform .42s cubic-bezier(.22,.8,.22,1)
-  }
+
  }
  `
  document.head.append(style)

@@ -12,7 +12,7 @@ function createDistrict(surface){
  const flat=(x,z,w,d,y,kind,k,l)=>quad([x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],w,d,kind,k,l)
  function box(x,z,w,d,y,h,k,kind=1){
   if(w>1&&d>1&&kind!==6){
-   const x0=x+33,x1=x0+w,z0=-z-d,z1=-z,y1=y+h
+   const x0=x+54,x1=x0+w,z0=-z-d,z1=-z,y1=y+h
    obstacles.push({x0,x1,z0,z1,y1,range:Math.hypot(Math.max(0,x0,-x1),Math.max(0,z0,-z1)),
     planes:[[0,x0,1],[0,x1,-1],[2,z0,1],[2,z1,-1],[1,y1,-1],[1,y,1]]})
   }
@@ -30,7 +30,7 @@ function createDistrict(surface){
    const x=108*i+15,z=92*j-39
    flat(x,z,78,78,0,3,0,.8)
    for(let a=0;a<2;a++)for(let b=0;b<2;b++){
-    if(j<1&&Math.abs(x+18+39*a+33)<45)continue
+    if(i===-1&&j===0)continue
     if(j===1&&i===-1&&a===1&&b===0)continue
     const X=x+2+39*a,Z=z+2+39*b
     const w=24+rand()*10,d=26+rand()*8
@@ -52,7 +52,7 @@ function createDistrict(surface){
    }
   }
  }
- flat(-54,-20,39,40,.02,4)
+ flat(-91,-37,74,74,.04,4)
  for(let side of [-1,1]){
   for(let j=-3;j<43;j++){
    const z=j*13
@@ -93,7 +93,7 @@ function createDistrict(surface){
  varying float dist;
  void main(){
   float s=sin(camera.x),c=cos(camera.x),a=cos(camera.y),b=sin(camera.y);
-  vec2 xz=mat2(a,b,-b,a)*(point.xz+vec2(33.,0.)-focus.xz);
+  vec2 xz=mat2(a,b,-b,a)*(point.xz+vec2(54.,0.)-focus.xz);
   float height=point.y-focus.y;
   dist=camera.z+c*xz.y-s*height;
   vec2 plane=vec2(xz.x,c*height+s*xz.y);
@@ -115,6 +115,10 @@ function createDistrict(surface){
  float stripe(float x,float w){return step(fract(x),w);}
  void main(){
   float k=m.y;
+  if(m.x>10.5){
+   gl_FragColor=vec4(vec3(.66,.84,.93)*m.y,1.);
+   return;
+  }
   float grain=hash(gl_FragCoord.xy);
   vec3 color;
   vec3 amber=vec3(1.,.58,.24);
@@ -179,8 +183,8 @@ function createDistrict(surface){
    color-=.035*max(stripe(v.x/2.5,.047),stripe(v.y/2.5,.047));
    if(m.x>3.5){
     color+=.06+vec3(.075,.038,.01)*smoothstep(-30.,27.,p.x);
-    if(abs(abs(p.x+34.5)-18.)<.12||abs(abs(p.z)-18.)<.12)color+=amber*.67;
-    vec2 local=p.xz+vec2(33.,0.);
+    if(abs(abs(p.x+54.)-36.)<.12||abs(abs(p.z)-36.)<.12)color+=amber*.67;
+    vec2 local=p.xz+vec2(54.,0.);
     color*=.41+.59*smoothstep(6.,21.,length(local));
     color*=1.-.5*(1.-smoothstep(5.,14.,abs(local.x-.35*local.y)))*smoothstep(0.,6.,local.y);
    }
@@ -205,7 +209,7 @@ function createDistrict(surface){
 
  // Sweep the camera with a small clearance. Consume the normal component
  // of each collision but keep the motion parallel to the facade or roof.
- let previousEye
+ let previousEye,framing,framingTime=0
  const walls=obstacles.map(b=>[[b.x0-1.4,-2,b.z0-1.4],[b.x1+1.4,b.y1+1.4,b.z1+1.4]])
  function slide(start,goal){
   let p=start.slice()
@@ -234,7 +238,21 @@ function createDistrict(surface){
   return p
  }
  function camera(t,W,H,x,y,size,model){
-  const {target,radius,view}=model
+  const {view}=model
+  const now=performance.now()
+  const desired=[...model.target,model.radius]
+  if(!framing||view.instant||t!==1||model.moving)framing=desired
+  else{
+   const blend=1-Math.exp(-Math.min(32,now-framingTime)/115)
+   framing=framing.map((v,i)=>{
+    const d=desired[i]-v
+    if(Math.abs(d)<.015)return desired[i]
+    view.again=true
+    return v+d*blend
+   })
+  }
+  framingTime=now
+  const target=framing.slice(0,3),radius=framing[3]
   const pitch=Math.max(0,view.pitch)*t+1.4*(1-t),yaw=view.turn-.42*(1-t)
   const orbit=Math.max(radius+1.6,radius*2.7/view.zoom)+390*(1-t)**1.55
   const height=target[1]+orbit*Math.sin(pitch)
@@ -277,7 +295,7 @@ function createDistrict(surface){
   const ctx=surface.getContext('2d')
   return renderer((t,W,H,x,y,size,model)=>{
    const cam=camera(t,W,H,x,y,size,model),a=cam.angle
-   const project=([X,Y,Z])=>projection(cam,[X+33,Y,-Z])
+   const project=([X,Y,Z])=>projection(cam,[X+54,Y,-Z])
    const bg=ctx.createLinearGradient(0,0,0,H)
    bg.addColorStop(0,'#f6b077');bg.addColorStop(.37,'#43545d');bg.addColorStop(1,'#111f26')
    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H)
@@ -352,7 +370,7 @@ function createDistrict(surface){
   const cam=camera(t,W,H,x,y,size,model)
   gl.uniform3fv(gl.getUniformLocation(program,'focus'),cam.focus)
   const [ix,iy,iz]=model.impact
-  gl.uniform4f(gl.getUniformLocation(program,'damage'),ix-33,iy,-iz,model.hit?1:0)
+  gl.uniform4f(gl.getUniformLocation(program,'damage'),ix-54,iy,-iz,model.hit?1:0)
   bind(buffer)
   gl.viewport(0,0,W,H)
   gl.uniform4f(cameraLoc,cam.angle,cam.turn,cam.distance,0)
@@ -368,15 +386,20 @@ function createDistrict(surface){
    function add(i){
     const [X,Y,Z]=world[i],p=pts[i]
     const u=pts.arch?p[0]+40:cap?p[0]:((p[0]-a[0])*(b[0]-a[0])+(p[2]-a[2])*(b[2]-a[2]))/len
-    vertices.push(X-33,Y,-Z,u*model.unit,(cap?p[2]:p[1])*model.unit,pts.vault?10:cap?9:8,pts.arch?1:k+1,sun)
+    vertices.push(X-54,Y,-Z,u*model.unit,(cap?p[2]:p[1])*model.unit,pts.vault?10:cap?9:8,pts.arch?1:k+1,sun)
    }
    for(let i=2;i<pts.length;i++){add(0);add(i-1);add(i)}
   }
   bind(dynamic)
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW)
   gl.drawArrays(gl.TRIANGLES,0,vertices.length/8)
-  bind(buffer)
   gl.enable(gl.BLEND);gl.depthMask(false)
+  if(model.wind){
+   const streams=windStreams(model.wind)
+   gl.bufferData(gl.ARRAY_BUFFER,streams,gl.DYNAMIC_DRAW)
+   gl.drawArrays(gl.LINES,0,streams.length/8)
+  }
+  bind(buffer)
   gl.drawArrays(gl.TRIANGLES,solid,count-solid)
   gl.depthMask(true);gl.disable(gl.BLEND)
   return point=>projection(cam,point)
@@ -422,7 +445,11 @@ function towerPose(faces,unit,u,edge,fall,obstacles){
    const v=raw(p)
    if(v[1]<bottom){bottom=v[1];low=v}
   }
-  const transform=p=>{const v=raw(p);v[1]+=.06-bottom;return v}
+  // Soil compression grows with lean, then settles as the wall lands.
+  const lean=Math.abs(Math.sin(tilt))+s
+  const depth=Math.min(1.2,Math.max(.12,foot*unit*.12))
+  const sink=depth*(1-Math.exp(-lean*5))*(1-.72*t*t)
+  const transform=p=>{const v=raw(p);v[1]+=.05-bottom-sink;return v}
   return transform
  }
  function hit(t){
@@ -522,4 +549,33 @@ function openArch(faces){
   strip(face.at(-4),face.at(-3))
  }
  return out
+}
+
+// Streamlines stay in horizontal planes and pass the depth test of the city.
+function windStreams({wx,wy,speed,time,H,span,center}){
+ const out=[]
+ const r=span*.65+1
+ const intensity=.19+.42*Math.min(1,speed/42)
+ for(let i=0;i<32;i++){
+  const h=.09+.78*((i*.61803)%1)
+  const y=Math.max(.35,h*H)
+  const phase=(i*.38197+time*(5+Math.min(80,speed)*.37)/(6*r))%1
+  const side=i%2?1:-1
+  const drift=(i*.223)%1
+  let prev
+  for(let j=0;j<=16;j++){
+   const f=j/16
+   const u=(phase*6-3+(f-.5)*1.25)
+   const curl=Math.max(0,1-Math.abs(u-1.45)*1.32)
+   const bend=Math.exp(-u*u*.88)
+   const a=u*8-time*1.7+i
+   const along=r*(u+.23*curl*Math.sin(a))
+   const across=side*r*(.13+drift*.77+bend*(1-drift*.55)+curl*.31*Math.cos(a))
+   const p=[center[0]*h*2+wx*along-wy*across-54,y,-(center[2]*h*2+wy*along+wx*across),0,0,11,
+    intensity*Math.sin(Math.PI*f)*Math.sin(Math.PI*phase),0]
+   if(prev)out.push(...prev,...p)
+   prev=p
+  }
+ }
+ return new Float32Array(out)
 }
