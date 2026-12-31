@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-Mk+X1F0fDeJf6/rDdK4PeX4brqo+PMBCe+B/ZKWA6B4='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-wl3tH2DPDW1w1NOVJCqSl11DRaT25uUGbAdgNKL4D8s='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -2477,6 +2477,33 @@ function cityFailure(err){
  cityText();draw()
  projectNote.textContent=english?'City unavailable. Try again.':'Город не загрузился. Попробуй ещё раз.'
 }
+// A moving, fragmented edge reveals the already rendered aerial view.
+let revealTexture
+function revealCity(p){
+ const style=district.style
+ if(p>=1){
+  style.removeProperty('-webkit-mask')
+  style.removeProperty('mask')
+  return
+ }
+ if(!revealTexture){
+  const strip=document.createElement('canvas')
+  strip.width=768;strip.height=320
+  const ctx=strip.getContext('2d')
+  ctx.fillRect(0,0,330,320)
+  for(let y=0;y<320;y++){
+   const edge=384+8*Math.sin(y*.06)+4*Math.sin(y*.23)+(y-160)*.08
+   for(let x=330;x<440;x++){
+    const d=(edge-x)/32
+    ctx.globalAlpha=Math.max(0,Math.min(1,.5+d+(Math.random()-.5)*1.25))
+    ctx.fillRect(x,y,1,1)
+   }
+  }
+  revealTexture='url('+strip.toDataURL()+')'
+ }
+ if(!style.maskImage&&!style.webkitMaskImage)style.webkitMask=style.mask=revealTexture+' center / 250% 100% no-repeat'
+ style.webkitMaskPosition=style.maskPosition=(100*(1-p))+'% center'
+}
 let dustLayer,wasDraft=false
 function scatterControls(){
  const layer=document.createElement('canvas')
@@ -2485,6 +2512,11 @@ function scatterControls(){
  document.body.append(layer)
  const pen=layer.getContext('2d'),particles=[]
  const controls=[...document.querySelectorAll('header,#motion,#sceneDock,aside,#back,.stage canvas')]
+ // Fragments span the sky and terrain, including spaces between panels.
+ const stride=Math.max(5,Math.sqrt(innerWidth*innerHeight/10500))
+ for(let y=0;y<innerHeight;y+=stride)for(let x=0;x<innerWidth;x+=stride){
+  particles.push([x+stride*Math.random(),y+stride*Math.random(),Math.random(),Math.random(),-1])
+ }
  for(const el of controls){
   const r=el.getBoundingClientRect()
   if(!r.width||!r.height)continue
@@ -2506,23 +2538,24 @@ function scatterControls(){
   if(el.closest('aside')&&r.top<sidebar.getBoundingClientRect().top)continue
   for(let i=0;i<r.width*2;i+=3)particles.push([r.left+i%r.width,i<r.width?r.top:r.bottom,Math.random(),Math.random(),.6])
  }
- const clean=()=>{layer.remove();for(const el of controls){el.style.removeProperty('opacity');el.style.removeProperty('mask-image');el.style.removeProperty('-webkit-mask-image')}}
- return {clean,paint(p){
+ const clean=()=>{layer.remove();revealCity(1);for(const el of controls){el.style.removeProperty('opacity');el.style.removeProperty('mask-image');el.style.removeProperty('-webkit-mask-image')}}
+ return {clean,paint(p,studio){
   pen.clearRect(0,0,layer.width,layer.height)
   for(const el of controls){
    const r=el.getBoundingClientRect()
-   const x=(p*1.8-.25)*innerWidth-r.left
+   const x=(p*1.5-.25)*innerWidth-r.left
    const mask='linear-gradient(100deg, transparent '+(x-innerWidth*.15)+'px, black '+(x+innerWidth*.12)+'px)'
    el.style.maskImage=el.style.webkitMaskImage=mask
-   el.style.opacity=1-p*p
+   el.style.opacity=p===1?0:1
   }
   if(p<=0||p>=1)return
   for(const [x,y,a,b,bright] of particles){
-   const k=(p-.05-.5*x/innerWidth-.09*a)/.36
+   if(bright<0&&!studio)continue
+   const k=(p*1.5-.25-x/innerWidth+.14-.15*a)/(.26+.11*b)
    if(k<=0||k>=1)continue
    const s=(.7+2*b)*(1-k*.65)
-   pen.fillStyle=bright>.1?'#fff5dc':b>.35?'#c8e9f3':'#648e9b'
-   pen.globalAlpha=Math.sin(Math.PI*k)*(bright>.1?.8:.34)
+   pen.fillStyle=bright<0?(y/innerHeight<.38?'#adccda':b>.4?'#558681':'#244444'):bright>.1?'#fff5dc':b>.35?'#c8e9f3':'#648e9b'
+   pen.globalAlpha=Math.sin(Math.PI*k)*(bright>.1?.8:bright<0?.64:.34)
    pen.fillRect(x+innerWidth*(.13+.55*a)*k*k,y-(15+115*b)*k+Math.sin(9*k+a*13)*k*37,s*(1+k),s)
   }
  }}
@@ -2532,31 +2565,49 @@ function travel(enter){
  stopCamera()
  const instant=reduced()
  if(enter)wasDraft=drafting
- const start=performance.now(),duration=enter?3800:3350
+ let start
+ const duration=enter?3400:3150
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
  let switched=false
  document.body.classList.add('flight')
  cityBusy=true
  district.hidden=false
- veil.hidden=instant
- if(!instant)dustLayer=scatterControls()
+ veil.hidden=true
+ district.style.opacity=1
+ if(!instant){
+  if(enter){
+   revealCity(0)
+   // Paint the city behind the studio before starting the animation clock.
+   cityMix=.18;draw()
+   cityMix=0;draw()
+  }
+  dustLayer=scatterControls()
+ }
  function advance(now){
+  start??=now
   const p=instant?1:Math.min(1,(now-start)/duration),a=enter?p:1-p
-  const change=enter?a>=.305:a<=.305
-  if(change&&!switched){
+  const studio=a<.33
+  const reveal=smooth(a/.33)
+  if(!switched&&studio!==enter){
+   if(!enter&&!instant){cityMix=.18;draw()}
    cityOn=enter;switched=true
    drafting=enter?false:wasDraft
    $('#draft').setAttribute('aria-pressed',drafting)
    if(enter)angles[0]=target[0]=Math.min(90,Math.max(-30,angles[0]))
    document.body.classList.toggle('inCity',enter)
    cityText()
+   if(!enter){
+    cityMix=0;draw()
+    // Trace the restored drawing at its studio size for the reverse wave.
+    if(!instant){dustLayer.clean();dustLayer=scatterControls()}
+   }
   }
-  cityMix=Math.min(1,Math.max(0,(a-.284)/.60))
-  district.style.opacity=smooth((a-.29)/.17)
-  veil.style.opacity=smooth((a-.19)/.12)*(1-smooth((a-.34)/.19))
-  const dissolve=a<.5?smooth(a/.255):1-smooth((a-.78)/.22)
-  draw()
-  dustLayer?.paint(dissolve)
+  if(!instant)revealCity(reveal)
+  if(!studio){
+   cityMix=.18+.82*Math.min(1,(a-.33)/.57)
+   draw()
+  }
+  dustLayer?.paint(studio?reveal:1-smooth((a-.77)/.23),studio)
   // The city is on its own layer. Keep the controls hidden during the descent.
   if(p<1){cityFlight=requestAnimationFrame(step);return}
   dustLayer?.clean();dustLayer=null
@@ -2566,7 +2617,7 @@ function travel(enter){
   draw()
  }
  function step(now){try{advance(now)}catch(err){cityFailure(err)}}
- if(instant)step(start)
+ if(instant)step(performance.now())
  else cityFlight=requestAnimationFrame(step)
 }
 cityButton.onclick=async()=>{
