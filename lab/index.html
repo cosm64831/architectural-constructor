@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-wgO2x4g5mUd6tffr2/I0utsauPNjy9bKw9KtVMYJZ6Q='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-/toVYL1EaIff6NPCfMp2UUVi8Wzp8zZZSGtRVDt41WA='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -574,6 +574,45 @@ article:has(#draft[aria-pressed=true]) #sceneDock{
 
 .inCity article:has(#draft[aria-pressed=true]) .stage{border-radius:22px;background:#05162236}
 .inCity .stage canvas{filter:drop-shadow(0 8px 11px #000b)}
+.inCity #motion{width:min(100%,330px);grid-template-columns:1fr 0fr 1fr;align-self:center}
+.inCity #motion.has-center{width:min(100%,460px);grid-template-columns:repeat(3,1fr)}
+.inCity #motion #draft{display:none}
+.inCity #motion button{min-height:44px;flex-direction:row;gap:6px}
+.inCity #motion button span span{display:inline}
+.flight #editorScroll{pointer-events:none}
+#scatterUI{position:fixed;inset:0;z-index:24;width:100%;height:100%;pointer-events:none}
+@media(max-width:800px),(max-height:619px){
+ #editorScroll{display:flex;flex-direction:column;overflow:hidden}
+ #editorScroll header{flex:none}
+ #editorScroll main{flex:1;display:grid;min-height:0;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(290px,40%)}
+ #editorScroll main article{height:auto;min-height:0;position:relative;top:auto;gap:6px;padding:3px 3vw 6px;grid-template-areas:"stage" "data" "tools";grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto auto}
+ #editorScroll main article:has(#draft[aria-pressed=true]){grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "tools"}
+ #editorScroll aside{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;padding-bottom:max(32px,var(--bottom));-webkit-overflow-scrolling:touch}
+ #editorScroll #district{position:fixed;inset:0;mask-image:none;height:100%}
+ #motion button{min-height:44px;gap:4px}
+ #motion svg{width:16px;height:16px}
+ #motion button>span>span{display:inline}
+ .inCity #motion{width:min(100%,254px)}
+ .inCity #motion.has-center{width:min(100%,354px)}
+ #editorScroll aside::-webkit-scrollbar{width:0}
+}
+@media(max-width:800px) and (orientation:portrait), (max-width:579px){
+ #editorScroll main{grid-template-columns:100%;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
+ #editorScroll main article{padding-inline:3.5vw}
+ #editorScroll header{padding-block:6px;row-gap:5px}
+ #fileBar button{min-height:36px}
+ #sceneDock{max-width:100%}
+}
+@media(max-height:520px) and (min-width:580px){
+ #editorScroll header{padding-block:3px;grid-template-columns:1fr auto 1fr}
+ #editorScroll header #fileBar{grid-area:1/3;width:auto}
+ #editorScroll header #language{grid-area:1/1;margin-left:48px}
+ #editorScroll header #fileBar button{font-size:0;min-width:40px;gap:0}
+ #editorScroll header h1{font-size:16px;max-width:180px}
+ #editorScroll main article{padding-inline:8px}
+ #motion svg{display:none}
+ #editorScroll #legend{font-size:11px;grid-template-columns:repeat(3,auto)}
+}
 </style>
 <div id="editorScroll"><header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Сохранить проект</button><button id="openProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
 <main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть</button></div><div id="sceneDock"><button id="cityButton" type="button" aria-pressed="false" aria-label="Город"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="city" d="M2 21h20M4 21V9l5-2v14m0-17 7-2v19m0-11 5 2v9M12 7v1m0 3v1m0 3v1M6.5 12v1m0 3v1M18.5 15v2"/><path class="studio" d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg><span>Город</span></button><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div></div><span hidden id="hint" role="status">Клик — вращать · Shift — ось Z</span>
@@ -770,7 +809,7 @@ if(typeof shapeMenu.showPopover==='function'){
  })
  // The fixed popover has no native scroll parent in the top layer.
  function forwardScroll(delta){
-  const page=editorScroll.clientHeight?editorScroll:sidebar
+  const page=sidebar
   page.scrollTop+=delta
  }
  shapeMenu.addEventListener('wheel',e=>{
@@ -1243,7 +1282,7 @@ function makeMesh(spec,A,B,H,wx,wy){
   windPoint=[wx?-Math.sign(wx)*r:half?(half+r)/2:0,pressure,-Math.sign(wy)*q]
  }
  if(!windPoint)windPoint=[0,pressure,0]
- return {faces,planes,points,radius,windPoint,x:mx/volume,y:k==='dome'?3*H/8:my/volume,b:mz/volume,area,pressure}
+ return {faces,hull,planes,points,radius,windPoint,x:mx/volume,y:k==='dome'?3*H/8:my/volume,b:mz/volume,area,pressure}
 }
 
 function loadBuilding(state=preset){
@@ -1802,7 +1841,8 @@ if(inTown){
   return [p,base[j],top[j],top[i]]
  })]
  // Only split the concave front and back in the solid view.
- const faces=spec?.kind==='arch'?openArch(original):original
+ const tube=spec?.kind==='tube'?r*(1-spec.value/100):0
+ const faces=tube?courtyard(r,r-tube,H):spec?.kind==='arch'?openArch(original):original
 
  const unitScale=1
  const key=[mesh?meshKey:'basic',round,H,A,B,C,D,S,unitScale,u,nx,ny,progress>0].join('|')
@@ -1810,16 +1850,23 @@ if(inTown){
  model.view={instant:reduced(),pitch,turn:-yaw,zoom:zoomFactor*(drafting ? .78:1)}
  model.moving=tipped
  model.hit=down
+ finishBuilding(model,mesh?mesh.hull:base.map(([x,y,z])=>[x,z]),H,tube)
  if(speed&&!tipped){
   const still=reduced()
-  model.wind={wx,wy,speed,time:still?0:performance.now()*.001,H,span:Math.max(A,B,C,D),center:model.transform([S*.5,H*.5,0])}
+  model.wind={wx,wy,speed,time:still?0:performance.now()*.001,baseY:model.transform([0,0,0])[1],H,span:Math.max(A,B,C,D),center:model.transform([S*.5,H*.5,0])}
   if(!still&&!windTimer&&!cityFlight&&!document.hidden)windTimer=setTimeout(()=>{
    windTimer=0
-   if(cityOn&&!cityFlight&&!document.hidden&&+$('#speed').value&&phase==='ready')draw()
+   if(cityOn&&!cityFlight&&!document.hidden&&phase==='ready')draw()
   },33)
  }
  const view=cityPaint(approach,W,V,(rect.left+screen[0])*ratio,(rect.top+editorScroll.scrollTop+screen[1])*ratio,size,model)
  if(model.view.again&&!cityFlight)fitDistrict()
+ if(!trafficTimer&&!document.hidden&&!cityFlight&&!model.view.instant&&cityPaint.traffic){
+  trafficTimer=setTimeout(()=>{
+   trafficTimer=0
+   if(cityOn&&!cityFlight&&!document.hidden&&!cameraFrame&&!windTimer)draw()
+  },innerWidth<700?55:42)
+ }
  const local=p=>{
   const pt=view(p)
   return pt?[pt[0]/ratio-rect.left,pt[1]/ratio-rect.top-editorScroll.scrollTop]:[-1000,-1000]
@@ -2130,7 +2177,7 @@ function rotate(i,delta){
  target[i]=angles[i]=cityOn&&i===0?Math.min(90,Math.max(-30,value)):value
 }
 c.onkeydown=e=>{
-let action={ArrowLeft:[1,-5],ArrowRight:[1,5],ArrowUp:[0,-5],ArrowDown:[0,5],KeyQ:[2,-5],KeyE:[2,5]}[e.code]
+let action={ArrowLeft:[1,-5],ArrowRight:[1,5],ArrowUp:[0,5],ArrowDown:[0,-5],KeyQ:[2,-5],KeyE:[2,5]}[e.code]
 if(action){e.preventDefault();rotate(...action);draw()}}
 // Keep fractional angles unwrapped during a gesture so crossing ±180° stays continuous.
 function animateCamera(now){
@@ -2207,7 +2254,7 @@ document.addEventListener('pointermove',e=>{
  const dt=Math.max(1,e.timeStamp-drag.time),mix=1-Math.exp(-dt/45)
  const delta=cityOn?[dy,dx,0]:e.shiftKey?[0,0,-dx]:[dy,dx,0]
  for(let i=0;i<3;i++){
-  const step=-delta[i]*gain
+  const step=(i===0?1:-1)*delta[i]*gain
   target[i]+=step
   if(cityOn&&i===0)target[i]=Math.min(90,Math.max(-30,target[i]))
   velocity[i]+=mix*(Math.max(-.55,Math.min(.55,step/dt))-velocity[i])
@@ -2324,7 +2371,7 @@ function applyProject(state){
  stopCamera()
 
 
- drafting=state.drafting
+ wasDraft=state.drafting;drafting=cityOn?false:state.drafting
  $('#draft').setAttribute('aria-pressed',drafting)
  loadBuilding(state)
  state.angles.forEach((v,i)=>angles[i]=target[i]=v)
@@ -2389,7 +2436,7 @@ function refreshLanguage(){
 // The scene is loaded on demand. The original canvas remains the only input surface.
 const cityButton=$('#cityButton'), district=$('#district'), skyline=$('#skyline'), veil=$('#veil')
 const townCache={}
-let windTimer=0
+let windTimer=0,trafficTimer=0
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cityOn)fitDistrict()})
 let impactStart=null,impactFrame=0
 let cityOn=false, cityPaint=null, cityFlight=0, cityMix=0, cityBusy=false, cityResize=0
@@ -2404,7 +2451,7 @@ function cityText(){
 function cityViewport(){
  const rect=c.getBoundingClientRect()
  const W=innerWidth,H=innerHeight, size=Math.min(rect.height,rect.width)
- const density=Math.min(devicePixelRatio||1,1.65,Math.sqrt(2250000/Math.max(1,W*H)))
+ const density=Math.min(devicePixelRatio||1,1.55,Math.sqrt(1700000/Math.max(1,W*H)))
  if(skyline.width!==Math.round(W*density))skyline.width=Math.round(W*density)
  if(skyline.height!==Math.round(H*density))skyline.height=Math.round(H*density)
  const x=rect.left+rect.width/2,y=rect.top+rect.height/2+size*.32+editorScroll.scrollTop
@@ -2421,6 +2468,8 @@ function fitDistrict(){
 }
 function cityFailure(err){
  console.warn('District',err)
+ dustLayer?.clean();dustLayer=null;document.body.classList.remove('flight')
+ drafting=wasDraft;$('#draft').setAttribute('aria-pressed',drafting)
  cityBusy=cityOn=false;cityMix=cityFlight=0
  document.body.classList.remove('inCity')
  district.hidden=veil.hidden=true
@@ -2428,39 +2477,96 @@ function cityFailure(err){
  cityText();draw()
  projectNote.textContent=english?'City unavailable. Try again.':'Город не загрузился. Попробуй ещё раз.'
 }
+let dustLayer,wasDraft=false
+function scatterControls(){
+ const layer=document.createElement('canvas')
+ layer.id='scatterUI'
+ layer.width=innerWidth;layer.height=innerHeight
+ document.body.append(layer)
+ const pen=layer.getContext('2d'),particles=[]
+ const controls=[...document.querySelectorAll('header,#motion,#sceneDock,aside,#back,.stage canvas')]
+ for(const el of controls){
+  const r=el.getBoundingClientRect()
+  if(!r.width||!r.height)continue
+  const isTower=el===c
+  const pixels=isTower?g.getImageData(0,0,c.width,c.height).data:null
+  const step=Math.max(3,Math.sqrt(innerWidth*innerHeight/27000))*(isTower ? .65 : 1)
+  for(let y=0;y<r.height;y+=step)for(let x=0;x<r.width;x+=step){
+   const X=r.left+x,Y=r.top+y
+   if(X<0||Y<0||Y>innerHeight||X>innerWidth)continue
+   const alpha=pixels?pixels[4*(Math.floor(y*2)*c.width+Math.floor(x*2))+3]/255:0
+   if(!alpha&&Math.random()>.36)continue
+   particles.push([X,Y,Math.random(),Math.random(),alpha])
+  }
+ }
+ // Trace the actual contours of the glass controls with brighter fragments.
+ for(const el of document.querySelectorAll('button,.glassPanel,h1,#diagramPanel,summary,input[type=range]')){
+  const r=el.getBoundingClientRect()
+  if(!r.width||r.top>=innerHeight||r.bottom<=0)continue
+  if(el.closest('aside')&&r.top<sidebar.getBoundingClientRect().top)continue
+  for(let i=0;i<r.width*2;i+=3)particles.push([r.left+i%r.width,i<r.width?r.top:r.bottom,Math.random(),Math.random(),.6])
+ }
+ const clean=()=>{layer.remove();for(const el of controls){el.style.removeProperty('opacity');el.style.removeProperty('mask-image');el.style.removeProperty('-webkit-mask-image')}}
+ return {clean,paint(p){
+  pen.clearRect(0,0,layer.width,layer.height)
+  for(const el of controls){
+   const r=el.getBoundingClientRect()
+   const x=(p*1.8-.25)*innerWidth-r.left
+   const mask='linear-gradient(100deg, transparent '+(x-innerWidth*.15)+'px, black '+(x+innerWidth*.12)+'px)'
+   el.style.maskImage=el.style.webkitMaskImage=mask
+   el.style.opacity=1-p*p
+  }
+  if(p<=0||p>=1)return
+  for(const [x,y,a,b,bright] of particles){
+   const k=(p-.05-.5*x/innerWidth-.09*a)/.36
+   if(k<=0||k>=1)continue
+   const s=(.7+2*b)*(1-k*.65)
+   pen.fillStyle=bright>.1?'#fff5dc':b>.35?'#c8e9f3':'#648e9b'
+   pen.globalAlpha=Math.sin(Math.PI*k)*(bright>.1?.8:.34)
+   pen.fillRect(x+innerWidth*(.13+.55*a)*k*k,y-(15+115*b)*k+Math.sin(9*k+a*13)*k*37,s*(1+k),s)
+  }
+ }}
+}
 function travel(enter){
- cancelAnimationFrame(cityFlight)
- const start=cityMix,end=enter?1:0
- cityViewport()
- cityOn=enter
- if(enter)angles[0]=target[0]=Math.min(90,Math.max(-30,angles[0]))
- cityText()
- cityBusy=false
- cityButton.removeAttribute('aria-busy')
+ if(cityFlight||cityMix===+enter)return
+ stopCamera()
  const instant=reduced()
- const duration=(enter?2100:1150)*Math.abs(end-start)
- let began
- const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
+ if(enter)wasDraft=drafting
+ const start=performance.now(),duration=enter?3800:3350
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+ let switched=false
+ document.body.classList.add('flight')
+ cityBusy=true
  district.hidden=false
  veil.hidden=instant
- const step=now=>{
-  try{advance(now)}catch(err){cityFailure(err)}
- }
+ if(!instant)dustLayer=scatterControls()
  function advance(now){
-  began??=now
-  const t=instant||!duration?1:Math.min(1,(now-began)/duration)
-  cityMix=start+(end-start)*t
-  const a=cityMix,fly=smooth((a-.13)/.87)
-  district.style.opacity=smooth((a-.09)/.27)
-  veil.style.opacity=1-Math.abs(2*smooth(a/.44)-1)
-  document.body.classList.toggle('inCity',a>.22)
-
+  const p=instant?1:Math.min(1,(now-start)/duration),a=enter?p:1-p
+  const change=enter?a>=.305:a<=.305
+  if(change&&!switched){
+   cityOn=enter;switched=true
+   drafting=enter?false:wasDraft
+   $('#draft').setAttribute('aria-pressed',drafting)
+   if(enter)angles[0]=target[0]=Math.min(90,Math.max(-30,angles[0]))
+   document.body.classList.toggle('inCity',enter)
+   cityText()
+  }
+  cityMix=Math.min(1,Math.max(0,(a-.284)/.60))
+  district.style.opacity=smooth((a-.29)/.17)
+  veil.style.opacity=smooth((a-.19)/.12)*(1-smooth((a-.34)/.19))
+  const dissolve=a<.5?smooth(a/.255):1-smooth((a-.78)/.22)
   draw()
-  if(t<1){cityFlight=requestAnimationFrame(step);return}
-  cityFlight=0;veil.hidden=true;district.hidden=!enter
-  fitDistrict()
+  dustLayer?.paint(dissolve)
+  // The city is on its own layer. Keep the controls hidden during the descent.
+  if(p<1){cityFlight=requestAnimationFrame(step);return}
+  dustLayer?.clean();dustLayer=null
+  document.body.classList.remove('flight')
+  cityFlight=0;cityBusy=false;veil.hidden=true;district.hidden=!enter
+  cityButton.removeAttribute('aria-busy')
+  draw()
  }
- if(instant)step(performance.now())
+ function step(now){try{advance(now)}catch(err){cityFailure(err)}}
+ if(instant)step(start)
  else cityFlight=requestAnimationFrame(step)
 }
 cityButton.onclick=async()=>{
@@ -2472,7 +2578,7 @@ cityButton.onclick=async()=>{
    if(typeof createDistrict!=='function'){
     await new Promise((resolve,reject)=>{
      const tag=document.createElement('script')
-     tag.src='city.js?v=6';tag.onload=resolve;tag.onerror=reject
+     tag.src='city.js?v=7';tag.onload=resolve;tag.onerror=reject
      document.head.append(tag)
     })
    }

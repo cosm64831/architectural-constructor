@@ -6,12 +6,13 @@ function createDistrict(surface){
  const rand=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
  const data=[],blocks=[],lamps=[],obstacles=[]
  
+ let carOrigin=0
  const quad=(a,b,c,d,w,h,kind,k=0,light=1)=>{
-  for(const [p,u,v] of [[a,0,0],[b,w,0],[c,w,h],[c,w,h],[d,0,h],[a,0,0]])data.push(...p,u,v,kind,k,light)
+  for(const [p,u,v] of [[a,0,0],[b,w,0],[c,w,h],[c,w,h],[d,0,h],[a,0,0]])data.push(...p,u,v,kind,k,kind===6?carOrigin:light)
  }
  const flat=(x,z,w,d,y,kind,k,l)=>quad([x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],w,d,kind,k,l)
  function box(x,z,w,d,y,h,k,kind=1){
-  if(w>1&&d>1&&kind!==6){
+  if(w>1&&d>1&&kind!==6&&Math.abs(x)<650&&Math.abs(z)<650){
    const x0=x+54,x1=x0+w,z0=-z-d,z1=-z,y1=y+h
    obstacles.push({x0,x1,z0,z1,y1,range:Math.hypot(Math.max(0,x0,-x1),Math.max(0,z0,-z1)),
     planes:[[0,x0,1],[0,x1,-1],[2,z0,1],[2,z1,-1],[1,y1,-1],[1,y,1]]})
@@ -21,17 +22,43 @@ function createDistrict(surface){
   quad(b,c,up(c),up(b),d,h,kind,k,.06)
   quad(c,e,up(e),up(c),w,h,kind,k,.5)
   quad(e,a,up(a),up(e),d,h,kind,k,1)
-  flat(x,z,w,d,y+h,2,k,.87)
+  flat(x,z,w,d,y+h,kind===6?6:2,k,.87)
  }
  // Avenue and parallel service streets
  flat(-1900,-1500,3800,3800,-.12,0)
- for(let i=-7;i<=7;i++){
-  for(let j=-2;j<13;j++){
+ function tree(x,z,r){
+  for(let axis=0;axis<2;axis++){
+   const dx=axis?0:r,dz=axis?r:0
+   quad([x-dx,.4,z-dz],[x+dx,.4,z+dz],[x+dx,.4+r*2,z+dz],[x-dx,.4+r*2,z-dz],2,2,5,rand()*55,1)
+  }
+ }
+ function park(x,z,w){
+  flat(x,z,w,w,.08,3,73)
+  flat(x+w*.46,z,w*.068,w,.11,3,74)
+  flat(x,z+w*.46,w,w*.068,.12,3,74)
+  for(let i=0;i<w*w/78;i++){
+   const a=rand(),b=rand()
+   if(Math.abs(a-.5)<.06||Math.abs(b-.5)<.06)continue
+   tree(x+3+a*(w-6),z+3+b*(w-6),2.6+rand()*3.5)
+  }
+ }
+ for(let i=-13;i<=13;i++){
+  for(let j=-15;j<=15;j++){
    const x=108*i+15,z=92*j-39
    flat(x,z,78,78,0,3,0,.8)
+   const remote=Math.abs(i)>5||Math.abs(j)>6
+   if(remote){
+    const h=18+rand()**2*164
+    box(x+5,z+3,31+rand()*10,36,0,h,rand()*80)
+    box(x+40,z+42,32,31,0,20+rand()*98,rand()*70)
+    continue
+   }
+   const special=i===-1&&j===0||i===0&&j===0
+   if(!special&&(rand()<.043||i===-2&&j===1)){park(x+3,z+3,72);continue}
+   if(!special)for(let k=0;k<7;k++)tree(x+4+k*11,z+1.4,2+rand()*1.45)
    for(let a=0;a<2;a++)for(let b=0;b<2;b++){
     if(i===-1&&j===0)continue
-    if(j===1&&i===-1&&a===1&&b===0)continue
+    if((j===1&&i===-1&&a===1&&b===0)||(!special&&rand()<.036)){park(x+2+39*a,z+2+39*b,35);continue}
     const X=x+2+39*a,Z=z+2+39*b
     const w=24+rand()*10,d=26+rand()*8
     const k=rand()*100
@@ -39,7 +66,7 @@ function createDistrict(surface){
     if(Math.abs(X+w/2)<50&&j<4)h=(j<0?12:[0,68,39,98][j])*(.78+.48*rand())
     if(Math.abs(X+w/2)<100&&j===0)h=46+rand()*42
     if(j===0&&i===0&&a===0)h=b?28:24
-    const near=Math.abs(i)<4&&j<7
+    const near=Math.abs(i)<4&&Math.abs(j)<6
     blocks.push([X,Z,w,d,h,k])
     box(X,Z,w,d,0,h,k)
     if(!near)continue
@@ -66,23 +93,25 @@ function createDistrict(surface){
     quad([X-r,1,Z],[X+r,1,Z],[X+r,1+2*r,Z],[X-r,1+2*r,Z],2,2,5,rand()*100,1)
    }
   }
-  for(let j=0;j<130;j++){
-   const z=(j+rand()*.37)*4.4-95
+  for(let street=-2;street<=2;street++)for(let j=0;j<92;j++){
+   const z=(j+rand()*.35)*9-414
    if(Math.abs(z-92*Math.round(z/92))>35)continue
-   const x=side*(2.3+3.65*((j+Math.floor(rand()*1.4))%3))
-   const k=rand()
+   const x=street*108+side*(2.3+3.65*((j+Math.floor(rand()*1.4))%3))
+   carOrigin=z+2.3+500+1024*Math.floor(Math.abs(x-street*108)/3.65)
+   const k=side*(.01+rand()*.98)
    box(x-1,z,2,4.6,.04,1.05,k,6)
    box(x-.84,z+.82,1.68,2.75,1.06,.56,k,6)
-   for(let offset of [-.69,.69])lamps.push([x+offset,.77,z-.05,.9,side])
+   for(let offset of [-.69,.69])lamps.push([x+offset,.77,z+(side>0?-.05:4.65),.86,side,carOrigin])
   }
  }
  const solid=data.length/8
- for(const [x,y,z,r,k] of lamps){
+ for(const [x,y,z,r,k,motion=0] of lamps){
   const a=r*5
-  quad([x-a,y-a,z],[x+a,y-a,z],[x+a,y+a,z],[x-a,y+a,z],2,2,7,k,1)
+  quad([x-a,y-a,z],[x+a,y-a,z],[x+a,y+a,z],[x-a,y+a,z],2,2,7,k,motion)
  }
  const vertex=`
  attribute vec3 point;
+ uniform float clock;
  uniform vec3 focus;
  attribute vec2 uv;
  attribute vec3 material;
@@ -93,12 +122,20 @@ function createDistrict(surface){
  varying float dist;
  void main(){
   float s=sin(camera.x),c=cos(camera.x),a=cos(camera.y),b=sin(camera.y);
-  vec2 xz=mat2(a,b,-b,a)*(point.xz+vec2(54.,0.)-focus.xz);
+  vec3 pos=point;
+  if(material.x==6.||material.x==7.){
+   float dir=material.x==6.||material.z>0.?sign(material.y):0.;
+   float center=mod(material.z,1024.)-500.;
+   float lane=floor(material.z/1024.);
+   float progress=mod(clock*(8.+lane*1.7),828.);
+   if(dir!=0.)pos.z+=mod(center-dir*progress+414.,828.)-414.-center;
+  }
+  vec2 xz=mat2(a,b,-b,a)*(pos.xz+vec2(54.,0.)-focus.xz);
   float height=point.y-focus.y;
   dist=camera.z+c*xz.y-s*height;
   vec2 plane=vec2(xz.x,c*height+s*xz.y);
   gl_Position=vec4(plane*frame.xy+frame.zw*dist,dist*1.0008-2.,dist);
-  v=uv;m=material;p=point;
+  v=uv;m=material;p=pos;
  }`
  const pixel=`
  precision highp float;
@@ -115,6 +152,19 @@ function createDistrict(surface){
  float stripe(float x,float w){return step(fract(x),w);}
  void main(){
   float k=m.y;
+  if(m.x>11.5){
+   vec3 concrete=mix(vec3(.3,.34,.36),vec3(.68,.57,.43),m.z);
+   concrete+=hash(floor(v*14.))*.06;
+   if(m.x<12.5){
+    concrete*=.57+.43*smoothstep(.04,1.25,p.y);
+    if(fract(v.x/3.)<.018||fract(v.y)<.035)concrete*=.72;
+   }else if(m.x>14.5){
+    vec2 q=fract(v*.65)-.5;
+    concrete=length(q)<.415?vec3(.095,.125,.14)+.21*stripe(length(q)*16.,.38):vec3(.65,.64,.59);
+   }else if(m.x>13.5)concrete*=.6+.4*stripe(v.y*6.,.45);
+   else concrete+=.1;
+   gl_FragColor=vec4(concrete,1.);return;
+  }
   if(m.x>10.5){
    gl_FragColor=vec4(vec3(.66,.84,.93)*m.y,1.);
    return;
@@ -148,7 +198,10 @@ function createDistrict(surface){
    if(light>.5)color=mix(color,vec3(1.,.81,.44),room);
    if(st.y<.18)color*=.26;
    if(st.x<.059||st.y<.035)color=vec3(.78,.74,.59);
-   if(m.x>8.5)color=vec3(.36,.42,.44)+.065*hash(floor(v));
+   if(m.x>8.5){
+    color=vec3(.27,.315,.33)+.095*hash(floor(v/2.4))+.035*grain;
+    if(min(fract(v.x/2.4),fract(v.y/2.4))<.022)color*=.48;
+   }
    if(m.x>9.5)color=vec3(.20,.24,.25)+.045*hash(floor(v*.8));
    if(damage.w>0.){
     float reach=distance(p,damage.xyz)+room*3.;
@@ -181,6 +234,8 @@ function createDistrict(surface){
   }else if(m.x<4.5){
    color=vec3(.14,.194,.20)*(.77+.3*hash(floor(v/2.5)));
    color-=.035*max(stripe(v.x/2.5,.047),stripe(v.y/2.5,.047));
+   if(k==73.)color=vec3(.09,.21,.13)*(.85+grain*.25);
+   if(k==74.)color=vec3(.43,.365,.29);
    if(m.x>3.5){
     color+=.06+vec3(.075,.038,.01)*smoothstep(-30.,27.,p.x);
     if(abs(abs(p.x+54.)-36.)<.12||abs(abs(p.z)-36.)<.12)color+=amber*.67;
@@ -193,7 +248,7 @@ function createDistrict(surface){
    if(length(v-1.)>.83+n*.17)discard;
    color=vec3(.027,.09,.078)*(.4+.85*n)+vec3(.17,.089,.008)*n*v.y*(1.-v.x*.46);
   }else if(m.x<6.5){
-   color=p.y>1.1?vec3(.14,.19,.2):k>.8?amber*.9:vec3(.16,.19,.19)*(.45+1.4*k);
+   color=p.y>1.1?vec3(.14,.19,.2):abs(k)>.8?amber*.9:vec3(.16,.19,.19)*(.45+1.4*abs(k));
   }else{
    float r=length(v-1.);
    float shine=exp(-r*5.)*.84+exp(-r*18.)*3.4;
@@ -254,7 +309,7 @@ function createDistrict(surface){
   framingTime=now
   const target=framing.slice(0,3),radius=framing[3]
   const pitch=Math.max(0,view.pitch)*t+1.4*(1-t),yaw=view.turn-.42*(1-t)
-  const orbit=Math.max(radius+1.6,radius*2.7/view.zoom)+390*(1-t)**1.55
+  const orbit=Math.max(radius+1.6,radius*2.7/view.zoom)+640*(1-t)**1.55
   const height=target[1]+orbit*Math.sin(pitch)
   const ground=Math.min(1,Math.max(0,-view.pitch*6/Math.PI))*t
   const goal=[target[0]-orbit*Math.cos(pitch)*Math.sin(yaw),
@@ -287,7 +342,7 @@ function createDistrict(surface){
   return [cam.x+x*cam.lens/d,cam.y-((Y-fy)*Math.cos(a)+z*Math.sin(a))*cam.lens/d]
  }
  function renderer(fn){
-  fn.obstacles=obstacles
+  fn.obstacles=obstacles;fn.traffic=!!gl
   return fn
  }
  if(!gl){
@@ -334,7 +389,7 @@ function createDistrict(surface){
    const screen=p=>projection(cam,p)
    const sorted=model.world.map(face=>({face,level:face.reduce((n,[X,Y,Z])=>n+X*Math.sin(cam.turn)-Z*Math.cos(cam.turn)-Y*Math.tan(cam.angle),0)/face.length}))
    for(const {face} of sorted.sort((a,b)=>b.level-a.level)){
-    poly(face.map(screen),'#36576a')
+    poly(face.map(screen),face.finish?'#8f8275':'#36576a')
     ctx.strokeStyle='#f8c88c';ctx.stroke()
    }
    return screen
@@ -368,6 +423,7 @@ function createDistrict(surface){
  gl.blendFunc(gl.ONE,gl.ONE)
  return renderer((t,W,H,x,y,size,model)=>{
   const cam=camera(t,W,H,x,y,size,model)
+  gl.uniform1f(gl.getUniformLocation(program,'clock'),model.view.instant?0:performance.now()*.001)
   gl.uniform3fv(gl.getUniformLocation(program,'focus'),cam.focus)
   const [ix,iy,iz]=model.impact
   gl.uniform4f(gl.getUniformLocation(program,'damage'),ix-54,iy,-iz,model.hit?1:0)
@@ -385,8 +441,8 @@ function createDistrict(surface){
    const sun=Math.max(0,(b[2]-a[2])/len)
    function add(i){
     const [X,Y,Z]=world[i],p=pts[i]
-    const u=pts.arch?p[0]+40:cap?p[0]:((p[0]-a[0])*(b[0]-a[0])+(p[2]-a[2])*(b[2]-a[2]))/len
-    vertices.push(X-54,Y,-Z,u*model.unit,(cap?p[2]:p[1])*model.unit,pts.vault?10:cap?9:8,pts.arch?1:k+1,sun)
+    const u=pts.ribbon?pts.ribbon[+(i===1||i===2)]:pts.arc?p[2]:pts.arch?p[0]+40:cap?p[0]:((p[0]-a[0])*(b[0]-a[0])+(p[2]-a[2])*(b[2]-a[2]))/len
+    vertices.push(X-54,Y,-Z,u*model.unit,(pts.arc?pts.arc[+(i>=2)]:cap?p[2]:p[1])*model.unit,pts.finish||(cap?9:8),pts.arch||pts.arc||pts.ribbon?1:k+1,sun)
    }
    for(let i=2;i<pts.length;i++){add(0);add(i-1);add(i)}
   }
@@ -449,7 +505,8 @@ function towerPose(faces,unit,u,edge,fall,obstacles){
   const lean=Math.abs(Math.sin(tilt))+s
   const depth=Math.min(1.2,Math.max(.12,foot*unit*.12))
   const sink=depth*(1-Math.exp(-lean*5))*(1-.72*t*t)
-  const transform=p=>{const v=raw(p);v[1]+=.05-bottom-sink;return v}
+  const bearing=.04+Math.max(2*(b*c-a*s*nx),-bottom-sink)
+  const transform=p=>{const v=raw(p);v[1]+=bearing;return v}
   return transform
  }
  function hit(t){
@@ -479,7 +536,8 @@ function towerPose(faces,unit,u,edge,fall,obstacles){
  }
  const resting=pose(stop)
  if(!impact){
-  const low=vertices.map(resting).filter(p=>p[1]<.08)
+  const settled=vertices.map(resting),floor=Math.min(...settled.map(p=>p[1]))
+  const low=settled.filter(p=>p[1]<=floor+.02)
   impact=low.reduce((a,b)=>along(a)>along(b)?a:b)
  }
  return {pose,stop,impact,supported:stop<.99999}
@@ -532,15 +590,19 @@ function impactFX(ctx,project,point,age){
 // All strips use the same facade coordinates to keep window rows continuous.
 function openArch(faces){
  // Run the horizontal texture axis through the depth of the opening.
+ let distance=0
  const out=faces.slice(2).map(([a,b,c,d],i)=>{
   const face=[a,d,c,b]
-  if(i>=2&&i<faces[0].length-5)face.vault=true
+  if(i>=1&&i<=faces[0].length-5){
+   face.arc=[distance,distance+=Math.hypot(a[0]-b[0],a[1]-b[1])]
+  }
   return face
  })
  for(const face of faces.slice(0,2)){
   const roof=face.at(-1)[1],up=([x,y,z])=>[x,roof,z]
   function strip(a,b){
-   const quad=[a,b,up(b),up(a)]
+   let carOrigin=0
+ const quad=[a,b,up(b),up(a)]
    quad.arch=true
    out.push(quad)
   }
@@ -552,13 +614,13 @@ function openArch(faces){
 }
 
 // Streamlines stay in horizontal planes and pass the depth test of the city.
-function windStreams({wx,wy,speed,time,H,span,center}){
+function windStreams({wx,wy,speed,time,H,span,center,baseY=0}){
  const out=[]
  const r=span*.65+1
  const intensity=.19+.42*Math.min(1,speed/42)
  for(let i=0;i<32;i++){
   const h=.09+.78*((i*.61803)%1)
-  const y=Math.max(.35,h*H)
+  const y=Math.max(.35,baseY+h*H)
   const phase=(i*.38197+time*(5+Math.min(80,speed)*.37)/(6*r))%1
   const side=i%2?1:-1
   const drift=(i*.223)%1
@@ -578,4 +640,97 @@ function windStreams({wx,wy,speed,time,H,span,center}){
   }
  }
  return new Float32Array(out)
+}
+// Each sector of the courtyard wall has a matching lintel and soffit.
+function courtyard(r,inner,H){
+ const result=[],n=96,angle=Math.PI/2
+ const steps=Math.max(3,Math.min(10,Math.round(48*Math.asin(Math.min(.58,2.6/r))/Math.PI)))
+ const opening=Math.min(5.8,H*.78)
+ function point(i,R,y){const a=angle+i*Math.PI*2/n;return [R*Math.cos(a),y,R*Math.sin(a)]}
+ function sill(i){return opening*(.57+.43*Math.sqrt(Math.max(0,1-(i/steps)**2)))}
+ for(let i=-n/2;i<n/2;i++){
+  const gap=i>=-steps&&i<steps
+  const a=gap?sill(i):0,b=gap?sill(i+1):0
+  const quad=(R,S,y,z)=>[point(i,R,y),point(i+1,R,z),point(i+1,S,z),point(i,S,y)]
+  for(const R of [r,inner]){
+   const f=[point(i,R,a),point(i+1,R,b),point(i+1,R,H),point(i,R,H)]
+   f.ribbon=[i*Math.PI*2*R/n,(i+1)*Math.PI*2*R/n]
+   result.push(f)
+  }
+  result.push(quad(r,inner,H,H),quad(r,inner,a,b))
+ }
+ for(const i of [-steps,steps])result.push([point(i,r,0),point(i,inner,0),point(i,inner,sill(i)),point(i,r,sill(i))])
+ return result
+}
+function finishBuilding(model,hull,H,tube){
+ const {transform}=model
+ const keep=model.faces.map((f,i)=>f.every(p=>p[1]===0)?-1:i).filter(i=>i>=0)
+ model.faces=keep.map(i=>model.faces[i])
+ model.world=keep.map(i=>model.world[i])
+ const push=(f,w,kind)=>{f.finish=kind;w.finish=kind;model.faces.push(f);model.world.push(w)}
+ // The cap rotates with the tower, the skirt terminates at a fixed buried ring.
+ const rim=hull.map(([x,z])=>[x,z].map(v=>Math.max(-36,Math.min(36,v*(1+.52/Math.hypot(x,z))))))
+ const ring=y=>rim.map(([x,z])=>[x,y,z])
+ const top=ring(0),heel=ring(-2),anchor=ring(-12)
+ const up=top.map(transform),down=heel.map(transform)
+ function clip(face,world,kind){
+  const f=[],w=[]
+  for(let i=0;i<world.length;i++){
+   const j=(i+1)%world.length,a=world[i],b=world[j]
+   if(a[1]>=.04){f.push(face[i]);w.push(a)}
+   if((a[1]<.04)!==(b[1]<.04)){
+    const t=(.04-a[1])/(b[1]-a[1])
+    const mix=(p,q)=>p.map((v,k)=>v+t*(q[k]-v))
+    const point=mix(a,b);point[1]=.04
+    f.push(mix(face[i],face[j]));w.push(point)
+   }
+  }
+  if(w.length>2)push(f,w,kind)
+ }
+ clip(top,up,13)
+ for(let i=0;i<rim.length;i++){
+  const j=(i+1)%rim.length
+  clip([top[i],top[j],heel[j],heel[i]],[up[i],up[j],down[j],down[i]],12)
+  clip([heel[i],heel[j],anchor[j],anchor[i]],[down[i],down[j],anchor[j],anchor[i]],12)
+ }
+ const lift=Math.min(2,Math.max(0,transform([0,0,0])[1]-.04))
+ model.target[1]-=lift/2;model.radius+=lift/2
+ // Place roof plant only on a flat usable roof, leaving the courtyard open.
+ if(model.hit)return
+ const roof=model.faces.filter(f=>f.every(p=>Math.abs(p[1]-H)<.0001)).flat()
+ if(!roof.length)return
+ const xs=roof.map(p=>p[0]),zs=roof.map(p=>p[2])
+ const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs)
+ let x=(x0+x1)/2,z=(z0+z1)/2
+ let size=Math.min(1.65,(x1-x0)/14,(z1-z0)/14,H*.08)
+ if(tube){x=x1-tube/2;size=Math.min(size,tube/11)}
+ if(size<.12)return
+ const inside=(x,z)=>{
+  let odd=false
+  for(let i=0,j=roof.length-1;i<roof.length;j=i++){
+   const [a,,b]=roof[i],[c,,d]=roof[j]
+   if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)odd=!odd
+  }
+  return odd
+ }
+ if(!tube){
+  if(!inside(x,z)){
+   const p=roof.find(p=>inside(.73*p[0]+.27*x,.73*p[2]+.27*z))
+   if(!p)return
+   x=.73*p[0]+.27*x;z=.73*p[2]+.27*z
+  }
+  while(size>.1&&![-1,1].every(i=>[-1,1].every(j=>inside(x+4.2*i*size,z+3.5*j*size))))size*=.8
+  if(size<=.1)return
+ }
+ function box(a,b,y,w,d,h,kind){
+  const bottom=[[a,b],[a+w,b],[a+w,b+d],[a,b+d]].map(([u,v])=>[x+size*u,H+y*size,z+size*v])
+  const top=bottom.map(([X,Y,Z])=>[X,Y+size*h,Z])
+  push(top,top.map(transform),kind)
+  bottom.forEach((p,i)=>{const j=(i+1)%4,f=[p,bottom[j],top[j],top[i]];push(f,f.map(transform),14)})
+ }
+ box(-3.8,-3,0,4.6,3,1.7,14)
+ box(-3.95,-3.15,1.7,4.9,3.3,.15,13)
+ for(const a of [1.5,-.8,-3.1])box(a,1,0,2,2,.84,15)
+ box(2.15,-2.7,0,1,3.7,.53,14)
+ box(-2.4,.23,0,4.9,.57,.32,14)
 }
