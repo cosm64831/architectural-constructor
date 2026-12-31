@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-wl3tH2DPDW1w1NOVJCqSl11DRaT25uUGbAdgNKL4D8s='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-mR05HJ9Ol84szhE9p9cMs+5pN9EcPq+3tVfiC/kxS5A='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -612,6 +612,27 @@ article:has(#draft[aria-pressed=true]) #sceneDock{
  #editorScroll main article{padding-inline:8px}
  #motion svg{display:none}
  #editorScroll #legend{font-size:11px;grid-template-columns:repeat(3,auto)}
+}
+body.inCity #editorScroll main article{
+ grid-template-areas:"stage" "data";grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto
+}
+.inCity #sceneDock{justify-self:center;justify-content:center;width:100%;gap:7px;container-type:inline-size}
+.inCity #sceneDock #motion{flex:none;width:152px;padding:0;border-radius:23px}
+.inCity #sceneDock #motion.has-center{width:300px}
+.inCity #sceneDock #diagramPanel{flex:0 1 auto;max-width:100%;grid-template-columns:minmax(0,1fr) auto}
+.inCity #sceneDock #legend{grid-template-columns:repeat(2,auto);font-size:12px}
+@container (max-width:640px){
+ .inCity #sceneDock #motion{width:46px}
+ .inCity #sceneDock #motion.has-center{width:90px}
+ .inCity #sceneDock #motion button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .inCity #sceneDock #motion svg{display:block;width:19px;height:19px}
+ .inCity #sceneDock #diagramPanel{padding:8px 10px;gap:5px}
+ .inCity #sceneDock #diagramPanel #legend{gap:4px 9px}
+}
+@container (max-width:335px){
+ .inCity #sceneDock #cityButton{padding:0}
+ .inCity #sceneDock #cityButton span{display:none}
+ .inCity #sceneDock #diagramPanel #legend{font-size:11px;gap:4px 6px}
 }
 </style>
 <div id="editorScroll"><header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Сохранить проект</button><button id="openProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
@@ -2468,7 +2489,7 @@ function fitDistrict(){
 }
 function cityFailure(err){
  console.warn('District',err)
- dustLayer?.clean();dustLayer=null;document.body.classList.remove('flight')
+ dustLayer?.clean();dustLayer=null;document.body.classList.remove('flight');$('#sceneDock').after(motionBar)
  drafting=wasDraft;$('#draft').setAttribute('aria-pressed',drafting)
  cityBusy=cityOn=false;cityMix=cityFlight=0
  document.body.classList.remove('inCity')
@@ -2511,7 +2532,7 @@ function scatterControls(){
  layer.width=innerWidth;layer.height=innerHeight
  document.body.append(layer)
  const pen=layer.getContext('2d'),particles=[]
- const controls=[...document.querySelectorAll('header,#motion,#sceneDock,aside,#back,.stage canvas')]
+ const controls=[...document.querySelectorAll('header,article>#motion,#sceneDock,aside,#back,.stage canvas')]
  // Fragments span the sky and terrain, including spaces between panels.
  const stride=Math.max(5,Math.sqrt(innerWidth*innerHeight/10500))
  for(let y=0;y<innerHeight;y+=stride)for(let x=0;x<innerWidth;x+=stride){
@@ -2542,6 +2563,7 @@ function scatterControls(){
  return {clean,paint(p,studio){
   pen.clearRect(0,0,layer.width,layer.height)
   for(const el of controls){
+   if(el===motionBar&&cityOn){el.style.opacity=1;el.style.maskImage=el.style.webkitMaskImage="none";continue}
    const r=el.getBoundingClientRect()
    const x=(p*1.5-.25)*innerWidth-r.left
    const mask='linear-gradient(100deg, transparent '+(x-innerWidth*.15)+'px, black '+(x+innerWidth*.12)+'px)'
@@ -2595,6 +2617,8 @@ function travel(enter){
    $('#draft').setAttribute('aria-pressed',drafting)
    if(enter)angles[0]=target[0]=Math.min(90,Math.max(-30,angles[0]))
    document.body.classList.toggle('inCity',enter)
+   if(enter)$('#sceneDock').prepend(motionBar)
+   else $('#sceneDock').after(motionBar)
    cityText()
    if(!enter){
     cityMix=0;draw()
