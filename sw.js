@@ -16,7 +16,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || request.headers.has('range') || !request.url.startsWith(root)) return
   const path = request.url.slice(root.length).split('?')[0].replace(/(^|\/)index\.html$/, '$1')
   const key = root + (path === 'lab' ? 'lab/' : path)
-  if (!assets.some(asset => new URL(asset, root).href === key)) return
+  if (path !== 'lab/city.js' && !assets.some(asset => new URL(asset, root).href === key)) return
   const cacheWrite=[]
   const responsePromise=(async () => {
     const cache = await caches.open(version)
