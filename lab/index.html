@@ -574,9 +574,9 @@ article:has(#draft[aria-pressed=true]) #sceneDock{
 
 .inCity article:has(#draft[aria-pressed=true]) .stage{border-radius:22px;background:#05162236}
 .inCity .stage canvas{filter:drop-shadow(0 8px 11px #000b)}
-.inCity #motion{width:min(100%,330px);grid-template-columns:1fr 0fr 1fr;align-self:center}
-.inCity #motion.has-center{width:min(100%,460px);grid-template-columns:repeat(3,1fr)}
-.inCity #motion #draft{display:none}
+.inCity #motion{width:min(100%,174px);grid-template-columns:0fr 1fr;align-self:center}
+.inCity #motion.has-center{width:min(100%,348px);grid-template-columns:1fr 1fr}
+.inCity #motion #moveCenter,.inCity #motion #draft{display:none}
 .inCity #motion button{min-height:44px;flex-direction:row;gap:6px}
 .inCity #motion button span span{display:inline}
 .flight #editorScroll{pointer-events:none}
@@ -592,8 +592,8 @@ article:has(#draft[aria-pressed=true]) #sceneDock{
  #motion button{min-height:44px;gap:4px}
  #motion svg{width:16px;height:16px}
  #motion button>span>span{display:inline}
- .inCity #motion{width:min(100%,254px)}
- .inCity #motion.has-center{width:min(100%,354px)}
+ .inCity #motion{width:min(100%,145px)}
+ .inCity #motion.has-center{width:min(100%,290px)}
  #editorScroll aside::-webkit-scrollbar{width:0}
 }
 @media(max-width:800px) and (orientation:portrait), (max-width:579px){
