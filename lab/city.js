@@ -5,15 +5,15 @@ function createDistrict(surface){
  let seed=12297
  const rand=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
  const data=[],blocks=[],lamps=[],obstacles=[]
- let blockCenter=[0,0]
+ 
  const quad=(a,b,c,d,w,h,kind,k=0,light=1)=>{
-  for(const [p,u,v] of [[a,0,0],[b,w,0],[c,w,h],[c,w,h],[d,0,h],[a,0,0]])data.push(...p,u,v,kind,k,light,...blockCenter)
+  for(const [p,u,v] of [[a,0,0],[b,w,0],[c,w,h],[c,w,h],[d,0,h],[a,0,0]])data.push(...p,u,v,kind,k,light)
  }
  const flat=(x,z,w,d,y,kind,k,l)=>quad([x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],w,d,kind,k,l)
  function box(x,z,w,d,y,h,k,kind=1){
   if(w>1&&d>1&&kind!==6){
    const x0=x+33,x1=x0+w,z0=-z-d,z1=-z,y1=y+h
-   obstacles.push({blockCenter,x0,x1,z0,z1,y1,range:Math.hypot(Math.max(0,x0,-x1),Math.max(0,z0,-z1)),
+   obstacles.push({x0,x1,z0,z1,y1,range:Math.hypot(Math.max(0,x0,-x1),Math.max(0,z0,-z1)),
     planes:[[0,x0,1],[0,x1,-1],[2,z0,1],[2,z1,-1],[1,y1,-1],[1,y,1]]})
   }
   const a=[x,y,z],b=[x+w,y,z],c=[x+w,y,z+d],e=[x,y,z+d],up=p=>[p[0],y+h,p[2]]
@@ -41,16 +41,14 @@ function createDistrict(surface){
     if(j===0&&i===0&&a===0)h=b?28:24
     const near=Math.abs(i)<4&&j<7
     blocks.push([X,Z,w,d,h,k])
-    blockCenter=[X+33+w/2,Z+d/2]
     box(X,Z,w,d,0,h,k)
-    if(!near){blockCenter=[0,0];continue}
+    if(!near)continue
     box(X-.35,Z-.35,w+.7,d+.7,h,.85,k,2)
     const pent=2+Math.floor(rand()*7)*2
     box(X+4,Z+4,w-8,d-8,h+.86,pent,k,pent>7?1:2)
     box(X+7,Z+7,w*.32,d*.32,h+pent+.9,2.8,k,2)
     if(h>95&&k%2<1)box(X+9,Z+9,.5,.5,h+pent+3,13,k,2)
     for(let n=0;n<3;n++)box(X+w-8,Z+6+n*4,2,2,h+pent+.9,.8,k,2)
-    blockCenter=[0,0]
    }
   }
  }
@@ -78,15 +76,13 @@ function createDistrict(surface){
    for(let offset of [-.69,.69])lamps.push([x+offset,.77,z-.05,.9,side])
   }
  }
- const solid=data.length/10
+ const solid=data.length/8
  for(const [x,y,z,r,k] of lamps){
   const a=r*5
   quad([x-a,y-a,z],[x+a,y-a,z],[x+a,y+a,z],[x-a,y+a,z],2,2,7,k,1)
  }
  const vertex=`
  attribute vec3 point;
- attribute vec2 districtBlock;
- uniform vec2 support;
  uniform vec3 focus;
  attribute vec2 uv;
  attribute vec3 material;
@@ -98,13 +94,10 @@ function createDistrict(surface){
  void main(){
   float s=sin(camera.x),c=cos(camera.x),a=cos(camera.y),b=sin(camera.y);
   vec2 xz=mat2(a,b,-b,a)*(point.xz+vec2(33.,0.)-focus.xz);
-  vec2 center=mat2(a,b,-b,a)*(districtBlock-focus.xz);
   float height=point.y-focus.y;
   dist=camera.z+c*xz.y-s*height;
   vec2 plane=vec2(xz.x,c*height+s*xz.y);
   gl_Position=vec4(plane*frame.xy+frame.zw*dist,dist*1.0008-2.,dist);
-  if(distance(districtBlock,support)>0.1 && length(districtBlock)>1. && center.y < -16. && abs(center.x)<min(58.,camera.z*.26+16.) && camera.x<1.24)
-    gl_Position=vec4(2.,2.,2.,1.);
   v=uv;m=material;p=point;
  }`
  const pixel=`
@@ -152,6 +145,7 @@ function createDistrict(surface){
    if(st.y<.18)color*=.26;
    if(st.x<.059||st.y<.035)color=vec3(.78,.74,.59);
    if(m.x>8.5)color=vec3(.36,.42,.44)+.065*hash(floor(v));
+   if(m.x>9.5)color=vec3(.20,.24,.25)+.045*hash(floor(v*.8));
    if(damage.w>0.){
     float reach=distance(p,damage.xyz)+room*3.;
     if(reach<9.)color*=.19+.6*hash(floor(v*2.));
@@ -209,12 +203,61 @@ function createDistrict(surface){
   gl_FragColor=vec4(color,1.);
  }`
 
+ // Sweep the camera with a small clearance. Consume the normal component
+ // of each collision but keep the motion parallel to the facade or roof.
+ let previousEye
+ const walls=obstacles.map(b=>[[b.x0-1.4,-2,b.z0-1.4],[b.x1+1.4,b.y1+1.4,b.z1+1.4]])
+ function slide(start,goal){
+  let p=start.slice()
+  for(let pass=0;pass<3;pass++){
+   const delta=goal.map((v,i)=>v-p[i])
+   let time=1,axis=-1
+   for(const [min,max] of walls){
+    let lo=-Infinity,hi=1,normal=-1
+    for(let i=0;i<3;i++){
+     if(Math.abs(delta[i])<1e-9){
+      if(p[i]<min[i]||p[i]>max[i]){hi=-Infinity;break}
+      continue
+     }
+     const a=(min[i]-p[i])/delta[i],b=(max[i]-p[i])/delta[i]
+     if(Math.min(a,b)>lo){lo=Math.min(a,b);normal=i}
+     hi=Math.min(hi,Math.max(a,b))
+     if(hi<lo)break
+    }
+    if(lo>=0&&lo<=hi&&lo<time){axis=normal;time=lo}
+   }
+   if(axis<0)return goal
+   p=p.map((v,i)=>v+delta[i]*time)
+   p[axis]-=Math.sign(delta[axis])*.001
+   goal[axis]=p[axis]
+  }
+  return p
+ }
  function camera(t,W,H,x,y,size,model){
   const {target,radius,view}=model
-  const angle=view.pitch*t+1.4*(1-t),turn=view.turn-.42*(1-t)
-  const distance=radius*4.5+390*(1-t)**1.55
-  const lens=size*1.72*view.zoom
-  return {angle,turn,distance,lens,x,y,focus:[target[0],target[1],-target[2]]}
+  const pitch=Math.max(0,view.pitch)*t+1.4*(1-t),yaw=view.turn-.42*(1-t)
+  const orbit=Math.max(radius+1.6,radius*2.7/view.zoom)+390*(1-t)**1.55
+  const height=target[1]+orbit*Math.sin(pitch)
+  const ground=Math.min(1,Math.max(0,-view.pitch*6/Math.PI))*t
+  const goal=[target[0]-orbit*Math.cos(pitch)*Math.sin(yaw),
+    Math.max(1.6,height+(1.6-height)*ground),
+    target[2]+orbit*Math.cos(pitch)*Math.cos(yaw)]
+  let eye=slide(previousEye||[0,450,0],goal)
+  // Ease out of contact instead of snapping to the full orbit past a corner.
+  if(previousEye&&t===1&&!view.instant){
+   const delta=eye.map((v,i)=>v-previousEye[i])
+   const limit=Math.max(1.5,orbit*.065)
+   const travel=Math.hypot(...delta)
+   if(travel>limit){
+    eye=slide(previousEye,previousEye.map((v,i)=>v+delta[i]*limit/travel))
+    if(Math.hypot(...eye.map((v,i)=>v-previousEye[i]))>.0001)view.again=true
+   }
+  }
+  previousEye=eye
+  const [dx,dy,dz]=eye.map((v,i)=>v-target[i])
+  const span=Math.hypot(dx,dz)
+  const angle=Math.atan2(dy,span),turn=span<1e-6?yaw:Math.atan2(-dx,dz)
+  return {angle,turn,distance:Math.max(1.1,Math.hypot(span,dy)),lens:size*1.02,x,y,focus:[target[0],target[1],-target[2]]}
  }
  function projection(cam,[X,Y,Z]){
   const [fx,fy,fz]=cam.focus
@@ -294,21 +337,20 @@ function createDistrict(surface){
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW)
  function bind(buf){
  gl.bindBuffer(gl.ARRAY_BUFFER,buf)
- for(const [name,n,offset] of [['point',3,0],['uv',2,12],['material',3,20],['districtBlock',2,32]]){
+ for(const [name,n,offset] of [['point',3,0],['uv',2,12],['material',3,20]]){
   const location=gl.getAttribLocation(program,name)
-  gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,n,gl.FLOAT,false,40,offset)
+  gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,n,gl.FLOAT,false,32,offset)
  }
  }
  const dynamic=gl.createBuffer()
  const cameraLoc=gl.getUniformLocation(program,'camera'),frameLoc=gl.getUniformLocation(program,'frame')
- const count=data.length/10
+ const count=data.length/8
  data.length=0
  gl.clearColor(1,.72,.47,1);gl.enable(gl.DEPTH_TEST)
  gl.blendFunc(gl.ONE,gl.ONE)
  return renderer((t,W,H,x,y,size,model)=>{
   const cam=camera(t,W,H,x,y,size,model)
   gl.uniform3fv(gl.getUniformLocation(program,'focus'),cam.focus)
-  gl.uniform2fv(gl.getUniformLocation(program,'support'),model.support)
   const [ix,iy,iz]=model.impact
   gl.uniform4f(gl.getUniformLocation(program,'damage'),ix-33,iy,-iz,model.hit?1:0)
   bind(buffer)
@@ -325,14 +367,14 @@ function createDistrict(surface){
    const sun=Math.max(0,(b[2]-a[2])/len)
    function add(i){
     const [X,Y,Z]=world[i],p=pts[i]
-    const u=cap?p[0]:((p[0]-a[0])*(b[0]-a[0])+(p[2]-a[2])*(b[2]-a[2]))/len
-    vertices.push(X-33,Y,-Z,u*model.unit,(cap?p[2]:p[1])*model.unit,cap?9:8,k+1,sun,0,0)
+    const u=pts.arch?p[0]+40:cap?p[0]:((p[0]-a[0])*(b[0]-a[0])+(p[2]-a[2])*(b[2]-a[2]))/len
+    vertices.push(X-33,Y,-Z,u*model.unit,(cap?p[2]:p[1])*model.unit,pts.vault?10:cap?9:8,pts.arch?1:k+1,sun)
    }
    for(let i=2;i<pts.length;i++){add(0);add(i-1);add(i)}
   }
   bind(dynamic)
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW)
-  gl.drawArrays(gl.TRIANGLES,0,vertices.length/10)
+  gl.drawArrays(gl.TRIANGLES,0,vertices.length/8)
   bind(buffer)
   gl.enable(gl.BLEND);gl.depthMask(false)
   gl.drawArrays(gl.TRIANGLES,solid,count-solid)
@@ -364,7 +406,8 @@ function towerPose(faces,unit,u,edge,fall,obstacles){
  const foot=Math.max(...vertices.filter(p=>p[1]<1e-7).map(along))
  let end=Math.PI/2
  for(const p of vertices)if(p[1]>1e-6)end=Math.min(end,Math.atan2(p[1],along(p)-foot))
- const near=obstacles.filter(b=>b.range<100)
+ const reach=Math.max(...vertices.map(p=>Math.hypot(...p)))*unit+2*Math.abs(foot)*unit+1
+ const near=obstacles.filter(b=>b.range<reach)
  function pose(t){
   const theta=t*end,tilt=u*(1-t)
   const a=Math.sin(tilt),b=Math.cos(tilt),s=Math.sin(theta),c=Math.cos(theta)
@@ -382,7 +425,6 @@ function towerPose(faces,unit,u,edge,fall,obstacles){
   const transform=p=>{const v=raw(p);v[1]+=.06-bottom;return v}
   return transform
  }
- let support=[0,0]
  function hit(t){
   const transform=pose(t)
   for(const face of faces){
@@ -390,7 +432,7 @@ function towerPose(faces,unit,u,edge,fall,obstacles){
    for(const box of near){
     if(pts.every(p=>p[0]<box.x0)||pts.every(p=>p[0]>box.x1)||pts.every(p=>p[2]<box.z0)||pts.every(p=>p[2]>box.z1)||pts.every(p=>p[1]>box.y1))continue
     const point=contactPolygon(pts,box.planes)
-    if(point){support=box.blockCenter;return point}
+    if(point){return point}
    }
   }
  }
@@ -413,7 +455,7 @@ function towerPose(faces,unit,u,edge,fall,obstacles){
   const low=vertices.map(resting).filter(p=>p[1]<.08)
   impact=low.reduce((a,b)=>along(a)>along(b)?a:b)
  }
- return {pose,stop,support,impact,supported:stop<.99999}
+ return {pose,stop,impact,supported:stop<.99999}
 }
 function makeTownModel(faces,unit,tilt,edge,progress,obstacles,cache,key){
  if(!cache.plan||cache.key!==key){
@@ -429,7 +471,7 @@ function makeTownModel(faces,unit,tilt,edge,progress,obstacles,cache,key){
  }
  const target=bounds.map((x,i)=>(x+max[i])/2)
  const radius=Math.hypot(...target.map((x,i)=>x-bounds[i]))
- return {faces,world,unit,transform,target,radius,support:plan.support,impact:plan.impact,supported:plan.supported}
+ return {faces,world,unit,transform,target,radius,impact:plan.impact,supported:plan.supported}
 }
 function impactFX(ctx,project,point,age){
  const [x,y,z]=point
@@ -457,4 +499,27 @@ function impactFX(ctx,project,point,age){
   ctx.translate(-a[0],-a[1])
  }
  ctx.restore()
+}
+
+// Split the two concave end faces into solid piers and strips above the vault.
+// All strips use the same facade coordinates to keep window rows continuous.
+function openArch(faces){
+ // Run the horizontal texture axis through the depth of the opening.
+ const out=faces.slice(2).map(([a,b,c,d],i)=>{
+  const face=[a,d,c,b]
+  if(i>=2&&i<faces[0].length-5)face.vault=true
+  return face
+ })
+ for(const face of faces.slice(0,2)){
+  const roof=face.at(-1)[1],up=([x,y,z])=>[x,roof,z]
+  function strip(a,b){
+   const quad=[a,b,up(b),up(a)]
+   quad.arch=true
+   out.push(quad)
+  }
+  strip(face[0],face[1])
+  for(let i=2;i<face.length-5;i++)strip(face[i],face[i+1])
+  strip(face.at(-4),face.at(-3))
+ }
+ return out
 }

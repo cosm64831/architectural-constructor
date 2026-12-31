@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-htQiHYSE+B4iGZZMenbA7UVFMYaK8q96SpWtXrb3L2w='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-+R80qW3UUmY4Ws4rkjXWfkIAUYMOWxOAwD4wCmfFUS4='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания или макета, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -689,7 +689,7 @@ const initialAngles=[20,26,0],rad=PI/180
 let building=true, unit=tr('м')
 const presets=[
  {values:inputs.map(i=>i.defaultValue),max:[60,40,40,40,40,40,90,60,5000,360]},
- {values:[100,20,24,20,24,0,0,0,10000,0],max:[1000,300,300,300,300,300,90,200,1000000,360]}
+ {values:[100,20,24,20,24,0,0,0,10000,0],max:[300,300,300,300,300,300,90,200,1000000,360]}
 ]
 const kinds={
  triangle:['Треугольная призма'],polygon:['Правильная многогранная призма','Число граней',3,32,8],
@@ -704,12 +704,12 @@ const kinds={
  stack:['Составная фигура']
 }
 const extra=$('#extra'),options=$('#shapeOptions')
-for(const [id,[name]] of Object.entries(kinds))extra.add(new Option(tr(name),id))
+for(const [id,[name]] of Object.entries(kinds))if(id!=="dome")extra.add(new Option(tr(name),id))
 // Use the same order and labels for the native picker and the glass menu.
 const shapeGroups=[
  ['Основные фигуры','0','1','2','3','4','5'],
  ['Призмы и профили','triangle','polygon','twist','ell','tee'],
- ['Тела вращения и цилиндры','ellipse','tube','hyper','dome'],
+ ['Тела вращения и цилиндры','ellipse','tube','hyper'],
  ['Сложные формы','steps','inverse','arch','stack']
 ].map(([title,...ids])=>{
  const group=document.createElement('optgroup')
@@ -990,7 +990,7 @@ function editParts(active=0){
 }
 function setSpec(obj){
  spec=obj;meshKey='';extra.value=spec?.kind||''
- const kind=extra.value
+ const kind=spec?.kind||extra.value
  const aside=$('aside')
  for(const [cls,on] of [['custom',!!spec],['assembly',kind==='stack'],['dome',kind==='dome']])aside.classList.toggle(cls,on)
  $('#shapeMethod').hidden=!spec
@@ -1743,7 +1743,7 @@ const flight=inTown?Math.max(0,Math.min(1,(cityMix-.18)/.82)):1
 const approach=flight*flight*(3-2*flight)
 let cityXY=null
 if(inTown){
- pitch=Math.max(.15,Math.min(1.47,pitch+.14))
+ pitch=Math.max(-PI/6,Math.min(PI/2,pitch))
  yaw-=.24
  roll=0
 }
@@ -1815,15 +1815,17 @@ if(inTown){
   const j=(i+1)%base.length
   return [p,base[j],top[j],top[i]]
  })]
- const faces=original
+ // Only split the concave front and back in the solid view.
+ const faces=spec?.kind==='arch'?openArch(original):original
  let width=0
  for(const face of faces)for(const p of face)width=Math.max(width,Math.abs(p[0]),Math.abs(p[2]))
- const unitScale=Math.min(14/Math.max(.01,width),88/H,building ? .78:1.8)
+ const unitScale=Math.min(14/Math.max(.01,width),building ? .78:1.8)
  const key=[mesh?meshKey:'basic',round,H,A,B,C,D,S,unitScale,u,nx,ny,progress>0].join('|')
  const model=makeTownModel(faces,unitScale,u,edge,progress,cityPaint.obstacles,townCache,key)
- model.view={pitch,turn:-yaw,zoom:zoomFactor*(drafting ? .78:1)}
+ model.view={instant:reduced(),pitch,turn:-yaw,zoom:zoomFactor*(drafting ? .78:1)}
  model.hit=down
  const view=cityPaint(approach,W,V,(rect.left+screen[0])*ratio,(rect.top+editorScroll.scrollTop+screen[1])*ratio,size,model)
+ if(model.view.again&&!cityFlight)fitDistrict()
  const local=p=>{
   const pt=view(p)
   return pt?[pt[0]/ratio-rect.left,pt[1]/ratio-rect.top-editorScroll.scrollTop]:[-1000,-1000]
@@ -2131,7 +2133,7 @@ function rotate(i,delta){
  stopCamera()
  if(cityOn&&i===2)i=1
  const value=angles[i]+delta
- target[i]=angles[i]=cityOn&&i===0?Math.min(76,Math.max(1,value)):value
+ target[i]=angles[i]=cityOn&&i===0?Math.min(90,Math.max(-30,value)):value
 }
 c.onkeydown=e=>{
 let action={ArrowLeft:[1,-5],ArrowRight:[1,5],ArrowUp:[0,-5],ArrowDown:[0,5],KeyQ:[2,-5],KeyE:[2,5]}[e.code]
@@ -2151,7 +2153,7 @@ function animateCamera(now){
    velocity[i]*=decay
    if(Math.abs(velocity[i])*tau<.02)velocity[i]=0
   }
-  if(cityOn&&i===0)target[i]=Math.min(76,Math.max(1,target[i]))
+  if(cityOn&&i===0)target[i]=Math.min(90,Math.max(-30,target[i]))
   angles[i]+=(target[i]-angles[i])*blend
   if(Math.abs(target[i]-angles[i])<.01)angles[i]=target[i]
   if(angles[i]!==target[i]||(!drag&&velocity[i]))moving=true
@@ -2213,7 +2215,7 @@ document.addEventListener('pointermove',e=>{
  for(let i=0;i<3;i++){
   const step=-delta[i]*gain
   target[i]+=step
-  if(cityOn&&i===0)target[i]=Math.min(76,Math.max(1,target[i]))
+  if(cityOn&&i===0)target[i]=Math.min(90,Math.max(-30,target[i]))
   velocity[i]+=mix*(Math.max(-.55,Math.min(.55,step/dt))-velocity[i])
  }
  Object.assign(drag,{x:e.clientX,y:e.clientY,time:e.timeStamp})
@@ -2434,7 +2436,7 @@ function travel(enter){
  const start=cityMix,end=enter?1:0
  cityViewport()
  cityOn=enter
- if(enter)angles[0]=target[0]=Math.min(76,Math.max(1,angles[0]))
+ if(enter)angles[0]=target[0]=Math.min(90,Math.max(-30,angles[0]))
  cityText()
  cityBusy=false
  cityButton.removeAttribute('aria-busy')
@@ -2473,7 +2475,7 @@ cityButton.onclick=async()=>{
    if(typeof createDistrict!=='function'){
     await new Promise((resolve,reject)=>{
      const tag=document.createElement('script')
-     tag.src='city.js?v=4';tag.onload=resolve;tag.onerror=reject
+     tag.src='city.js?v=5';tag.onload=resolve;tag.onerror=reject
      document.head.append(tag)
     })
    }
