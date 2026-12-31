@@ -30,7 +30,7 @@ function createDistrict(surface){
     const w=24+rand()*10,d=26+rand()*8
     const k=rand()*100
     let h=Math.round((14+rand()**1.5*145)/3.5)*3.5
-    if(Math.abs(X+w/2)<50&&j<4)h=[0,68,39,98][j]*(.78+.48*rand())
+    if(Math.abs(X+w/2)<50&&j<4)h=(j<0?12:[0,68,39,98][j])*(.78+.48*rand())
     if(Math.abs(X+w/2)<100&&j===0)h=46+rand()*42
     const near=Math.abs(i)<4&&j<7
     blocks.push([X,Z,w,d,h,k])
