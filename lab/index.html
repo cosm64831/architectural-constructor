@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-sGh9FgfRFK+ys0gzyi09K2K3nZnQmN9GJucIN3YR5lI='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-o7EhkDVBMpM5XQ4zawplzsEflWUi8qSAlLqvlJCFkDQ='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -1724,9 +1724,9 @@ const lengthText=n=>cmNumber.format(n)+' '+unit
 const symbols=[
  ['α',fmt(T)+'°'],[tr('αкр'),fmt(limit)+'°'],['α₀',fmt(calm)+'°'],['d',lengthText(arm)],[tr('hц'),lengthText(z)],
  ['β',displayValue($('#direction'))+'°'],['v',displayValue($('#speed'))+tr(' м/с')],['F',forceText(force)],
- ['ρ',tr('1,225 кг/м³')],['Cd','1'],['A',cmNumber.format(area)+tr(' м²')],[tr('hв'),lengthText(pressureHeight)]
+ ['ρ',tr('1,225 кг/м³')],['A',cmNumber.format(area)+tr(' м²')],[tr('hв'),lengthText(pressureHeight)]
 ]
-const visibleSymbols=symbols.filter(([symbol])=>speed>0 ? symbol!=='Cd' : ['α',tr('αкр'),'d',tr('hц')].includes(symbol))
+const visibleSymbols=symbols.filter(([symbol])=>speed>0 || ['α',tr('αкр'),'d',tr('hц')].includes(symbol))
 const legendKey=[cityOn,english,mass,limit,calm,load,wx,wy,gx,gb,z,...visibleSymbols].join("|")
 if(legendKey!==lastLegend){
  lastLegend=legendKey
@@ -1743,7 +1743,7 @@ if(legendKey!==lastLegend){
  const rule=simple?
   [label+' = α₀ − arcsin(K / R)','R = √(d² + '+hc+'²)','K = F · '+hp+' · cos β / (m · g)']:
   [label+' = arccos(K / R) − arctg(B / D)','R = √(D² + B²),  B = '+hc+' · cos φ','K = F · '+hp+' · cos(β − φ) / (m · g)']
- $('#windRule').textContent=[...rule,'F = ρ · Cd · A · v² / 2'].join('\n')
+ $('#windRule').textContent=[...rule,'F = ρ · A · v² / 2'].join('\n')
 }
 
 shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
