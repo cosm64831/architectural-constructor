@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-swr4FFhPot3BBc0tfRLitMOnRL6RtLCD2cWeiCNtqx8='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-swr4FFhPot3BBc0tfRLitMOnRL6RtLCD2cWeiCNtqx8='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
 <meta property="og:url" content="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -25,6 +25,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
+<style>
+@media (any-pointer:coarse){
+ html,body,iframe,button,a,input,select,summary,[role=button]{touch-action:pan-x pan-y}
+ body input:not([type=range]),body select,body textarea{font-size:16px!important}
+}
+</style>
+<script>(()=>{
+ if(!navigator.maxTouchPoints&&!matchMedia('(pointer:coarse)').matches)return
+ const options={capture:true,passive:false}
+ function blockZoom(event){
+  if(event.cancelable&&(event.type!=='touchmove'||event.touches.length>1))event.preventDefault()
+ }
+ for(const type of ['gesturestart','gesturechange','touchmove'])document.addEventListener(type,blockZoom,options)
+})()</script>
 <script>
 if ('serviceWorker' in navigator && window === window.top) addEventListener('load',()=> navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).catch(console.error),{once:true})
 </script>
@@ -640,6 +654,7 @@ body.inCity #editorScroll main article{
 #windRule>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;margin-top:7px}
 #windRule>div>span{white-space:nowrap}
 #windRule .fraction{vertical-align:middle}
+.inCity #formulaPanel{display:none}
 #formulas .math{font:clamp(15px,1.25vw,18px)/1.5 Georgia,serif;text-align:center;white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <div id="editorScroll"><header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Сохранить проект</button><button id="openProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
