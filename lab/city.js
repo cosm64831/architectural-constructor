@@ -145,6 +145,49 @@ function createDistrict(surface){
  varying float dist;
  uniform vec4 camera;
  uniform vec4 damage;
+ uniform float storey;
+ uniform vec3 eye;
+ // Intersect each view ray with a room and solid furniture in facade coordinates.
+ void furnishing(vec3 origin,vec3 inv,vec3 lo,vec3 hi,vec3 paint,inout float nearest,inout vec3 shade){
+  vec3 a=(lo-origin)*inv,b=(hi-origin)*inv;
+  vec3 l=min(a,b),r=max(a,b);
+  float nearT=max(max(l.x,l.y),l.z);
+  if(nearT>=0. && nearT<nearest && nearT<min(min(r.x,r.y),r.z)){
+   nearest=nearT;
+   shade=paint*(nearT==l.y?1.18:nearT==l.x?.67:.88);
+  }
+ }
+ vec3 suite(vec2 grid,vec2 dir,float seed){
+  vec3 origin=vec3(fract(grid),0.);
+  vec3 inv=1./vec3(mix(vec2(-1.),vec2(1.),step(vec2(0.),dir))*max(abs(dir),vec2(.0001)),1.);
+  vec3 end=(step(vec3(0.),inv)-origin)*inv;
+  float t=min(1.,min(end.x,end.y));
+  vec3 q=origin+t/inv;
+  vec3 wall=mix(vec3(.46,.52,.54),vec3(.89,.79,.65),seed);
+  vec3 shade=wall*(t==end.x?.66:1.);
+  if(t==end.y){
+   shade=q.y<.5?vec3(.35,.22,.14):vec3(.87,.84,.77);
+   if(q.y>.5 && abs(q.x-.5)<.21 && abs(q.z-.55)<.045)shade=vec3(1.85,1.6,1.14);
+  }else if(t==1. && abs(q.x-.37)<.19 && abs(q.y-.59)<.14){
+   shade=abs(q.x-.37)<.17&&abs(q.y-.59)<.117?vec3(.15,.31,.35):vec3(.13,.09,.07);
+  }
+  vec3 fabric=mix(vec3(.13,.31,.34),vec3(.64,.31,.16),seed);
+  if(seed>.45){
+   furnishing(origin,inv,vec3(.09,0.,.61),vec3(.67,.16,.86),fabric,t,shade);
+   furnishing(origin,inv,vec3(.09,.15,.81),vec3(.67,.31,.88),fabric,t,shade);
+   furnishing(origin,inv,vec3(.2,.1,.31),vec3(.54,.14,.51),vec3(.76,.54,.32),t,shade);
+   furnishing(origin,inv,vec3(.32,0.,.36),vec3(.42,.1,.47),vec3(.21,.16,.12),t,shade);
+  }else{
+   furnishing(origin,inv,vec3(.1,.22,.45),vec3(.74,.25,.72),vec3(.68,.46,.3),t,shade);
+   furnishing(origin,inv,vec3(.15,0.,.49),vec3(.26,.22,.69),wall,t,shade);
+   furnishing(origin,inv,vec3(.61,0.,.49),vec3(.65,.22,.69),wall,t,shade);
+   furnishing(origin,inv,vec3(.32,.25,.57),vec3(.53,.39,.595),vec3(.09,.13,.16),t,shade);
+   furnishing(origin,inv,vec3(.35,0.,.33),vec3(.5,.27,.43),fabric,t,shade);
+  }
+  furnishing(origin,inv,vec3(.79,0.,.59),vec3(.95,.68,.93),vec3(.31,.2,.13),t,shade);
+  return shade*(seed>.61?vec3(1.12,.84,.52):vec3(.38,.53,.67));
+ }
+
  float hash(vec2 a){
   vec3 q=fract(vec3(a.xyx)*vec3(.1031,.1030,.0973));
   q+=dot(q,q.yzx+33.33);
@@ -201,7 +244,7 @@ function createDistrict(surface){
    if(abs(crossing-35.)<1.65&&road<14.)color+=.39*stripe(p.x/1.2,.56);
    if(abs(road-12.)<1.1&&crossing>39.)color+=.36*stripe(p.z/1.2,.56);
   }else if(m.x>7.5){
-   vec2 uv=v/vec2(1.68,3.22);
+   vec2 uv=v/vec2(1.68,storey);
    vec2 st=fract(uv);
    float room=hash(floor(uv)+k);
    float light=step(.77,room);
@@ -212,6 +255,28 @@ function createDistrict(surface){
    color*=1.-.74*stripe(uv.y,.18);
    color=mix(color,vec3(.78,.74,.59),max(stripe(uv.x,.059),stripe(uv.y,.035)));
    color=mix(color,pane*.73+vec3(.17,.14,.08),smoothstep(.45,1.6,max(footprint(uv.x),footprint(uv.y))));
+   if(m.x<8.5){
+    vec2 grid=uv*vec2(.33333333,1.);
+    vec2 ray=vec2(0.);
+    #ifdef USE_AA
+     vec3 dx=dFdx(p),dy=dFdy(p),normal=normalize(cross(dx,dy));
+     vec3 tangent=normalize(dx*dFdy(v.y)-dy*dFdx(v.y)+vec3(.0000001));
+     vec3 up=normalize(dy*dFdx(v.x)-dx*dFdy(v.x)+vec3(.0000001));
+     float orientation=sign(dFdx(v.x)*dFdy(v.y)-dFdx(v.y)*dFdy(v.x));
+     vec3 look=normalize(p-eye);
+     ray=orientation*vec2(dot(look,tangent)*.86,dot(look,up)*1.3)/max(.17,abs(dot(look,normal)));
+    #endif
+    float detail=1.-smoothstep(.07,.25,max(footprint(grid.x),footprint(grid.y)));
+    float seam=max(stripe(uv.x,.047),stripe(uv.y,.039));
+    float slab=max(stripe(uv.y,.097),stripe(grid.x,.029));
+    if(detail>.001){
+     vec3 inside=suite(grid,ray,hash(floor(grid)+k));
+     float openBay=damage.w*(1.-smoothstep(3.,9.,distance(p,damage.xyz)));
+     color=mix(color,inside,detail*(.77+.23*openBay));
+     color=mix(color,vec3(.17,.19,.18),slab*detail);
+     color=mix(color,vec3(.73,.7,.57),seam*detail*(1.-openBay));
+    }
+   }
    if(m.x>8.5){
     color=vec3(.27,.315,.33)+.095*hash(floor(v/2.4))+.0175;
     color*=1.-.52*max(stripe(v.x/2.4,.022),stripe(v.y/2.4,.022));
@@ -219,8 +284,8 @@ function createDistrict(surface){
    if(m.x>9.5)color=vec3(.20,.24,.25)+.045*hash(floor(v*.8));
    if(damage.w>0.){
     float reach=distance(p,damage.xyz)+room*3.;
-    if(reach<9.)color*=.19+.6*hash(floor(v*2.));
-    if(reach<12.&&room<.21)discard;
+    if(reach<9.&&room>.28)color*=.24+.6*hash(floor(v*2.));
+    if(reach<12.&&room<.21&&m.x>8.5)discard;
    }
    gl_FragColor=vec4(color,1.);return;
   }else if(m.x<1.5){
@@ -441,6 +506,9 @@ function createDistrict(surface){
   const cam=camera(t,W,H,x,y,size,model)
   gl.uniform1f(gl.getUniformLocation(program,'clock'),model.view.instant?0:performance.now()*.001)
   gl.uniform3fv(gl.getUniformLocation(program,'focus'),cam.focus)
+  const horizontal=cam.distance*Math.cos(cam.angle)
+  gl.uniform3f(gl.getUniformLocation(program,'eye'),cam.focus[0]-54-horizontal*Math.sin(cam.turn),cam.focus[1]+cam.distance*Math.sin(cam.angle),cam.focus[2]-horizontal*Math.cos(cam.turn))
+  gl.uniform1f(gl.getUniformLocation(program,'storey'),model.storey)
   const [ix,iy,iz]=model.impact
   gl.uniform4f(gl.getUniformLocation(program,'damage'),ix-54,iy,-iz,model.hit?1:0)
   bind(buffer)
@@ -575,31 +643,44 @@ function makeTownModel(faces,unit,tilt,edge,progress,obstacles,cache,key){
  return {faces,world,unit,transform,target,radius,impact:plan.impact,supported:plan.supported}
 }
 function impactFX(ctx,project,point,age){
- const [x,y,z]=point
+ const [x,y,z]=point,ground=.06
  const rand=i=>Math.abs(Math.sin(i*78.123)*10007)%1
+ let active=false
  ctx.save()
- for(let i=1;i<76;i++){
-  const dx=rand(i)*2-1,dz=rand(i+83)*2-1
-  const t=Math.min(1,age/(.46+rand(i+19)*.45))
-  const puff=i<38
-  if(puff&&age>=1.65)continue
-  const h=puff?age*(3+rand(i+1)*6):4*t*(1-t)*(2+rand(i+7)*5)
-  const d=puff?age*10:12*t
-  const a=project([x+dx*d,y+h+.22,z+dz*d])
-  ctx.translate(...a)
+ for(let i=1;i<90;i++){
+  const puff=i<44
+  const angle=i*2.39996,dx=Math.cos(angle),dz=Math.sin(angle)
+  const v=1+rand(i+3)*(puff?3:7),gravity=puff?4.6+rand(i+9)*2:9.81
+  const fall=(v+Math.sqrt(v*v+2*gravity*Math.max(0,y+.16-ground)))/gravity
+  const t=Math.min(age,fall),after=age-fall
+  if(puff&&after>=1.35)continue
+  if(after<(puff?1.35:.52))active=true
+  const bounce=after>0&&after<.52&&!puff?1.7*after*(.52-after):0
+  const h=after>=0?ground+bounce:y+.16+v*t-.5*gravity*t*t
+  const d=(2+rand(i)*7)*(1-Math.exp(-t*1.8))+t*(.28+rand(i+5))+
+   (after>0?(puff?after*2.3:Math.min(after,.52)*1.6):0)
+  const pos=[x+dx*d,h,z+dz*d],a=project(pos)
+  if(!a||a[0]<-150||a[1]<-150)continue
+  const b=project([pos[0]+1,h,pos[2]]),c=project([pos[0],h,pos[2]+1])
+  const scale=Math.min(22,Math.max(.6,Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(c[0]-a[0],c[1]-a[1])))
+  ctx.save();ctx.translate(...a)
   if(puff){
-   const r=(4+age*22)*(.6+rand(i))
+   const r=Math.min(130,scale*(.45+rand(i)*1.2+Math.min(t,2)*.85+Math.max(0,after)*3))
    const cloud=ctx.createRadialGradient(0,0,0,0,0,r)
-   cloud.addColorStop(0,'#f1d2ad');cloud.addColorStop(1,'#beada000')
-   ctx.globalAlpha=.27*Math.pow(1-age/1.65,1.4)
+   cloud.addColorStop(0,'#ead2b4');cloud.addColorStop(1,'#a7958400')
+   ctx.globalAlpha=(.19+.08*rand(i))*Math.min(1,age*8)*(1-Math.max(0,after)/1.35)
    ctx.fillStyle=cloud;ctx.fillRect(-r,-r,2*r,2*r)
   }else{
-   ctx.globalAlpha=.92;ctx.fillStyle=i%4?'#55483c':'#ddaa71'
-   ctx.save();ctx.rotate(t*i);ctx.fillRect(-1,-1,1.2+rand(i+2)*4,2.4);ctx.restore()
+   const size=Math.max(1.25,scale*(.12+rand(i+2)*.48))
+   ctx.rotate((t+Math.min(.52,Math.max(0,after)))*(2+i%8))
+   ctx.fillStyle=i%4?'#594e45':'#bb9976'
+   ctx.fillRect(-size/2,-size*.32,size,size*.64)
+   ctx.fillStyle='#d6c4a8';ctx.fillRect(-size/2,-size*.32,size,size*.14)
   }
-  ctx.translate(-a[0],-a[1])
+  ctx.restore()
  }
  ctx.restore()
+ return active
 }
 
 // Split the two concave end faces into solid piers and strips above the vault.
@@ -679,6 +760,7 @@ function courtyard(r,inner,H){
  return result
 }
 function finishBuilding(model,hull,H,tube){
+ model.storey=H/Math.max(1,Math.round(H/3.22))
  const {transform}=model
  const keep=model.faces.map((f,i)=>f.every(p=>p[1]===0)?-1:i).filter(i=>i>=0)
  model.faces=keep.map(i=>model.faces[i])

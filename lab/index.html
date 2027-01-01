@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-swr4FFhPot3BBc0tfRLitMOnRL6RtLCD2cWeiCNtqx8='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-picd3KEMAP4ldElg6zkuozOeLAUZ4W9poGrM+3r1SV4='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -1904,9 +1904,9 @@ if(inTown){
  if(down){
   if(model.supported)$('#state').textContent=english?'Resting on a nearby building':'Опора на соседнее здание'
   impactStart??=performance.now()
-  const age=reduced()?2:(performance.now()-impactStart)/1000
-  impactFX(g,local,model.impact,age)
-  if(age<1.65&&!impactFrame)impactFrame=requestAnimationFrame(()=>{impactFrame=0;draw()})
+  const age=reduced()?Infinity:(performance.now()-impactStart)/1000
+  const airborne=impactFX(g,local,model.impact,age)
+  if(airborne&&!impactFrame&&!trafficTimer)impactFrame=requestAnimationFrame(()=>{impactFrame=0;draw()})
  }
  if(tipped)return
 }
@@ -2660,7 +2660,7 @@ cityButton.onclick=async()=>{
    if(typeof createDistrict!=='function'){
     await new Promise((resolve,reject)=>{
      const tag=document.createElement('script')
-     tag.src='city.js?v=9';tag.onload=resolve;tag.onerror=reject
+     tag.src='city.js?v=10';tag.onload=resolve;tag.onerror=reject
      document.head.append(tag)
     })
    }
