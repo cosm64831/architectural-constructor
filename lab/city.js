@@ -137,7 +137,8 @@ function createDistrict(surface){
   gl_Position=vec4(plane*frame.xy+frame.zw*dist,dist*1.0008-2.,dist);
   v=uv;m=material;p=pos;
  }`
- const pixel=`
+ const aa=gl&&gl.getExtension('OES_standard_derivatives')
+ const pixel=(aa?'#extension GL_OES_standard_derivatives : enable\n#define USE_AA\n':'')+`
  precision highp float;
  varying vec2 v;
  varying vec3 m,p;
@@ -149,12 +150,24 @@ function createDistrict(surface){
   q+=dot(q,q.yzx+33.33);
   return fract((q.x+q.y)*q.z);
  }
- float stripe(float x,float w){return step(fract(x),w);}
+ float footprint(float x){
+ #ifdef USE_AA
+  return max(.001,fwidth(x));
+ #else
+  return .025;
+ #endif
+ }
+ float stripe(float x,float w){
+  float px=footprint(x);
+  float d=abs(fract(x-.5*w+.5)-.5);
+  float cover=clamp((.5*(w+px)-d)/px,0.,min(1.,w/px));
+  return mix(cover,w,smoothstep(.35,1.,px));
+ }
  void main(){
   float k=m.y;
   if(m.x>11.5){
    vec3 concrete=mix(vec3(.3,.34,.36),vec3(.68,.57,.43),m.z);
-   concrete+=hash(floor(v*14.))*.06;
+   concrete+=(.018+.018*hash(floor(v*3.)));
    if(m.x<12.5){
     concrete*=.57+.43*smoothstep(.04,1.25,p.y);
     if(fract(v.x/3.)<.018||fract(v.y)<.035)concrete*=.72;
@@ -169,7 +182,7 @@ function createDistrict(surface){
    gl_FragColor=vec4(vec3(.66,.84,.93)*m.y,1.);
    return;
   }
-  float grain=hash(gl_FragCoord.xy);
+  
   vec3 color;
   vec3 amber=vec3(1.,.58,.24);
   float haze=1.-exp(-max(0.,dist-camera.z+45.)*.0026);
@@ -177,8 +190,8 @@ function createDistrict(surface){
   if(m.x<.5){
    vec2 q=mod(p.xz+vec2(54.,46.),vec2(108.,92.))-vec2(54.,46.);
    float road=abs(q.x),crossing=abs(q.y);
-   float reflection=pow(hash(floor(p.xz*vec2(3.,.18))),4.);
-   color=vec3(.105,.15,.164)+vec3(.065,.066,.075)*sin(road*1.8)+grain*.038;
+   float reflection=mix(pow(hash(floor(p.xz*vec2(1.4,.18))),4.),.2,smoothstep(.3,1.4,footprint(p.x*1.4)));
+   color=vec3(.105,.15,.164)+vec3(.065,.066,.075)*sin(road*1.8)+.019;
    color+=vec3(.58,.26,.08)*reflection*step(road,13.);
    if(crossing>40.)color*=.8;
    if(road<13.&&crossing<32.){
@@ -196,11 +209,12 @@ function createDistrict(surface){
    pane=mix(pane,vec3(.99,.56,.23),m.z*.69);
    color=pane*(.71+room*.35);
    if(light>.5)color=mix(color,vec3(1.,.81,.44),room);
-   if(st.y<.18)color*=.26;
-   if(st.x<.059||st.y<.035)color=vec3(.78,.74,.59);
+   color*=1.-.74*stripe(uv.y,.18);
+   color=mix(color,vec3(.78,.74,.59),max(stripe(uv.x,.059),stripe(uv.y,.035)));
+   color=mix(color,pane*.73+vec3(.17,.14,.08),smoothstep(.45,1.6,max(footprint(uv.x),footprint(uv.y))));
    if(m.x>8.5){
-    color=vec3(.27,.315,.33)+.095*hash(floor(v/2.4))+.035*grain;
-    if(min(fract(v.x/2.4),fract(v.y/2.4))<.022)color*=.48;
+    color=vec3(.27,.315,.33)+.095*hash(floor(v/2.4))+.0175;
+    color*=1.-.52*max(stripe(v.x/2.4,.022),stripe(v.y/2.4,.022));
    }
    if(m.x>9.5)color=vec3(.20,.24,.25)+.045*hash(floor(v*.8));
    if(damage.w>0.){
@@ -214,7 +228,7 @@ function createDistrict(surface){
    vec2 cell=floor(tile),st=fract(tile);
    float room=hash(cell+k),floorTint=hash(vec2(cell.y,k));
    float sun=m.z*smoothstep(.12,.85,rim)*(.4+.6*fract(k));
-   float glass=step(.09+mod(floor(k),3.)*.055,st.x)*step(.22,st.y)*step(st.y,.94);
+   float glass=(1.-stripe(tile.x,.09+mod(floor(k),3.)*.055))*stripe(tile.y-.22,.72);
    vec3 stone=mix(vec3(.085,.128,.146),vec3(.35,.355,.34),fract(k*.61));
    vec3 wall=stone*(.54+.35*m.z)+sun*vec3(.78,.415,.15);
    vec3 pane=mix(vec3(.018,.056,.07),vec3(.215,.33,.355),.18+.49*rim+.2*room);
@@ -222,19 +236,21 @@ function createDistrict(surface){
    pane+=vec3(.53,.235,.07)*sun*(.5+.45*room);
    float lit=step(.92+.066*sin(k),room);
    pane=mix(pane,vec3(1.,.65+.22*floorTint,.32+.34*room)*(.56+floorTint*.66),lit);
-   if(st.y>.85)pane*=.65;
+   pane*=1.-.35*stripe(tile.y-.85,.15);
+   float farFade=smoothstep(.32,1.2,max(footprint(tile.x),footprint(tile.y)));
+   pane=mix(pane,vec3(.095,.145,.17)+vec3(.48,.24,.10)*sun,farFade);
    color=mix(wall,pane,glass);
    color+=.05*stripe(tile.x,.032)+.055*stripe(tile.y,.033);
    color*=.6+.4*smoothstep(0.,24.,p.y);
    if(fract(k)>.53&&mod(cell.y,8.)<1.)color*=.64;
   }else if(m.x<2.5){
    color=vec3(.095,.15,.16)+m.z*rim*vec3(.68,.32,.095);
-   color*=.7+.25*hash(floor(v*1.8)+k);
+   color*=.78+.09*hash(floor(v*1.8)+k);
    if(min(v.x,v.y)<.45)color+=.16;
   }else if(m.x<4.5){
-   color=vec3(.14,.194,.20)*(.77+.3*hash(floor(v/2.5)));
+   color=vec3(.14,.194,.20)*(.86+.12*hash(floor(v/2.5)));
    color-=.035*max(stripe(v.x/2.5,.047),stripe(v.y/2.5,.047));
-   if(k==73.)color=vec3(.09,.21,.13)*(.85+grain*.25);
+   if(k==73.)color=vec3(.09,.21,.13)*.975;
    if(k==74.)color=vec3(.43,.365,.29);
    if(m.x>3.5){
     color+=.06+vec3(.075,.038,.01)*smoothstep(-30.,27.,p.x);
@@ -246,7 +262,7 @@ function createDistrict(surface){
   }else if(m.x<5.5){
    float n=hash(floor(v*15.)+k);
    if(length(v-1.)>.83+n*.17)discard;
-   color=vec3(.027,.09,.078)*(.4+.85*n)+vec3(.17,.089,.008)*n*v.y*(1.-v.x*.46);
+   color=vec3(.027,.09,.078)*(.65+.35*n)+vec3(.17,.089,.008)*n*v.y*(1.-v.x*.46);
   }else if(m.x<6.5){
    color=p.y>1.1?vec3(.14,.19,.2):abs(k)>.8?amber*.9:vec3(.16,.19,.19)*(.45+1.4*abs(k));
   }else{
@@ -258,7 +274,7 @@ function createDistrict(surface){
   vec3 fog=mix(vec3(.27,.345,.39),vec3(1.,.625,.36),smoothstep(.45,1.,haze));
   color=mix(color,fog,haze);
   color+=vec3(.36,.157,.039)*smoothstep(33.,110.,p.y)*m.z*step(m.x,2.5)*(1.-haze);
-  color+=(grain-.5)*.032;
+  
   gl_FragColor=vec4(color,1.);
  }`
 

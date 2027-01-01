@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-g/93yApTTGXjcA9BYczmwtl5ZZrPirnldzQwmBsSp9w='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-sGh9FgfRFK+ys0gzyi09K2K3nZnQmN9GJucIN3YR5lI='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -1851,7 +1851,7 @@ if(inTown){
  const unitScale=1
  const key=[mesh?meshKey:'basic',round,H,A,B,C,D,S,unitScale,u,nx,ny,progress>0].join('|')
  const model=makeTownModel(faces,unitScale,u,edge,progress,cityPaint.obstacles,townCache,key)
- model.view={instant:reduced(),pitch,turn:-yaw,zoom:zoomFactor*(drafting ? .78:1)}
+ model.view={instant:reduced(),pitch,turn:-yaw,zoom:zoomFactor}
  model.moving=tipped
  model.hit=down
  finishBuilding(model,mesh?mesh.hull:base.map(([x,y,z])=>[x,z]),H,tube)
@@ -1863,7 +1863,11 @@ if(inTown){
    if(cityOn&&!cityFlight&&!document.hidden&&phase==='ready')draw()
   },33)
  }
- const view=cityPaint(approach,W,V,(rect.left+screen[0])*ratio,(rect.top+editorScroll.scrollTop+screen[1])*ratio,size,model)
+ // The two layouts have different canvas bounds. Blend from a shared aerial frame.
+ const tFrame=Math.max(0,Math.min(1,(flight-.34)/.66))
+ const blendFrame=tFrame*tFrame*(3-2*tFrame)
+ const frame=(a,b)=>a+(b-a)*blendFrame
+ const view=cityPaint(approach,W,V,frame(W/2,(rect.left+screen[0])*ratio),frame(V/2,(rect.top+editorScroll.scrollTop+screen[1])*ratio),frame(Math.min(W,V)*.7,size),model)
  if(model.view.again&&!cityFlight)fitDistrict()
  if(!trafficTimer&&!document.hidden&&!cityFlight&&!model.view.instant&&cityPaint.traffic){
   trafficTimer=setTimeout(()=>{
@@ -2516,7 +2520,7 @@ function scatterControls(){
  const pen=layer.getContext('2d'),particles=[]
  const controls=[...document.querySelectorAll('header,article>#motion,#sceneDock,aside,#back,.stage canvas')]
  // Fragments span the sky and terrain, including spaces between panels.
- const stride=Math.max(5,Math.sqrt(innerWidth*innerHeight/10500))
+ const stride=Math.max(5,Math.sqrt(innerWidth*innerHeight/5400))
  for(let y=0;y<innerHeight;y+=stride)for(let x=0;x<innerWidth;x+=stride){
   particles.push([x+stride*Math.random(),y+stride*Math.random(),Math.random(),Math.random(),-1])
  }
@@ -2525,12 +2529,12 @@ function scatterControls(){
   if(!r.width||!r.height)continue
   const isTower=el===c
   const pixels=isTower?g.getImageData(0,0,c.width,c.height).data:null
-  const step=Math.max(3,Math.sqrt(innerWidth*innerHeight/27000))*(isTower ? .65 : 1)
+  const step=Math.max(3,Math.sqrt(innerWidth*innerHeight/18000))*(isTower ? .65 : 1)
   for(let y=0;y<r.height;y+=step)for(let x=0;x<r.width;x+=step){
    const X=r.left+x,Y=r.top+y
    if(X<0||Y<0||Y>innerHeight||X>innerWidth)continue
    const alpha=pixels?pixels[4*(Math.floor(y*2)*c.width+Math.floor(x*2))+3]/255:0
-   if(!alpha&&Math.random()>.36)continue
+   if(!alpha&&Math.random()>.22)continue
    particles.push([X,Y,Math.random(),Math.random(),alpha])
   }
  }
@@ -2559,7 +2563,7 @@ function scatterControls(){
    if(k<=0||k>=1)continue
    const s=(.7+2*b)*(1-k*.65)
    pen.fillStyle=bright<0?(y/innerHeight<.38?'#adccda':b>.4?'#558681':'#244444'):bright>.1?'#fff5dc':b>.35?'#c8e9f3':'#648e9b'
-   pen.globalAlpha=Math.sin(Math.PI*k)*(bright>.1?.8:bright<0?.64:.34)
+   pen.globalAlpha=Math.sin(Math.PI*k)*(bright>.1?.8:bright<0?.39:.25)
    pen.fillRect(x+innerWidth*(.13+.55*a)*k*k,y-(15+115*b)*k+Math.sin(9*k+a*13)*k*37,s*(1+k),s)
   }
  }}
@@ -2570,7 +2574,7 @@ function travel(enter){
  const instant=reduced()
  if(enter)wasDraft=drafting
  let start
- const duration=enter?3400:3150
+ const duration=enter?3000:2800
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
  let switched=false
  document.body.classList.add('flight')
@@ -2590,10 +2594,9 @@ function travel(enter){
  function advance(now){
   start??=now
   const p=instant?1:Math.min(1,(now-start)/duration),a=enter?p:1-p
-  const studio=a<.33
-  const reveal=smooth(a/.33)
+  const studio=a<.34
+  const reveal=smooth(a/.34)
   if(!switched&&studio!==enter){
-   if(!enter&&!instant){cityMix=.18;draw()}
    cityOn=enter;switched=true
    drafting=enter?false:wasDraft
    $('#draft').setAttribute('aria-pressed',drafting)
@@ -2609,12 +2612,13 @@ function travel(enter){
    }
   }
   if(!instant)revealCity(reveal)
-  if(!studio){
-   cityMix=.18+.82*Math.min(1,(a-.33)/.57)
+  // Keep the aerial camera moving behind the studio during the entire wipe.
+  if(a>0){
+   cityMix=a===1?1:.18+.82*a
    draw()
   }
-  dustLayer?.paint(studio?reveal:1-smooth((a-.77)/.23),studio)
-  // The city is on its own layer. Keep the controls hidden during the descent.
+  if(studio){cityMix=0;draw()}
+  dustLayer?.paint(studio?reveal:1-smooth((a-.56)/.44),studio)
   if(p<1){cityFlight=requestAnimationFrame(step);return}
   dustLayer?.clean();dustLayer=null
   document.body.classList.remove('flight')
@@ -2635,7 +2639,7 @@ cityButton.onclick=async()=>{
    if(typeof createDistrict!=='function'){
     await new Promise((resolve,reject)=>{
      const tag=document.createElement('script')
-     tag.src='city.js?v=8';tag.onload=resolve;tag.onerror=reject
+     tag.src='city.js?v=9';tag.onload=resolve;tag.onerror=reject
      document.head.append(tag)
     })
    }
