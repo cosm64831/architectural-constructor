@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-o7EhkDVBMpM5XQ4zawplzsEflWUi8qSAlLqvlJCFkDQ='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-swr4FFhPot3BBc0tfRLitMOnRL6RtLCD2cWeiCNtqx8='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -637,6 +637,9 @@ body.inCity #editorScroll main article{
 #formulaPanel #windCalc{margin:10px 0 0;padding:10px 0 0;border-top:1px solid #ffffff26}
 #formulaPanel #calculation{margin:8px 0 0;padding:0;border:0}
 #formulas h3{margin:0 0 4px;font-size:14px}
+#windRule>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;margin-top:7px}
+#windRule>div>span{white-space:nowrap}
+#windRule .fraction{vertical-align:middle}
 #formulas .math{font:clamp(15px,1.25vw,18px)/1.5 Georgia,serif;text-align:center;white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <div id="editorScroll"><header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Сохранить проект</button><button id="openProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
@@ -1740,10 +1743,13 @@ if(legendKey!==lastLegend){
  const simple=Math.abs(ex-1)<1e-9&&Math.abs(ey)<1e-9
  const hc=english?'hc':'hц',hp=english?'hp':'hв',label=english?'αcrit':'αкр'
  $('#calmRule').textContent='α₀ = arctg(d / '+hc+')'
- const rule=simple?
-  [label+' = α₀ − arcsin(K / R)','R = √(d² + '+hc+'²)','K = F · '+hp+' · cos β / (m · g)']:
-  [label+' = arccos(K / R) − arctg(B / D)','R = √(D² + B²),  B = '+hc+' · cos φ','K = F · '+hp+' · cos(β − φ) / (m · g)']
- $('#windRule').textContent=[...rule,'F = ρ · A · v² / 2'].join('\n')
+ const frac=(n,d)=>'<span class="fraction"><span>'+n+'</span><span>'+d+'</span></span>'
+ const wind=frac('F · '+hp+' · cos '+(simple?'β':'(β − φ)'),'m · g · √('+(simple?'d² + '+hc+'²':'D² + B²')+')')
+ const angle=simple?['α₀ −','arcsin('+wind+')']:['arccos('+wind+')','− arctg(B / D)']
+ const lines=['<span>'+label+' = '+angle[0]+'</span><span>'+angle[1]+'</span>']
+ if(!simple)lines.push('B = '+hc+' · cos φ')
+ lines.push('F = '+frac('ρ · A · v²','2'))
+ $('#windRule').innerHTML=lines.map(line=>'<div>'+line+'</div>').join('')
 }
 
 shape=A===C&&B===D?0:!C&&!D?2:Math.abs(A*D-B*C)<1e-9?1:-1
