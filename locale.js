@@ -297,6 +297,10 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   input[type=range]:active::-moz-range-thumb{transform:scale(1.18,1.12);background-color:#ffffff42;box-shadow:inset 0 2px 2px #fffc,inset 0 -3px 4px #ffffff42,0 4px 10px #00101b77}
  }
  @media(prefers-reduced-transparency:reduce){input[type=range]::-moz-range-thumb{background:white}}
+ :is(button,summary,a.cta):not(#dial){touch-action:manipulation}
+ @media(prefers-reduced-motion:no-preference){
+  :is(button,summary,.cta):active:not(:disabled){filter:brightness(1.12);transition-duration:0s}
+ }
  #dial{border-radius:999px}
  .cta{border-radius:999px}
  :is(button,summary,.cta)[data-lit]{
@@ -376,13 +380,13 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
    transition:transform .26s ease-out,background-color .24s,opacity .22s,box-shadow .26s
   }
   button[data-lit],summary[data-lit],#pages .cta[data-lit]{
-   transform:scale(1.035);transition-duration:.14s
+   transform:scale(1.035);transition-duration:.07s
   }
   body button#back[data-lit]{transform:translateX(-50%) scale(1.035)}
   #pages .cta[data-lit],#glassOpen[data-lit],#glassDrawer>button[data-lit]{
    box-shadow:inset 0 2px 3px #ffffff91,inset 0 -2px 4px #ffffff38,0 4px 14px #00101b35
   }
-  #language:before{transition:transform .42s cubic-bezier(.22,.8,.22,1)}
+  #language:before{transition:transform .27s cubic-bezier(.22,.8,.22,1)}
 
  }
  `
@@ -398,7 +402,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   if(!held)return
   const node=held
   held=null
-  releases.set(node,setTimeout(()=>node.removeAttribute('data-lit'),quiet.matches?0:105))
+  releases.set(node,setTimeout(()=>node.removeAttribute('data-lit'),quiet.matches?0:50))
  }
  function light(e){
   const node=e.target.closest('button:not(:disabled),summary,.cta')
@@ -447,7 +451,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
   const start=out?getComputedStyle(drawer).transform:hidden
   sliding?.cancel()
   sliding=drawer.animate([{transform:start},{transform:out?hidden:'translateX(0)'}],{
-   duration:out?510:620,easing:'cubic-bezier(.32,0,.18,1)',fill:'both'
+   duration:out?190:290,easing:'cubic-bezier(.32,0,.18,1)',fill:'both'
   })
   return sliding
  }
@@ -460,7 +464,10 @@ window.addEventListener('pageshow',event=>{if(event.persisted)changeLanguage(rea
  async function dismiss(index){
   if(exiting||!drawer.open)return
   exiting=true
-  try{await slide(true)?.finished}catch{}
+  // A page change supplies its own motion. Don't queue it behind a drawer animation.
+  if(index===undefined||choices[index].hasAttribute('aria-current')){
+   try{await slide(true)?.finished}catch{}
+  }
   drawer.close()
   sliding?.cancel()
   exiting=false

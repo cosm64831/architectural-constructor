@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-5yhv2jgdox9p9czHSPtmJaI/6MpKjIgbsC1GIoYjWio='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-IZZQx0PrfgSCf2OklXEAwOkPpihvwuL4ZM63ZJOeoGU='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -400,7 +400,7 @@ main article{
 /* Reveal the list from the edge nearest its trigger. */
 @media(prefers-reduced-motion:no-preference){
  #shapeButton:after,:is(#settingsPanel,#formulaPanel) summary:after{
-  transition:transform .52s cubic-bezier(.22,.75,.22,1),margin-top .52s ease
+  transition:transform .30s cubic-bezier(.22,.75,.22,1),margin-top .52s ease
  }
  :is(#settingsPanel,#formulaPanel) summary{transition:background-color .2s ease}
  :is(#settingsPanel,#formulaPanel) details[data-closing]>summary:after{transform:rotate(45deg);margin-top:-4px}
@@ -607,14 +607,14 @@ article:has(#draft[aria-pressed=true]) #sceneDock{
  .inCity #motion.has-center{width:min(100%,290px)}
  #editorScroll aside::-webkit-scrollbar{width:0}
 }
-@media(max-width:800px) and (orientation:portrait), (max-width:579px){
+@media(max-width:800px) and (orientation:portrait), (max-width:519px){
  #editorScroll main{grid-template-columns:100%;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
  #editorScroll main article{padding-inline:3.5vw}
  #editorScroll header{padding-block:6px;row-gap:5px}
  #fileBar button{min-height:36px}
  #sceneDock{max-width:100%}
 }
-@media(max-height:520px) and (min-width:580px){
+@media(max-height:520px) and (min-width:520px){
  #editorScroll header{padding-block:3px;grid-template-columns:1fr auto 1fr}
  #editorScroll header #fileBar{grid-area:1/3;width:auto}
  #editorScroll header #language{grid-area:1/1;margin-left:48px}
@@ -652,6 +652,46 @@ body.inCity #editorScroll main article{
 #windRule>div>span{white-space:nowrap}
 #windRule .fraction{vertical-align:middle}
 .inCity #formulaPanel{display:none}
+/* Keep the drawing usable when the wind readout adds seven rows. */
+@media(max-width:800px),(max-height:619px){
+ #editorScroll #sceneDock #diagramPanel:has(#compass:not([hidden])){
+  grid-template-columns:minmax(0,1fr) auto;align-items:start;
+  max-height:clamp(82px,19svh,145px);gap:7px;padding:7px 10px
+ }
+ #editorScroll #compass{padding:0 0 0 6px;border:0;border-left:1px solid #fff3}
+ #editorScroll #dial{font-size:0;min-height:38px}
+ #editorScroll #dial svg{width:38px;margin:0 auto}
+ #editorScroll #bearing{height:28px;min-height:28px}
+ #editorScroll #legend{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+ #editorScroll .stage{min-width:0}
+}
+@media(min-width:550px) and (max-width:800px) and (orientation:portrait){
+ #editorScroll #legend{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:520px) and (min-width:520px){
+ #editorScroll #sceneDock #diagramPanel:has(#compass:not([hidden])){max-height:80px;padding-block:5px}
+ #editorScroll #sceneDock #diagramPanel #legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #editorScroll #sceneDock #diagramPanel #legend span{flex-wrap:wrap}
+ #editorScroll #sceneDock #diagramPanel #legend small{overflow-wrap:normal}
+}
+
+@media(max-height:520px) and (min-width:520px){
+ #editorScroll main{grid-template-columns:minmax(0,1fr) max(242px,40%)}
+ #editorScroll #diagramPanel{max-height:clamp(58px,23svh,110px);padding:6px 10px}
+ #editorScroll #motion button{min-width:0;padding-inline:3px}
+ #editorScroll #motion button>span>span{display:none}
+ #editorScroll #motion svg{display:block}
+ #editorScroll #sceneDock #cityButton{padding:0}
+ #editorScroll #sceneDock #cityButton span{display:none}
+}
+@media(max-height:710px) and (max-width:519px){
+ #editorScroll #diagramPanel{max-height:clamp(66px,14svh,98px)}
+}
+@media(max-height:520px) and (max-width:519px){
+ #editorScroll header #fileBar button{min-height:30px}
+ #editorScroll main{grid-template-rows:minmax(196px,1fr) minmax(0,90px)}
+ #editorScroll #motion button{min-height:36px}
+}
 #formulas .math{font:clamp(15px,1.25vw,18px)/1.5 Georgia,serif;text-align:center;white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <div id="editorScroll"><header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Сохранить проект</button><button id="openProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
@@ -705,7 +745,8 @@ body.inCity #editorScroll main article{
 </details></div>
 </aside></main><div id="district" hidden aria-hidden="true"><canvas id="skyline"></canvas></div></div><div id="veil" hidden aria-hidden="true"></div>
 <script defer src="../analytics.js"></script>
-<script src="../locale.js?v=75"></script>
+<script defer fetchpriority="low" src="city.js?v=12"></script>
+<script src="../locale.js?v=78"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
 const initialAngles=[20,26,0],rad=PI/180
@@ -767,7 +808,7 @@ function setExpanded(panel,open,animate=true){
  panel.toggleAttribute('data-closing',!open)
  panel.setAttribute('data-folding','')
  const animation=panel.animate([{height:from+'px'},{height:to+'px'}],{
-  duration:open?560:510,easing:'cubic-bezier(.35,0,.18,1)',fill:'both'
+  duration:open?320:250,easing:'cubic-bezier(.35,0,.18,1)',fill:'both'
  })
  folds.set(panel,{animation,open})
  animation.onfinish=()=>{
@@ -884,7 +925,7 @@ if(typeof shapeMenu.showPopover==='function'){
    return
   }
   const anim=shapeMenu.animate([start,show?full:folded],{
-   duration:show?580:510,easing:'cubic-bezier(.32,0,.2,1)',fill:'both'
+   duration:show?280:190,easing:'cubic-bezier(.32,0,.2,1)',fill:'both'
   })
   reveal=anim
   anim.onfinish=()=>{
@@ -1054,10 +1095,10 @@ let stopDust
 function transitionShape(){
  stopDust?.()
  const w=c.clientWidth,h=c.clientHeight
- if(!c.width||!w||!h||!c.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(cityOn||!c.width||!w||!h||!c.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  // Snapshot all visible strokes together, including the platform, vectors and labels.
  const source=document.createElement('canvas'),layer=document.createElement('canvas')
- const scale=Math.min(1.5,Math.sqrt(1200000/(w*h)))
+ const scale=Math.min(1.35,Math.sqrt(640000/(w*h)))
  const W=layer.width=source.width=Math.ceil(w*scale)
  const H=layer.height=source.height=Math.ceil(h*scale)
  const src=source.getContext('2d',{willReadFrequently:true}),ctx=layer.getContext('2d')
@@ -1086,7 +1127,7 @@ function transitionShape(){
  layer.style.cssText='pointer-events:none;filter:none'
  c.after(layer)
  const incoming=c.animate([{opacity:0},{opacity:1}],{
-  delay:320,duration:470,easing:'ease-in-out',fill:'backwards'
+  delay:135,duration:415,easing:'ease-in-out',fill:'backwards'
  })
  let frame
  const start=performance.now()
@@ -1400,7 +1441,7 @@ function restore(){
  if(phase!=='down')return
  returnTilt=shownTilt
  cancelAnimationFrame(impactFrame);impactFrame=0
- clearTimeout(trafficTimer);trafficTimer=0
+ stopTraffic()
  if(reduced()){finishReturn();return}
  const start=performance.now(), initialTilt=+tilt.value,initialSpeed=+$('#speed').value
  phase='returning';back.hidden=true
@@ -1905,22 +1946,30 @@ if(inTown){
  if(speed&&!tipped){
   const still=reduced()
   model.wind={wx,wy,speed,time:still?0:performance.now()*.001,baseY:model.transform([0,0,0])[1],H,span:Math.max(A,B,C,D),center:model.transform([S*.5,H*.5,0])}
-  if(!still&&!windTimer&&!cityFlight&&!document.hidden)windTimer=setTimeout(()=>{
-   windTimer=0
-   if(cityOn&&!cityFlight&&!document.hidden&&phase==='ready')draw()
-  },33)
  }
  // The two layouts have different canvas bounds. Blend from a shared aerial frame.
  const tFrame=Math.max(0,Math.min(1,(flight-.34)/.66))
  const blendFrame=tFrame*tFrame*(3-2*tFrame)
  const frame=(a,b)=>a+(b-a)*blendFrame
- const view=cityPaint(approach,W,V,frame(W/2,(rect.left+screen[0])*ratio),frame(V/2,(rect.top+editorScroll.scrollTop+screen[1])*ratio),frame(Math.min(W,V)*.7,size),model)
+ const paintCity=()=>cityPaint(approach,W,V,frame(W/2,(rect.left+screen[0])*ratio),frame(V/2,(rect.top+editorScroll.scrollTop+screen[1])*ratio),frame(Math.min(W,V)*.7,size),model)
+ const view=paintCity()
  if(model.view.again&&!cityFlight)fitDistrict()
- if(!returning&&!falling&&!trafficTimer&&!document.hidden&&!cityFlight&&!model.view.instant&&cityPaint.traffic){
-  trafficTimer=setTimeout(()=>{
-   trafficTimer=0
-   if(cityOn&&!cityFlight&&!document.hidden&&!cameraFrame&&!windTimer)draw()
-  },innerWidth<700?55:42)
+ // Moving cars don't need another physics calculation or rewrites of the editor fields.
+ if(!returning&&!falling&&!cityFlight&&!model.view.instant&&(cityPaint.traffic||model.wind)&&sceneVisible()){
+  stopTraffic()
+  const interval=model.wind?33:innerWidth<700?55:42
+  function queueTraffic(){
+   // Never submit a second background render before the browser is ready to paint.
+   trafficTimer=setTimeout(()=>{trafficFrame=requestAnimationFrame(traffic)},interval)
+  }
+  function traffic(){
+   trafficTimer=trafficFrame=0
+   if(!cityOn||cityFlight||!sceneVisible()||reduced())return
+   if(down||model.wind||model.view.again||tiltFrame||cameraFrame||resetFrame||exchange){draw();return}
+   paintCity()
+   queueTraffic()
+  }
+  queueTraffic()
  }
  const local=p=>{
   const pt=view(p)
@@ -1932,7 +1981,7 @@ if(inTown){
   impactStart??=performance.now()
   const age=reduced()?Infinity:(performance.now()-impactStart)/1000
   const airborne=impactFX(g,local,model.impact,age)
-  if(airborne&&!impactFrame&&!trafficTimer)impactFrame=requestAnimationFrame(()=>{impactFrame=0;draw()})
+  if(airborne&&sceneVisible()&&!impactFrame&&!trafficTimer)impactFrame=requestAnimationFrame(()=>{impactFrame=0;draw()})
  }
  if(tipped)return
 }
@@ -2238,6 +2287,7 @@ let action={ArrowLeft:[1,-5],ArrowRight:[1,5],ArrowUp:[0,5],ArrowDown:[0,-5],Key
 if(action){e.preventDefault();rotate(...action);draw()}}
 // Keep fractional angles unwrapped during a gesture so crossing ±180° stays continuous.
 function animateCamera(now){
+ if(drag)drag.painted=true
  cameraFrame=0
  const dt=Math.max(1,Math.min(64,now-previousTime))
  previousTime=now
@@ -2306,13 +2356,18 @@ document.addEventListener('pointermove',e=>{
   target[i]+=step
   if(cityOn&&i===0)target[i]=Math.min(90,Math.max(-30,target[i]))
  }
- Object.assign(drag,{x:e.clientX,y:e.clientY,time:e.timeStamp})
+ Object.assign(drag,{moved:true,x:e.clientX,y:e.clientY,time:e.timeStamp})
  scheduleCamera()
 })
 c.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return
  if(drag.center){moveCenter(e);stopCamera();return}
  const tap=drag.tap
+ // A short drag can end before the first animation frame on a busy device.
+ if(cameraFrame&&drag.moved&&!drag.painted){
+  angles[0]=target[0];angles[1]=target[1];angles[2]=target[2]
+  draw()
+ }
  stopCamera()
  // A vertical camera step without dragging in browsers with reserved swipes.
  if(tap&&e.timeStamp-tap[2]<280){
@@ -2487,10 +2542,28 @@ function refreshLanguage(){
  draw()
 }
 // The scene is loaded on demand. The original canvas remains the only input surface.
+// Fetch just the small renderer in advance, leaving GPU setup until the first city visit.
 const cityButton=$('#cityButton'), district=$('#district'), skyline=$('#skyline'), veil=$('#veil')
 const townCache={}
-let windTimer=0,trafficTimer=0
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cityOn)fitDistrict()})
+// The editor iframe survives navigation. Its document can remain visible to the Page Visibility API.
+let editorVisible=!window.frameElement?.inert
+function setEditorVisible(active){
+ editorVisible=active
+ if(active){if(cityOn&&!cityFlight)redrawAfterResize();return}
+ clearDrawingGesture()
+ stopTraffic()
+ cancelAnimationFrame(impactFrame)
+ impactFrame=0
+}
+function sceneVisible(){return editorVisible&&!document.hidden}
+
+let trafficTimer=0,trafficFrame=0
+function stopTraffic(){
+ clearTimeout(trafficTimer)
+ cancelAnimationFrame(trafficFrame)
+ trafficTimer=trafficFrame=0
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTraffic();else if(editorVisible&&cityOn)fitDistrict()})
 let impactStart=null,impactFrame=0
 let cityOn=false, cityPaint=null, cityFlight=0, cityMix=0, cityBusy=false, cityResize=0
 function cityText(){
@@ -2616,11 +2689,13 @@ function scatterControls(){
 }
 function travel(enter){
  if(cityFlight||cityMix===+enter)return
+ stopDust?.()
+ stopTraffic()
  stopCamera()
  const instant=reduced()
  if(enter)wasDraft=drafting
  let start
- const duration=enter?3000:2800
+ const duration=enter?2350:2100
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
  let switched=false
  document.body.classList.add('flight')
@@ -2678,6 +2753,7 @@ function travel(enter){
 }
 cityButton.onclick=async()=>{
  if(cityBusy)return
+ closeShapes()
  stopCamera()
  try{
   if(!cityPaint){

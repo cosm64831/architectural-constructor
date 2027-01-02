@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-8JvASp+QbY5cxy+8j2lJZRDd7oIkMTEWs8ZYzHEaTDY=' 'sha256-uieffUwWxCqc2udN2l7rykDPRTiNShcL69Hdhue8U5Y=' 'sha256-o3wYFgbEyKcnpTzi4d3tJ7jQHVIGy0q6DamKlIFSy3s='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src 'self' https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-WQe5CAm8FZzW/WV2bu7cWE/kKCPn2ZQ+f6IxuKXD1wE=' 'sha256-uieffUwWxCqc2udN2l7rykDPRTiNShcL69Hdhue8U5Y=' 'sha256-4E+B+j/CsIZn9hdfnVlmvd+By1QGxvDgRMmSASS4GPo='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src 'self' https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Устойчивость башни и центр масс | Architectural Designer</title>
 <meta name="description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
@@ -94,6 +94,15 @@ html{background:#101c22}
 </dialog>
 <script>
 ;(()=>{
+ // Some webviews advertise AVIF but fail to decode it. Retry the original JPEG once.
+ document.addEventListener('error',event=>{
+  const img=event.target
+  if(!(img instanceof HTMLImageElement))return
+  const source=img.closest('picture')?.querySelector('source')
+  if(!source)return
+  source.remove()
+  img.src=img.getAttribute('src')
+ },true)
  const splash=document.getElementById('arrival')
  if(!splash.showModal){splash.remove();return}
  const retry=splash.querySelector('button')
@@ -118,11 +127,10 @@ html{background:#101c22}
  // Load includes the embedded editor and its mountain image. Decode both
  // main-page backgrounds before revealing the first frame.
  window.addEventListener('load',async()=>{
-  await Promise.allSettled(Array.from(document.images,img=>img.decode?.()))
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   const remaining=Math.max(0,hold-(performance.now()-start))
-   setTimeout(finish,remaining)
-  }))
+  const decoded=Promise.allSettled(Array.from(document.images,img=>img.decode?.()))
+  // A suspended animation frame or stalled decode must never trap the visitor.
+  await Promise.race([decoded,new Promise(resolve=>setTimeout(resolve,3000))])
+  setTimeout(finish,Math.max(0,hold-(performance.now()-start)))
  },{once:true})
  splash.addEventListener('cancel',e=>e.preventDefault())
 })()
@@ -260,11 +268,11 @@ body{position:relative;height:var(--app-height,100%)}
 </div>
 
 <script defer src="analytics.js"></script>
-<script src="locale.js?v=75"></script>
+<script src="locale.js?v=78"></script>
 <script>
 function refreshLanguage(){
  result.textContent=tr(result.dataset.message)
- if(ready)workspace.contentWindow.changeLanguage(document.documentElement.lang)
+ // The editor receives the selected language on entry.
 }
 const $=s=>document.querySelector(s)
 const intro=$('#intro'), theory=$('#theory')
@@ -419,7 +427,11 @@ function stopMovement(){
  clearWave()
 }
 addEventListener('pagehide',stopMovement)
-addEventListener('resize',stopMovement)
+let pageWidth=innerWidth
+addEventListener('resize',()=>{
+ if(innerWidth!==pageWidth)stopMovement()
+ pageWidth=innerWidth
+})
 function showScreen(id,source){
  if(id===current)return
  stopMovement()
@@ -436,17 +448,11 @@ function showScreen(id,source){
  to.inert=false
  to.classList.add('active')
  root.classList.toggle('editing',editing)
+ if(ready)workspace.contentWindow.setEditorVisible?.(editing)
  root.classList.toggle('gardenScene',onTheory())
  // Don't create a browser history entry for every tab (iOS edge gestures).
  if(source!=='url')history.replaceState(history.state,'','#'+id)
  if(source!=='initial'&&!reducedMotion.matches&&to.animate){
-  if(matchMedia('(pointer:fine), (hover:hover)').matches){
-   const fade={duration:260,easing:'ease-out',fill:'backwards'}
-   movement=[
-    from.animate([{visibility:'visible',opacity:1},{visibility:'visible',opacity:0}],fade),
-    to.animate([{opacity:0},{opacity:1}],fade)
-   ]
-  }else{
   const side=forward?100:-100
   const x=n=>'translate3d('+n+'%,0,0)'
   const timing={duration:620,easing:'cubic-bezier(.32,0,.18,1)',fill:'backwards'}
@@ -456,7 +462,6 @@ function showScreen(id,source){
    to.animate([{transform:x(side)},{transform:x(0)}],timing)
   ]
   if(shine)wave(1,850)
-  }
  }
  if(source!=='initial')(editing?workspace:to.firstElementChild).focus({preventScroll:true})
 }
@@ -491,6 +496,7 @@ function editorReady(){
   syncInsets()
   lab.changeLanguage(root.lang)
   ready=true
+  lab.setEditorVisible?.(current==='editor')
   enterEditor()
  }catch{failed=true;enterEditor()}
 }
@@ -499,7 +505,7 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=77'
+workspace.src=launch.href+'?v=78'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){
