@@ -27,10 +27,36 @@ function createDistrict(surface){
  // Avenue and parallel service streets
  flat(-1900,-1500,3800,3800,-.12,0)
  function tree(x,z,r){
-  for(let axis=0;axis<2;axis++){
-   const dx=axis?0:r,dz=axis?r:0
-   quad([x-dx,.4,z-dz],[x+dx,.4,z+dz],[x+dx,.4+r*2,z+dz],[x-dx,.4+r*2,z-dz],2,2,5,rand()*55,1)
+  const seed=rand()*55,near=Math.abs(x+54)<160&&Math.abs(z)<150
+  rand() // preserve district generation order
+  const n=near?6:4
+  if(!near){
+   const tip=[x,2.55*r,z],foot=[x,.22*r,z]
+   const rim=[[x-r,r,z],[x,1.35*r,z-r],[x+r,r,z],[x,1.35*r,z+r]]
+   for(let i=0;i<4;i++){
+    const a=rim[i],b=rim[(i+1)%4]
+    for(const p of [a,b,tip])data.push(...p,0,0,5,seed,.42+.15*i)
+    for(const p of [a,b,foot])data.push(...p,0,0,5,seed,.2)
+   }
+   return
   }
+  if(near)box(x-.16,z-.16,.32,.32,0,r*1.3,seed,5.1)
+  function crown(X,Z,y,w,h){
+   const ring=(i,t)=>{
+    const a=i*2*Math.PI/n,scale=w*(1+.09*Math.sin(3*a+seed))*(t?.8:1)
+    return [X+scale*Math.cos(a),y+h*(t?.42:-.33)+.08*h*Math.cos(seed+2*a),Z+scale*Math.sin(a)]
+   }
+   for(let i=0;i<n;i++){
+    const a=ring(i,0),b=ring(i+1,0),c=ring(i+1,1),d=ring(i,1)
+    const sun=.45+.35*Math.cos((i+.5)*2*Math.PI/n+.6)
+    quad(a,b,c,d,2,2,5,seed,sun)
+    const top=[X,y+h,Z],bottom=[X,y-h*.82,Z]
+    for(const p of [d,c,top])data.push(...p,0,0,5,seed,.66+sun*.49)
+    for(const p of [b,a,bottom])data.push(...p,0,0,5,seed,sun*.31)
+   }
+  }
+  crown(x,z,r*1.48,r*.8,r*1.02)
+  if(near)crown(x+Math.cos(seed)*r*.48,z+Math.sin(seed)*r*.48,r*1.25,r*.56,r*.68)
  }
  function park(x,z,w){
   flat(x,z,w,w,.08,3,73)
@@ -90,24 +116,56 @@ function createDistrict(surface){
    // Rounded crowns with irregular edges
    for(let i=0;i<3;i++){
     const X=x+side*1.8+rand()*1.7,Z=z+3+i*3.5,r=2.4+rand()*2
-    quad([X-r,1,Z],[X+r,1,Z],[X+r,1+2*r,Z],[X-r,1+2*r,Z],2,2,5,rand()*100,1)
+    tree(X,Z,r)
    }
   }
-  for(let street=-2;street<=2;street++)for(let j=0;j<92;j++){
-   const z=(j+rand()*.35)*9-414
-   if(Math.abs(z-92*Math.round(z/92))>35)continue
-   const x=street*108+side*(2.3+3.65*((j+Math.floor(rand()*1.4))%3))
-   carOrigin=z+2.3+500+1024*Math.floor(Math.abs(x-street*108)/3.65)
-   const k=side*(.01+rand()*.98)
-   box(x-1,z,2,4.6,.04,1.05,k,6)
-   box(x-.84,z+.82,1.68,2.75,1.06,.56,k,6)
-   for(let offset of [-.69,.69])lamps.push([x+offset,.77,z+(side>0?-.05:4.65),.86,side,carOrigin])
+ }
+ // Stop lines are 14 m and 18 m from the junction centre.
+ for(let ix=-2;ix<=1;ix++)for(let iz=-3;iz<=2;iz++){
+  const X=ix*108,Z=iz*92+46
+  for(const axis of [0,1])for(const dir of [-1,1]){
+   const point=(across,y,along)=>axis?[X+dir*along,y,Z+dir*across]:[X-dir*across,y,Z+dir*along]
+   const stop=axis?18:14
+   const post=axis?6.4:13.4
+   const [px,,pz]=point(post,0,-stop)
+   box(px-.09,pz-.09,.18,.18,0,4.8,0,5.1)
+   box(px-.31,pz-.31,.62,.62,3.1,1.72,0,5.1)
+   quad(point(post-.29,3.12,-stop-.32),point(post+.29,3.12,-stop-.32),point(post+.29,4.8,-stop-.32),point(post-.29,4.8,-stop-.32),1,3,5.3,axis,1)
+   for(let lane=0;lane<(axis?2:3);lane++){
+    const row=axis?iz:ix
+    const offset=(axis?1.53:2.3)+lane*(axis?3:3.65)
+    const number=1+Math.floor(rand()*4)
+    for(let j=0;j<number;j++){
+     if(rand()<.13)continue
+     const start=-stop-3-6.5*j
+     const pos=point(offset,0,start)
+     const lag=lane*.32+j*.46+Math.abs(row%3)*.16
+     carOrigin=(axis?-1:1)*(600+pos[axis?0:2]+1024*Math.round(lag*50))
+     const paint=dir*(.01+rand()*.98)
+     function body(bottom,top,w1,w2,l1,l2){
+      const ring=(y,w,l)=>[point(offset-w,y,start-l),point(offset+w,y,start-l),point(offset+w,y,start+l),point(offset-w,y,start+l)]
+      const a=ring(bottom,w1,l1),b=ring(top,w2,l2)
+      for(let i=0;i<4;i++){
+       const h=(i+1)%4
+       quad(a[i],a[h],b[h],b[i],i%2?4.5:i===0?-1.85:1.85,1,6,paint)
+      }
+      quad(...b,1.85,4.5,6,paint)
+     }
+     body(.08,.88,.91,.94,2.2,2.22)
+     body(.89,1.38+rand()*.22,.87,.72,1.62,1.08)
+     for(const delta of [-.66,.66]){
+      const [x,,z]=point(offset+delta,.59,start+2.25)
+      lamps.push([x,.59,z,.48,dir,carOrigin])
+     }
+    }
+   }
   }
  }
  const solid=data.length/8
  for(const [x,y,z,r,k,motion=0] of lamps){
   const a=r*5
-  quad([x-a,y-a,z],[x+a,y-a,z],[x+a,y+a,z],[x-a,y+a,z],2,2,7,k,motion)
+  if(motion<0)quad([x,y-a,z-a],[x,y-a,z+a],[x,y+a,z+a],[x,y+a,z-a],2,2,7,k,motion)
+  else quad([x-a,y-a,z],[x+a,y-a,z],[x+a,y+a,z],[x-a,y+a,z],2,2,7,k,motion)
  }
  const vertex=`
  attribute vec3 point;
@@ -123,12 +181,16 @@ function createDistrict(surface){
  void main(){
   float s=sin(camera.x),c=cos(camera.x),a=cos(camera.y),b=sin(camera.y);
   vec3 pos=point;
-  if(material.x==6.||material.x==7.){
-   float dir=material.x==6.||material.z>0.?sign(material.y):0.;
-   float center=mod(material.z,1024.)-500.;
-   float lane=floor(material.z/1024.);
-   float progress=mod(clock*(8.+lane*1.7),828.);
-   if(dir!=0.)pos.z+=mod(center-dir*progress+414.,828.)-414.-center;
+  if((material.x==6.||material.x==7.)&&material.z!=0.){
+   float axis=step(material.z,0.);
+   float encoded=abs(material.z),start=mod(encoded,1024.)-600.;
+   float seconds=clock+axis*16.;
+   float lagSeconds=floor(encoded/1024.)*.02;
+   float progress=floor(seconds/32.)+smoothstep(lagSeconds,lagSeconds+12.,mod(seconds,32.));
+   float block=mix(92.,108.,axis),span=mix(552.,432.,axis);
+   float boundary=span*.5+axis*54.;
+   float dest=mod(start+sign(material.y)*block*progress+boundary,span)-boundary;
+   pos.xz+=vec2(axis,1.-axis)*(dest-start);
   }
   vec2 xz=mat2(a,b,-b,a)*(pos.xz+vec2(54.,0.)-focus.xz);
   float height=point.y-focus.y;
@@ -145,6 +207,7 @@ function createDistrict(surface){
  varying float dist;
  uniform vec4 camera;
  uniform vec4 damage;
+ uniform float clock;
  uniform float storey;
  uniform vec3 eye;
  // Intersect each view ray with a room and solid furniture in facade coordinates.
@@ -233,6 +296,12 @@ function createDistrict(surface){
   if(m.x<.5){
    vec2 q=mod(p.xz+vec2(54.,46.),vec2(108.,92.))-vec2(54.,46.);
    float road=abs(q.x),crossing=abs(q.y);
+   if(crossing<5.8&&road>15.){
+    color+=amber*.38*step(crossing,.12);
+    color+=.19*stripe(crossing/3.,.04)*stripe(p.x/5.,.52);
+    if(abs(road-18.)<.22)color+=.36;
+   }
+   if(abs(crossing-32.)<.21&&road<12.)color+=.36;
    float reflection=mix(pow(hash(floor(p.xz*vec2(1.4,.18))),4.),.2,smoothstep(.3,1.4,footprint(p.x*1.4)));
    color=vec3(.105,.15,.164)+vec3(.065,.066,.075)*sin(road*1.8)+.019;
    color+=vec3(.58,.26,.08)*reflection*step(road,13.);
@@ -324,12 +393,29 @@ function createDistrict(surface){
     color*=.41+.59*smoothstep(6.,21.,length(local));
     color*=1.-.5*(1.-smoothstep(5.,14.,abs(local.x-.35*local.y)))*smoothstep(0.,6.,local.y);
    }
+  }else if(m.x<5.05){
+   float noise=hash(floor(p.xz*3.)+floor(p.y*4.)+k);
+   color=mix(vec3(.016,.059,.048),vec3(.25,.345,.125),m.z*m.z)*(.79+.3*noise);
+   color+=vec3(.072,.024,.003)*fract(k)*m.z;
+  }else if(m.x<5.2){
+   color=vec3(.105,.083,.068)*(.6+.45*m.z);
   }else if(m.x<5.5){
-   float n=hash(floor(v*15.)+k);
-   if(length(v-1.)>.83+n*.17)discard;
-   color=vec3(.027,.09,.078)*(.65+.35*n)+vec3(.17,.089,.008)*n*v.y*(1.-v.x*.46);
+   float phase=mod(clock+16.*k,32.);
+   float lamp=floor(v.y);
+   vec3 bulb=lamp<1.?vec3(.06,1.,.54):lamp<2.?vec3(1.,.64,.04):vec3(1.,.045,.012);
+   float onLamp=phase<12.?0.:phase<14.?1.:2.;
+   color=vec3(.034)+bulb*(lamp==onLamp?1.8:.09)*(1.-smoothstep(.21,.41,length(fract(v)-.5)));
+   haze*=.24;
   }else if(m.x<6.5){
-   color=p.y>1.1?vec3(.14,.19,.2):abs(k)>.8?amber*.9:vec3(.16,.19,.19)*(.45+1.4*abs(k));
+   float paint=abs(k);
+   vec3 enamel=paint<.18?vec3(.75,.76,.72):paint<.35?vec3(.14,.23,.31):paint<.47?vec3(.55,.085,.04):paint<.67?vec3(.49,.52,.53):paint<.84?vec3(.045,.059,.066):vec3(.95,.48,.052);
+   color=enamel*(.48+.46*p.y);
+   if(p.y>.88&&p.y<1.38&&v.x>.09&&abs(v.x-2.25)>.075)color=vec3(.055,.105,.147)+.19*v.y;
+   if(p.y<.88){
+    if(abs(p.y-.72)<.034)color+=.23;
+    if(p.y<.22||length(vec2(abs(v.x-2.25)-1.43,p.y-.2))<.36)color=vec3(.033);
+    if(abs(p.y-.59)<.096&&abs(abs(abs(v.x)-.925)-.65)<.19)color=v.x<0.?vec3(1.,.05,.015):vec3(1.,.87,.58);
+   }
   }else{
    float r=length(v-1.);
    float shine=exp(-r*5.)*.84+exp(-r*18.)*3.4;
@@ -801,7 +887,7 @@ function finishBuilding(model,hull,H,tube){
  const xs=roof.map(p=>p[0]),zs=roof.map(p=>p[2])
  const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs)
  let x=(x0+x1)/2,z=(z0+z1)/2
- let size=Math.min(1.65,(x1-x0)/14,(z1-z0)/14,H*.08)
+ let size=Math.min(.95,(x1-x0)/14,(z1-z0)/14,H*.08)
  if(tube){x=x1-tube/2;size=Math.min(size,tube/11)}
  if(size<.12)return
  const inside=(x,z)=>{
@@ -832,4 +918,28 @@ function finishBuilding(model,hull,H,tube){
  for(const a of [1.5,-.8,-3.1])box(a,1,0,2,2,.84,15)
  box(2.15,-2.7,0,1,3.7,.53,14)
  box(-2.4,.23,0,4.9,.57,.32,14)
+ // Test each unit against the usable roof, including the inner courtyard.
+ const cx=x,cz=z,baseSize=size
+ const fits=(u,v)=>tube?Math.hypot(u,v)<x1-.12&&Math.hypot(u,v)>x1-tube+.12:inside(u,v)
+ const spacing=tube?Math.max(3.6,tube*.8):8
+ const columns=Math.min(10,Math.max(1,Math.floor((x1-x0)/spacing))),rows=Math.min(10,Math.max(1,Math.floor((z1-z0)/spacing)))
+ size=Math.min(.85,spacing/8)
+ for(let i=0;i<columns;i++)for(let j=0;j<rows;j++){
+  x=x0+(i+.5)*(x1-x0)/columns
+  z=z0+(j+.5)*(z1-z0)/rows
+  if(Math.abs(x-cx)<4*baseSize+2.4*size&&Math.abs(z-cz)<3.2*baseSize+1.8*size)continue
+  if(![-1,0,1].every(a=>[-1,0,1].every(b=>fits(x+a*2.4*size,z+b*1.8*size))))continue
+  const type=(i*3+j*7)%5
+  if(type===0){
+   box(-1.9,-1.4,0,3.8,2.8,1.75,14)
+   box(-2,-1.5,1.75,4,3,.16,13)
+  }else if(type<3){
+   box(-1.85,-.95,0,3.7,1.9,.91,15)
+   box(-2,1,0,4,.32,.45,14)
+  }else{
+   box(-1.7,-1.45,0,.91,2.9,.65,14)
+   box(-.79,.32,0,2.74,.75,.59,14)
+   box(1.18,.32,.59,.77,.75,1.15,13)
+  }
+ }
 }

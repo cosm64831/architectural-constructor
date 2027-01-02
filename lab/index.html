@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-picd3KEMAP4ldElg6zkuozOeLAUZ4W9poGrM+3r1SV4='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-ikmET3XwtL2OKYC7aj4KmrqbDVml5aTfhAtDC9AL0gk='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -65,7 +65,7 @@ article b{font-size:14px}#swap{margin-top:5px}
 @media(max-width:390px){.bases{gap:10px}.bases label,legend,article b{font-size:12px}}
 @media(min-width:801px){article{position:sticky;top:0;height:min(100%,100svh)}}
 aside :disabled{opacity:.55;cursor:default}
-canvas{cursor:pointer}canvas.following{cursor:move;}
+canvas{cursor:grab}canvas.following{cursor:grabbing;}
 
 aside.round :is(#depth,#upperB,.measure:has(#value-depth),.measure:has(#value-upperB),#swap){display:none}
 .measure,.measure>span{display:flex;align-items:center;justify-content:space-between;gap:4px}
@@ -658,7 +658,7 @@ body.inCity #editorScroll main article{
 #formulas .math{font:clamp(15px,1.25vw,18px)/1.5 Georgia,serif;text-align:center;white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <div id="editorScroll"><header><h1>Architectural designer</h1><div id="fileBar"><button id="saveProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Сохранить проект</button><button id="openProject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Открыть проект</button><input id="projectFile" hidden type="file" accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"></div><div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div></header><p id="projectNote" role="status"></p>
-<main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Клик включает и выключает вращение мышью. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть</button></div><div id="sceneDock"><button id="cityButton" type="button" aria-pressed="false" aria-label="Город"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="city" d="M2 21h20M4 21V9l5-2v14m0-17 7-2v19m0-11 5 2v9M12 7v1m0 3v1m0 3v1M6.5 12v1m0 3v1M18.5 15v2"/><path class="studio" d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg><span>Город</span></button><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div></div><span hidden id="hint" role="status">Клик — вращать · Shift — ось Z</span>
+<main><article><div class="stage"><canvas tabindex="0" aria-label="Башня. Удерживайте кнопку мыши и перетаскивайте для вращения. Стрелки вращают вид, клавиши Q и E поворачивают вокруг оси Z. Колесо мыши меняет масштаб. Ctrl и перетаскивание перемещают фигуру."></canvas><button id="back" hidden>Вернуть</button></div><div id="sceneDock"><button id="cityButton" type="button" aria-pressed="false" aria-label="Город"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="city" d="M2 21h20M4 21V9l5-2v14m0-17 7-2v19m0-11 5 2v9M12 7v1m0 3v1m0 3v1M6.5 12v1m0 3v1M18.5 15v2"/><path class="studio" d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg><span>Город</span></button><div id="diagramPanel"><div id="legend" aria-label="Обозначения на схеме"></div><div id="compass"><button id="dial" aria-label="Направление ветра. Нажми для поворота на 45 градусов или перетащи стрелку">Ветер<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke="currentColor"/><path d="M32 3v6m0 46v6M3 32h6" stroke="currentColor"/><path stroke="currentColor" stroke-width="3" d="M55 32h7"/><g id="windNeedle" stroke-width="3" stroke-linecap="round"><path d="M12 32H51m-10-9 10 9-10 9"/></g></svg></button><label>β<input id="bearing" aria-label="Направление ветра на схеме в градусах" inputmode="decimal" type="text" autocomplete="off" title="От 0 до 360">°</label></div></div></div><span hidden id="hint" role="status">Зажмите и ведите · Shift — ось Z</span>
 <div id="motion">
 <button id="moveCenter" aria-pressed="false" title="Перетащи фигуру. Можно также удерживать Ctrl."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Сдвиг</button>
 <div id="centerSlot" inert><button id="resetCenter" title="Вернуть центр без изменения ракурса и масштаба"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 1 0 16 8 8 0 1 1 0-16M11 12h2"/></svg><span>Сброс <span>центра</span></span></button></div>
@@ -708,7 +708,7 @@ body.inCity #editorScroll main article{
 </details></div>
 </aside></main><div id="district" hidden aria-hidden="true"><canvas id="skyline"></canvas></div></div><div id="veil" hidden aria-hidden="true"></div>
 <script defer src="../analytics.js"></script>
-<script src="../locale.js?v=62"></script>
+<script src="../locale.js?v=75"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),inputs=['h','a','depth','upperA','upperB','shift','t','speed','mass','direction'].map(id=>$('#'+id)),{sin,cos,atan,PI}=Math
 const initialAngles=[20,26,0],rad=PI/180
@@ -1438,7 +1438,7 @@ try{
   if(g>=10 && g<=200 && s>=0 && s<=100){gain=g/100;smooth=s/100}
  }
 }catch{}
-const angles=initialAngles.slice(),target=angles.slice(),velocity=[0,0,0]
+const angles=initialAngles.slice(),target=angles.slice()
 let cameraFrame=0,previousTime=0,drag=null
 const wrap=x=>Math.abs(x)<=180?x:((x+180)%360+360)%360-180
 let orbit=null,picking=false
@@ -1466,7 +1466,7 @@ function cancelReset(){
 function resetCamera(full,animate=true){
  stopCamera()
  chooseCenter(false)
- const from=orbit,startZoom=zoomPercent,startAngles=angles.slice()
+ const from=orbit,startAngles=angles.slice()
  // Cross ±180° without unwinding a whole turn.
  const delta=initialAngles.map((v,i)=>wrap(v-startAngles[i]))
  if(full)wheelRemainder=0
@@ -1477,14 +1477,12 @@ function resetCamera(full,animate=true){
   const p=t*t*t*(10+t*(6*t-15))
   orbit=from&&t<1?{x:from.x+(.5-from.x)*p,y:from.y+(.5-from.y)*p}:null
   if(full){
-   // Keep sub-percent zoom precision until the final frame.
-   zoomPercent=t===1?100:startZoom*Math.pow(100/startZoom,p)
    for(let i=0;i<3;i++)angles[i]=target[i]=t===1?initialAngles[i]:startAngles[i]+delta[i]*p
   }
   resetFrame=t===1?0:requestAnimationFrame(step)
   draw()
  }
- if(!animate||reduced()||(!from&&startZoom===100&&delta.every(v=>v===0)))step(start+duration+1)
+ if(!animate||reduced()||(!from&&delta.every(v=>v===0)))step(start+duration+1)
  else {
   resetFrame=requestAnimationFrame(step)
   syncCenterButton()
@@ -1493,7 +1491,7 @@ function resetCamera(full,animate=true){
 $('#resetCenter').onclick=()=>{if(orbit&&!resetFrame)resetCamera(false)}
 function cameraHint(active){
  c.classList.toggle('following',active)
- $('#hint').textContent=picking?tr('Перетащи фигуру'):active?tr('Esc — стоп · Колесо — масштаб'):matchMedia('(pointer: coarse)').matches?tr('Веди пальцем для поворота'):tr('Клик — вращать · Shift — ось Z')
+ $('#hint').textContent=picking?tr('Перетащи фигуру'):active?tr('Esc — стоп · Колесо — масштаб'):matchMedia('(pointer: coarse)').matches?tr('Веди пальцем для поворота'):tr('Зажмите и ведите · Shift — ось Z')
 }
 cameraHint(false)
 function stopCamera(){
@@ -1503,9 +1501,9 @@ function stopCamera(){
   if(c.hasPointerCapture(drag.id))c.releasePointerCapture(drag.id)
   chooseCenter(false)
  }
- if(drag?.follow)cameraHint(false)
+ if(drag)cameraHint(false)
  cancelAnimationFrame(cameraFrame);cameraFrame=0;drag=null
- velocity.fill(0)
+
  angles.forEach((v,i)=>target[i]=angles[i]=wrap(v))
 }
 let drafting=false
@@ -2215,18 +2213,12 @@ function animateCamera(now){
  previousTime=now
  const amount=reduced()?0:smooth
  const blend=amount?1-Math.exp(-dt/(65*amount)):1
- const tau=amount*240,decay=tau?Math.exp(-dt/tau):0
  let moving=false
  for(let i=0;i<3;i++){
-  if(!drag){
-   target[i]+=velocity[i]*tau*(1-decay)
-   velocity[i]*=decay
-   if(Math.abs(velocity[i])*tau<.02)velocity[i]=0
-  }
   if(cityOn&&i===0)target[i]=Math.min(90,Math.max(-30,target[i]))
   angles[i]+=(target[i]-angles[i])*blend
   if(Math.abs(target[i]-angles[i])<.01)angles[i]=target[i]
-  if(angles[i]!==target[i]||(!drag&&velocity[i]))moving=true
+  if(angles[i]!==target[i])moving=true
  }
  draw()
  if(moving)cameraFrame=requestAnimationFrame(animateCamera)
@@ -2236,14 +2228,12 @@ function scheduleCamera(){
  previousTime=performance.now()
  cameraFrame=requestAnimationFrame(animateCamera)
 }
-// Mouse tracking survives button release. Touch and pen retain direct manipulation.
+// Pointer capture ends on release or cancellation.
 document.addEventListener('pointerdown',e=>{
- if(drag?.follow && e.target!==c)stopCamera()
  if(picking&&!drag?.center&&e.target!==c&&!$('#moveCenter').contains(e.target))chooseCenter(false)
 },true)
 window.addEventListener('blur',stopCamera)
 document.addEventListener('keydown',e=>{
- if(e.key==='Control'&&drag?.follow)stopCamera()
  if(e.key==='Escape'){stopCamera();chooseCenter(false)}
 })
 function pointerOnDrawing(e){
@@ -2268,40 +2258,33 @@ c.onpointerdown=e=>{
   draw();return
  }
  if(e.button!==0)return
- if(drag?.follow){stopCamera();return}
  stopCamera()
- const follow=e.pointerType==='mouse'
- drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,follow}
- if(follow)cameraHint(true)
- else c.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp}
+ c.setPointerCapture(e.pointerId)
+ cameraHint(true)
 }
 document.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return
+ if(e.pointerType==='mouse'&&!e.buttons){stopCamera();return}
  if(drag.center){moveCenter(e);return}
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(!dx&&!dy)return
- const dt=Math.max(1,e.timeStamp-drag.time),mix=1-Math.exp(-dt/45)
  const delta=cityOn?[dy,dx,0]:e.shiftKey?[0,0,-dx]:[dy,dx,0]
  for(let i=0;i<3;i++){
   const step=(i===0?1:-1)*delta[i]*gain
   target[i]+=step
   if(cityOn&&i===0)target[i]=Math.min(90,Math.max(-30,target[i]))
-  velocity[i]+=mix*(Math.max(-.55,Math.min(.55,step/dt))-velocity[i])
  }
  Object.assign(drag,{x:e.clientX,y:e.clientY,time:e.timeStamp})
  scheduleCamera()
 })
 c.onpointerup=e=>{
- if(drag?.follow)return
  if(!drag||drag.id!==e.pointerId)return
  if(drag.center){moveCenter(e);stopCamera();return}
- const pause=Math.max(0,e.timeStamp-drag.time)
- for(let i=0;i<3;i++)velocity[i]*=pause>100?0:Math.exp(-pause/40)
- drag=null
- scheduleCamera()
+ stopCamera()
 }
 c.onpointercancel=e=>{if(drag?.id===e.pointerId)stopCamera()}
-c.onlostpointercapture=e=>{if(!drag?.follow&&drag?.id===e.pointerId)stopCamera()}
+c.onlostpointercapture=e=>{if(drag?.id===e.pointerId)stopCamera()}
 
 const dial=$('#dial')
 function setDirection(v){
@@ -2458,7 +2441,7 @@ function refreshLanguage(){
   options.querySelectorAll('details').forEach((el,i)=>el.open=opened[i])
  }
  note.textContent=projectNote.textContent=''
- cameraHint(!!drag?.follow)
+ cameraHint(!!drag&&!drag.center)
  draw()
 }
 // The scene is loaded on demand. The original canvas remains the only input surface.
@@ -2660,7 +2643,7 @@ cityButton.onclick=async()=>{
    if(typeof createDistrict!=='function'){
     await new Promise((resolve,reject)=>{
      const tag=document.createElement('script')
-     tag.src='city.js?v=10';tag.onload=resolve;tag.onerror=reject
+     tag.src='city.js?v=11';tag.onload=resolve;tag.onerror=reject
      document.head.append(tag)
     })
    }
