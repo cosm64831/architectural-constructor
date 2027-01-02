@@ -627,23 +627,31 @@ article:has(#draft[aria-pressed=true]) #sceneDock{
 body.inCity #editorScroll main article{
  grid-template-areas:"stage" "data";grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto
 }
-.inCity #sceneDock{justify-self:center;justify-content:center;width:100%;gap:7px;container-type:inline-size}
-.inCity #sceneDock #motion{flex:none;width:152px;padding:0;border-radius:23px}
-.inCity #sceneDock #motion.has-center{width:300px}
-.inCity #sceneDock #diagramPanel{flex:0 1 auto;max-width:100%;grid-template-columns:minmax(0,1fr) auto}
-.inCity #sceneDock #legend{grid-template-columns:repeat(2,auto);font-size:12px}
-@container (max-width:640px){
- .inCity #sceneDock #motion{width:46px}
- .inCity #sceneDock #motion.has-center{width:90px}
- .inCity #sceneDock #motion button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- .inCity #sceneDock #motion svg{display:block;width:19px;height:19px}
- .inCity #sceneDock #diagramPanel{padding:8px 10px;gap:5px}
- .inCity #sceneDock #diagramPanel #legend{gap:4px 9px}
+/* Only the view controls remain beneath the city scene. */
+.inCity #windStats,.inCity #windEffect,.inCity #windEffect + p,
+.inCity #sceneDock #diagramPanel,.inCity #motion #centerSlot{display:none}
+.inCity #sceneDock{
+ justify-self:center;justify-content:center;width:100%;gap:8px;
+ container-type:inline-size
 }
-@container (max-width:335px){
- .inCity #sceneDock #cityButton{padding:0}
- .inCity #sceneDock #cityButton span{display:none}
- .inCity #sceneDock #diagramPanel #legend{font-size:11px;gap:4px 6px}
+.inCity #sceneDock #motion{
+ display:flex;flex:none;width:auto;padding:0;border-radius:23px
+}
+.inCity #sceneDock #motion #home,.inCity #editorScroll #sceneDock #cityButton{
+ height:46px;min-height:46px;padding:0 14px;gap:6px;
+ font-size:14px;white-space:nowrap
+}
+.inCity #sceneDock #motion #home{height:44px;min-height:44px}
+.inCity #editorScroll #sceneDock #home span,
+.inCity #editorScroll #sceneDock #cityButton span{display:inline}
+.inCity #editorScroll #sceneDock :is(#home,#cityButton) svg:not(.city){display:block;width:18px;height:18px}
+@container (max-width:265px){
+ .inCity #sceneDock #motion #home,.inCity #editorScroll #sceneDock #cityButton{
+  font-size:13px;padding-inline:9px
+ }
+}
+@container (max-width:222px){
+ .inCity #editorScroll #sceneDock :is(#home,#cityButton) svg:not(.city){display:none}
 }
 #formulaPanel #windCalc{margin:10px 0 0;padding:10px 0 0;border-top:1px solid #ffffff26}
 #formulaPanel #calculation{margin:8px 0 0;padding:0;border:0}
