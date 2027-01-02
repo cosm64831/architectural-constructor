@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-8JvASp+QbY5cxy+8j2lJZRDd7oIkMTEWs8ZYzHEaTDY=' 'sha256-uieffUwWxCqc2udN2l7rykDPRTiNShcL69Hdhue8U5Y=' 'sha256-XZxT23//PvUA3Z6CyQM/DkFqqVapnCFl6BfvtPyMcXw='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src 'self' https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-8JvASp+QbY5cxy+8j2lJZRDd7oIkMTEWs8ZYzHEaTDY=' 'sha256-uieffUwWxCqc2udN2l7rykDPRTiNShcL69Hdhue8U5Y=' 'sha256-hD2BCsmSutor7qFY16H6kNRg8vwCtUeX8wpqUq6mE5E='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src 'self' https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Устойчивость башни и центр масс | Architectural Designer</title>
 <meta name="description" content="Как форма и размеры башни влияют на её устойчивость? Наклоните площадку, проследите за отвесом из центра масс и проверьте свою башню в 3D-конструкторе.">
@@ -208,7 +208,13 @@ body{position:relative;height:var(--app-height,100%)}
  #theory figure svg{height:clamp(176px,58vh,480px)}
 }
 #workspace{border:0;background:#152322;z-index:5}
-.editing #language,.editing #pages:before{visibility:hidden}
+.editing #language{visibility:hidden}
+#pages:before{content:none}
+@media(max-aspect-ratio:1/1){
+ #pages #intro:before{content:none}
+ #pages #intro img{padding-top:0}
+}
+#workspace{overscroll-behavior:none}
 #theory .cta[aria-busy=true]{cursor:progress;opacity:.7}
 
 @media(max-width:760px){
@@ -222,7 +228,7 @@ body{position:relative;height:var(--app-height,100%)}
  #pages #intro .cta,#pages #theory .cta{margin-top:8px;min-height:52px}
 }
 </style>
-<div class="browserEdge sky" aria-hidden="true"></div>
+
 <div class="browserEdge ground" aria-hidden="true"></div>
 <div id="language" role="group" aria-label="Язык"><button type="button" lang="ru" aria-label="Русский">RU</button><button type="button" lang="en" aria-label="English">EN</button></div>
 <div id="pages">
@@ -269,7 +275,21 @@ function revealGarden(){
 garden.addEventListener('load',revealGarden)
 if(garden.complete)revealGarden()
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+// Telegram Mini App hosts expose a bridge. Normal web links use the canvas guards.
+const tgVersion=new URLSearchParams(location.hash.slice(1)).get('tgWebAppVersion')
+function editorSwipes(editing){
+ try{
+  const app=window.Telegram?.WebApp
+  if(app?.isVersionAtLeast?.('7.7')){
+   if(editing)app.disableVerticalSwipes()
+   else app.enableVerticalSwipes()
+  }else if(tgVersion&&parseFloat(tgVersion)>=7.7){
+   window.TelegramWebviewProxy?.postEvent('web_app_setup_swipe_behavior',JSON.stringify({allow_vertical_swipe:!editing}))
+  }
+ }catch{/* Host may have detached during navigation. */}
+}
 let current='intro'
+addEventListener('pageshow',()=>{if(current==='editor')editorSwipes(true)})
 function onTheory(){return current==='theory'}
 // A single translucent crest crosses the viewport without capturing touch.
 const crest=document.createElement('div')
@@ -409,6 +429,7 @@ function showScreen(id,source){
  if(editing)workspace.contentWindow.changeLanguage(root.lang)
  const forward=id==='editor'||current==='intro'
  const shine=onTheory()&&editing&&source==='launch'
+ if(editing||current==='editor')editorSwipes(editing)
  current=id
  from.inert=true
  from.classList.remove('active')
@@ -478,7 +499,7 @@ workspace.addEventListener('load',()=>{
  editorReady()
  if(!ready){failed=true;enterEditor()}
 },{once:true})
-workspace.src=launch.href+'?v=75'
+workspace.src=launch.href+'?v=76'
 // A nested viewport can report zero insets even on a phone with a cutout.
 // Standalone iOS can size fixed frames to the area below the status bar.
 function fitApp(){

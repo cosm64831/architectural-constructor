@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-ikmET3XwtL2OKYC7aj4KmrqbDVml5aTfhAtDC9AL0gk='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-j8SLvv6B9irJqs9wPFFF3Kc6btFKWfEWvOLvQ6tvV6Q='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -224,7 +224,7 @@ aside{padding:10px 4vw 40px 2vw;scrollbar-width:thin}
 @media(max-width:800px){
  article{position:relative}
  aside{padding:10px 6vw 44px}
- body:before{background:linear-gradient(#06121ca6,#08131570 30%,#041012bf 75%),var(--mountains) 25% center/cover no-repeat}
+ body:before{background:linear-gradient(transparent,#08131570 30%,#041012bf 75%),var(--mountains) 25% center/cover no-repeat}
  header h1{font-size:clamp(16px,4.7vw,21px);text-align:center;max-width:40vw}
 }
 @media(max-width:390px){
@@ -238,7 +238,7 @@ main article{
  grid-template-rows:minmax(0,1fr) auto;gap:12px;
  padding:8px 1.4vw 22px 3.1vw;height:100svh;min-height:570px
 }
-.stage{grid-area:stage;min-width:0;min-height:0;position:relative}
+.stage{touch-action:none;overscroll-behavior:none;grid-area:stage;min-width:0;min-height:0;position:relative}
 .stage canvas{
  inset:0;-webkit-user-select:none;user-select:none;
  -webkit-touch-callout:none;-webkit-user-drag:none
@@ -416,10 +416,6 @@ html{
 }
 /* Keep the fixed mountain layer full bleed while insetting interactive content. */
 body{padding:var(--top) var(--right) var(--bottom) var(--left)}
-body:after{
- content:"";position:fixed;inset:0 0 auto;height:calc(var(--top)*1.6);
- background:linear-gradient(#06121c55,transparent);pointer-events:none;z-index:10
-}
 /* The viewport paints the landscape. Only the controls scroll. */
 @media(max-width:800px),(max-height:619px){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -602,6 +598,7 @@ article:has(#draft[aria-pressed=true]) #sceneDock{
  #editorScroll main article{height:auto;min-height:0;position:relative;top:auto;gap:6px;padding:3px 3vw 6px;grid-template-areas:"stage" "data" "tools";grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto auto}
  #editorScroll main article:has(#draft[aria-pressed=true]){grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "tools"}
  #editorScroll aside{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;padding-bottom:max(32px,var(--bottom));-webkit-overflow-scrolling:touch}
+ #district:after{background:linear-gradient(transparent 66%,#081419bb)}
  #editorScroll #district{position:fixed;inset:0;mask-image:none;height:100%}
  #motion button{min-height:44px;gap:4px}
  #motion svg{width:16px;height:16px}
@@ -1518,7 +1515,24 @@ function setZoom(value){
  zoomPercent=Math.min(300,Math.max(25,Math.round(value)))
 }
 // Retain zoom on touch screens without a separate range control.
+// Cancel native panning at the start, before a WebView can start a pull gesture.
+function claimDrawingTouch(e){
+ if(e.cancelable)e.preventDefault()
+}
+for(const surface of [c,$('#dial')]){
+ for(const type of ['touchstart','touchmove']){
+  surface.addEventListener(type,claimDrawingTouch,{passive:false,capture:true})
+ }
+}
 const touches=new Map()
+let viewTap=null
+function clearDrawingGesture(){
+ touches.clear();pinch=null;viewTap=null
+ if(drag)stopCamera()
+}
+window.addEventListener('pagehide',clearDrawingGesture)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearDrawingGesture()})
+window.addEventListener('orientationchange',clearDrawingGesture)
 let pinch
 function separation(){
  const [a,b]=touches.values()
@@ -1527,6 +1541,7 @@ function separation(){
 c.addEventListener('pointerdown',e=>{
  if(e.pointerType!=='touch')return
  touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(touches.size>1)viewTap=null
  if(touches.size===2){
   stopCamera()
   for(const id of touches.keys())c.setPointerCapture(id)
@@ -2232,7 +2247,7 @@ function scheduleCamera(){
 document.addEventListener('pointerdown',e=>{
  if(picking&&!drag?.center&&e.target!==c&&!$('#moveCenter').contains(e.target))chooseCenter(false)
 },true)
-window.addEventListener('blur',stopCamera)
+window.addEventListener('blur',()=>{clearDrawingGesture();stopCamera()})
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){stopCamera();chooseCenter(false)}
 })
@@ -2248,7 +2263,7 @@ function moveCenter(e){
 c.onselectstart=e=>e.preventDefault()
 c.oncontextmenu=e=>{if(e.pointerType==='touch'||e.ctrlKey||drag?.center)e.preventDefault()}
 c.onpointerdown=e=>{
- if(!e.isPrimary||drag?.center)return
+ if(!e.isPrimary||drag?.center||touches.size>1)return
  if((e.ctrlKey&&(e.button===0||e.button===2))||(picking&&e.button===0)){
   e.preventDefault();stopCamera()
   const [x,y]=pointerOnDrawing(e)
@@ -2259,7 +2274,7 @@ c.onpointerdown=e=>{
  }
  if(e.button!==0)return
  stopCamera()
- drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp}
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,tap:cityOn&&e.pointerType==='touch'?[e.clientX,e.clientY,e.timeStamp]:null}
  c.setPointerCapture(e.pointerId)
  cameraHint(true)
 }
@@ -2269,6 +2284,7 @@ document.addEventListener('pointermove',e=>{
  if(drag.center){moveCenter(e);return}
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(!dx&&!dy)return
+ if(drag.tap&&Math.hypot(e.clientX-drag.tap[0],e.clientY-drag.tap[1])>8)drag.tap=viewTap=null
  const delta=cityOn?[dy,dx,0]:e.shiftKey?[0,0,-dx]:[dy,dx,0]
  for(let i=0;i<3;i++){
   const step=(i===0?1:-1)*delta[i]*gain
@@ -2281,9 +2297,20 @@ document.addEventListener('pointermove',e=>{
 c.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return
  if(drag.center){moveCenter(e);stopCamera();return}
+ const tap=drag.tap
  stopCamera()
+ // A vertical camera step without dragging in browsers with reserved swipes.
+ if(tap&&e.timeStamp-tap[2]<280){
+  const side=pointerOnDrawing(e)[1]<.5?1:-1
+  if(viewTap&&viewTap.side===side&&e.timeStamp-viewTap.time<360&&
+     Math.hypot(e.clientX-viewTap.x,e.clientY-viewTap.y)<38){
+   viewTap=null
+   target[0]=Math.max(-30,Math.min(90,target[0]+side*20))
+   scheduleCamera()
+  }else viewTap={side,time:e.timeStamp,x:e.clientX,y:e.clientY}
+ }else viewTap=null
 }
-c.onpointercancel=e=>{if(drag?.id===e.pointerId)stopCamera()}
+c.onpointercancel=e=>{viewTap=null;if(drag?.id===e.pointerId)stopCamera()}
 c.onlostpointercapture=e=>{if(drag?.id===e.pointerId)stopCamera()}
 
 const dial=$('#dial')
