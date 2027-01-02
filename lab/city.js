@@ -657,8 +657,8 @@ function towerPose(faces,unit,u,edge,fall,obstacles){
  for(const p of vertices)if(p[1]>1e-6)end=Math.min(end,Math.atan2(p[1],along(p)-foot))
  const reach=Math.max(...vertices.map(p=>Math.hypot(...p)))*unit+2*Math.abs(foot)*unit+1
  const near=obstacles.filter(b=>b.range<reach)
- function pose(t){
-  const theta=t*end,tilt=u*(1-t)
+ function pose(t,angle=u){
+  const theta=t*end,tilt=angle*(1-t)
   const a=Math.sin(tilt),b=Math.cos(tilt),s=Math.sin(theta),c=Math.cos(theta)
   function raw([x,y,z]){
    const X=x*b+y*a,Y=y*b-x*a
@@ -712,13 +712,13 @@ function towerPose(faces,unit,u,edge,fall,obstacles){
  }
  return {pose,stop,impact,supported:stop<.99999}
 }
-function makeTownModel(faces,unit,tilt,edge,progress,obstacles,cache,key){
+function makeTownModel(faces,unit,tilt,edge,progress,obstacles,cache,key,planTilt=tilt){
  if(!cache.plan||cache.key!==key){
-  cache.plan=towerPose(faces,unit,tilt,edge,progress>0,obstacles)
+  cache.plan=towerPose(faces,unit,planTilt,edge,progress>0,obstacles)
   cache.key=key
  }
  const plan=cache.plan
- const transform=plan.pose(progress*plan.stop)
+ const transform=plan.pose(progress*plan.stop,tilt)
  const world=faces.map(f=>f.map(transform))
  const bounds=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity]
  for(const face of world)for(const p of face)for(let i=0;i<3;i++){

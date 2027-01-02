@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-j8SLvv6B9irJqs9wPFFF3Kc6btFKWfEWvOLvQ6tvV6Q='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K8Ji43AeqnKOrhf/Rv85Z7kVbgzvocaLhH56duKFkjk=' https://mc.yandex.ru https://mc.yandex.com 'sha256-kutTD9gh+qIdc5g7mp4SGKSV07T9jnQW54KOdgwFtrQ=' 'sha256-5yhv2jgdox9p9czHSPtmJaI/6MpKjIgbsC1GIoYjWio='; style-src 'self' 'unsafe-inline'; img-src 'self' https://mc.yandex.ru https://mc.yandex.com data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; manifest-src 'self'; frame-src https://mc.yandex.com https://mc.yandex.ru; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>3D-конструктор башен — расчёт устойчивости | Architectural Designer</title>
 <meta name="description" content="Выберите форму здания, задайте размеры и ветер. Меняйте наклон площадки и наблюдайте, при каком угле 3D-модель опрокинется.">
 <link rel="canonical" href="https://cosm64831.github.io/architectural-constructor/lab/">
@@ -243,7 +243,7 @@ main article{
  inset:0;-webkit-user-select:none;user-select:none;
  -webkit-touch-callout:none;-webkit-user-drag:none
 }
-#back{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 5px #000}
+#back{touch-action:none;z-index:3;position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 5px #000}
 .stage:has(#back:not([hidden])) canvas{height:calc(100% - 56px)}
 #diagramPanel,#motion,#fileBar,#shapeButton,#shapeMenu,#extra,.glassPanel{
  border-radius:26px;border:1px solid #ffffff36;
@@ -1395,21 +1395,31 @@ function finishReturn(){
  cancelAnimationFrame(frame)
  phase='ready';progress=0;tilt.value=0;$('#speed').value=0;lock(false);draw()
 }
+let returnTilt=0
 function restore(){
  if(phase!=='down')return
+ returnTilt=shownTilt
+ cancelAnimationFrame(impactFrame);impactFrame=0
+ clearTimeout(trafficTimer);trafficTimer=0
  if(reduced()){finishReturn();return}
  const start=performance.now(), initialTilt=+tilt.value,initialSpeed=+$('#speed').value
- phase='returning';lock(true)
+ phase='returning';back.hidden=true
  function tick(now){
   const t=Math.max(0,(now-start)/1200)
   if(t>=1){finishReturn();return}
   progress=(1+Math.cos(Math.PI*t))/2
   tilt.value=initialTilt*progress;$('#speed').value=initialSpeed*progress
-  draw()
   frame=requestAnimationFrame(tick)
+  draw()
  }
- tick(start)
+ frame=requestAnimationFrame(tick)
 }
+// Handle a touch release even when a WebView suppresses its synthetic click.
+back.addEventListener('pointerup',e=>{
+ if(!e.isPrimary||e.pointerType!=='touch')return
+ const r=back.getBoundingClientRect()
+ if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)restore()
+})
 back.onclick=restore
 function fall(){
  impactStart=null
@@ -1791,8 +1801,9 @@ if(!spec)extra.value=shape<0?'':String(shape)
 const shapeLabel=extra.selectedOptions[0]?.text||projectShapeName
 if(shapeButton.textContent!==shapeLabel)shapeButton.textContent=shapeLabel
 const down=phase==='down', falling=phase==='falling', returning=phase==='returning', tipped=down||falling||returning
-back.hidden=!down
-back.textContent=english?'Restore':'Вернуть'
+if(back.hidden===down)back.hidden=!down
+const backLabel=english?'Restore':'Вернуть'
+if(back.textContent!==backLabel)back.textContent=backLabel
 let near=Math.abs(T-limit)<.05
 $('#state').textContent=returning?tr('Фигура поднимается'):down?tr('Фигура упала'):falling?tr('Потеря устойчивости'):near?tr('На границе устойчивости'):unstable?tr('Потеря устойчивости'):tr('Здание устойчиво')
 $('#info').textContent=returning?(cityOn?(english?'Returning the building upright.':'Здание плавно выпрямляется.'):tr('Площадка плавно выравнивается.')):tipped?(down&&cityOn?(english?'Restore the building to continue.':'Верни здание, чтобы продолжить.'):down?tr('Верни фигуру на горизонтальную площадку. Размеры и масса сохранятся, ветер стихнет.'):tr('Фигура поворачивается вокруг края основания.')):speed?tr('До опрокидывания при этом наклоне — ещё ')+fmt(Math.max(0,criticalSpeed-speed))+tr(' м/с.'):near?tr('Вертикаль у края опоры.') : ''
@@ -1883,8 +1894,10 @@ if(inTown){
  const faces=tube?courtyard(r,r-tube,H):spec?.kind==='arch'?openArch(original):original
 
  const unitScale=1
- const key=[mesh?meshKey:'basic',round,H,A,B,C,D,S,unitScale,u,nx,ny,progress>0].join('|')
- const model=makeTownModel(faces,unitScale,u,edge,progress,cityPaint.obstacles,townCache,key)
+ // Retrace the original collision path without solving it again for every slider step.
+ const planTilt=returning?returnTilt:u
+ const key=[mesh?meshKey:'basic',round,H,A,B,C,D,S,unitScale,planTilt,nx,ny,progress>0].join('|')
+ const model=makeTownModel(faces,unitScale,u,edge,progress,cityPaint.obstacles,townCache,key,planTilt)
  model.view={instant:reduced(),pitch,turn:-yaw,zoom:zoomFactor}
  model.moving=tipped
  model.hit=down
@@ -1903,7 +1916,7 @@ if(inTown){
  const frame=(a,b)=>a+(b-a)*blendFrame
  const view=cityPaint(approach,W,V,frame(W/2,(rect.left+screen[0])*ratio),frame(V/2,(rect.top+editorScroll.scrollTop+screen[1])*ratio),frame(Math.min(W,V)*.7,size),model)
  if(model.view.again&&!cityFlight)fitDistrict()
- if(!trafficTimer&&!document.hidden&&!cityFlight&&!model.view.instant&&cityPaint.traffic){
+ if(!returning&&!falling&&!trafficTimer&&!document.hidden&&!cityFlight&&!model.view.instant&&cityPaint.traffic){
   trafficTimer=setTimeout(()=>{
    trafficTimer=0
    if(cityOn&&!cityFlight&&!document.hidden&&!cameraFrame&&!windTimer)draw()
@@ -2199,8 +2212,10 @@ if(drafting&&!tipped){
 }
 function update(){
  note.textContent=''
- cancelAnimationFrame(frame);draw()
- if(phase==='ready' && unstable){
+ // Only the simulation owns its animation frame. Ignore trailing slider events.
+ if(phase!=='ready')return
+ draw()
+ if(unstable){
   fall()
  }
 }
@@ -2670,7 +2685,7 @@ cityButton.onclick=async()=>{
    if(typeof createDistrict!=='function'){
     await new Promise((resolve,reject)=>{
      const tag=document.createElement('script')
-     tag.src='city.js?v=11';tag.onload=resolve;tag.onerror=reject
+     tag.src='city.js?v=12';tag.onload=resolve;tag.onerror=reject
      document.head.append(tag)
     })
    }
@@ -2684,13 +2699,20 @@ skyline.addEventListener('webglcontextrestored',()=>{
  try{cityPaint=createDistrict(skyline);fitDistrict()}catch(e){cityFailure(e)}
 })
 window.addEventListener('resize',fitDistrict)
-new ResizeObserver(fitDistrict).observe(c)
+
 document.addEventListener('keydown',e=>{
  if(cityOn&&e.key==='Escape'&&!document.querySelector('dialog[open]')&&!e.defaultPrevented)travel(false)
 })
 cityText()
 
-new ResizeObserver(draw).observe(c);window.onresize=draw;loadBuilding()
+// Changing the restore button changes canvas height. Draw outside resize delivery.
+let resizeFrame=0
+function redrawAfterResize(){
+ if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;draw()})
+}
+new ResizeObserver(redrawAfterResize).observe(c)
+window.onresize=redrawAfterResize
+loadBuilding()
 if(window.frameElement)window.frameElement.dispatchEvent(new Event('editor-ready'))
 const landscape=new Image()
 landscape.onload=()=>{document.body.style.setProperty('--mountains','url('+landscape.getAttribute('src')+')')}
